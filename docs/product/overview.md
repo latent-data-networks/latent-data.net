@@ -14,7 +14,7 @@ The site is built on Node.js 26. Every install comes from `package-lock.json`, w
 
 ## How it is checked
 
-Every change is checked in four ways before it can reach the live site. The type check finds mistakes in the code, such as a misspelt name, before the site is built. The build confirms that the site builds. The browser tests open the built site in Chromium, at a desktop size and a phone size, confirm that the company name is visible, and run axe, which reports any failure of the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA that can be found automatically. The documentation check confirms that every link and named file in the documents exists, that the decisions record matches the decisions, and that the index lists every document. How a change passes these checks is set out in the [change process](change-process.md).
+Every change is checked in four ways before it can reach the live site. The type check finds mistakes in the code, such as a misspelt name, before the site is built. The build confirms that the site builds. The browser tests open the built site in Chromium, at a desktop size and a phone size, confirm that the company name is visible, and run axe, which reports any failure of the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA that can be found automatically. The documentation check confirms that every link and named file in the documents exists, that the decisions record matches the decisions, and that the index lists every document. How a change passes these checks is set out in the [change process](change-process.md). The pipeline, `.github/workflows/pipeline.yml`, runs every check on every push to every branch, and publishes the site from `main` only once they have all passed.
 
 ## Glossary
 
