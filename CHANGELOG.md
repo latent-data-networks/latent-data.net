@@ -3,3 +3,6 @@
 ## Unreleased
 
 - Base repository: Astro 7.4.13 on Node.js 26, with a holding page showing the company name.
+- The site's address and base path are set from the build's settings.
+- Every change is type-checked and tested in a browser at desktop and phone sizes, including an automated accessibility check.
+- The documents describing the site, and a check that keeps them true to the repository.

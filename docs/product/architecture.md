@@ -1,0 +1,20 @@
+# Architecture
+
+This document lists the parts of the site and the rules, called invariants, that every change keeps. A change that would break an invariant needs a decision record, agreed before the change is made.
+
+## Parts
+
+| Part | Where | What it holds |
+|---|---|---|
+| Pages | `src/pages/` | One file for each page of the site |
+| Build settings | `astro.config.mjs` | The site's address and base path, read from the `SITE_URL` and `SITE_BASE` settings |
+| Browser tests | `tests/e2e/` | The tests that open the built site in a browser |
+| Documentation check | `tools/check_docs.mjs` | The check that keeps the documents true to the repository |
+| Documents | `docs/` | The documents listed in the [index](../readme.md) |
+
+## Invariants
+
+1. Every page is built in advance as static HTML. Nothing is assembled on a server when a page is requested.
+2. Every link within the site starts from `import.meta.env.BASE_URL`, never from a bare `/`, so that the site works under any base path.
+3. Every install comes from `package-lock.json`, on Node.js 26.
+4. Every page passes the automated WCAG 2.2 AA check at desktop and phone sizes.
