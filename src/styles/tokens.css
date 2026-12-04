@@ -1,0 +1,37 @@
+/*
+  Every value of the paper style, at DA-01's starting values.
+  Each is tuned on the workbench and written back into DA-01; nothing else in the site sets a value.
+*/
+:root {
+  /* Stock (DA-01 5.1) */
+  --stock: #f5efe6;
+  --texture-opacity: 0.16;
+  --texture-tile: 240px;
+
+  /* Light, always from the upper left (DA-01 5.2) */
+  --light-highlight: 0.18;
+  --light-clear: 45%;
+  --light-shade: 0.05;
+  --sheen: 0.12;
+
+  /* Ink and letterpress (DA-01 5.5) */
+  --ink: #161412;
+  --ink-second: #5a544c;
+  --press-depth: 0.5;
+
+  /* Type (DA-01 5.3) */
+  --font: 'Work Sans', system-ui, sans-serif;
+  --weight-name: 500;
+  --weight-text: 400;
+  --track-name: 0.11em;
+  --track-text: 0em;
+  --size-body: 19px;
+  --scale-heading: 1.15;
+  --scale-name: 2.2;
+  --leading: 1.45;
+
+  /* Spacing (DA-01 5.4) */
+  --margin: max(24px, 8vw);
+  --measure: 65ch;
+  --gap: 1.6;
+}

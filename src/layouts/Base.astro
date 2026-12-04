@@ -1,0 +1,25 @@
+---
+// The shared layout: every page is one sheet of paper, styled from the tokens.
+import '../styles/tokens.css';
+import '../styles/paper.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+  </head>
+  <body>
+    <main class="sheet">
+      <slot />
+    </main>
+  </body>
+</html>
