@@ -10,7 +10,7 @@ The site is Latent Data Networks' company website. It is built on the same stack
 
 ## Decision
 
-The site is a static site built with Astro 7.4.13, with plain CSS and small hand-written scripts, and with no interface framework and no animation library. It is built on Node.js 26, the Active LTS line, and tested with Playwright and axe. It is hosted on GitHub Pages, and published only by the pipeline, from checked commits on `main`.
+The site is a static site built with Astro 7, with plain CSS and small hand-written scripts, and with no interface framework and no animation library. It is built on Node.js 26, the Active LTS line, and tested with Playwright and axe. It is hosted on GitHub Pages, and published only by the pipeline, from checked commits on `main`. The exact version of every package is recorded in `package-lock.json`.
 
 ## Consequences
 
