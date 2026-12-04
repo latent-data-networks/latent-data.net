@@ -11,6 +11,8 @@ This document lists the parts of the site and the rules, called invariants, that
 | Browser tests | `tests/e2e/` | The tests that open the built site in a browser |
 | Documentation check | `tools/check_docs.mjs` | The check that keeps the documents true to the repository |
 | Documents | `docs/` | The documents listed in the [index](../readme.md) |
+| Pipeline | `.github/workflows/pipeline.yml` | The checks run on every push, and the deployment from `main` |
+| Dependency updates | `.github/dependabot.yml` | Weekly proposals of new versions of packages and actions |
 
 ## Invariants
 
