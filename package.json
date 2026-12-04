@@ -13,7 +13,8 @@
     "astro": "astro",
     "check": "astro check",
     "test:e2e": "playwright test",
-    "verify": "npm run check && npm run build && npm run test:e2e"
+    "verify": "npm run check && npm run build && npm run test:e2e",
+    "check:docs": "node tools/check_docs.mjs"
   },
   "dependencies": {
     "astro": "7.4.13"
