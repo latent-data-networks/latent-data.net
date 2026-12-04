@@ -1,0 +1,50 @@
+/* The sheet: stock, light, texture and letterpress, written only in terms of tokens.css. */
+html {
+  background-color: var(--stock);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font);
+  font-weight: var(--weight-text);
+  font-size: var(--size-body);
+  line-height: var(--leading);
+  letter-spacing: var(--track-text);
+  font-variant-numeric: lining-nums;
+  background:
+    radial-gradient(70% 50% at 30% 0%, rgb(255 255 255 / var(--sheen)), transparent 70%),
+    linear-gradient(135deg, rgb(255 255 255 / var(--light-highlight)) 0%, rgb(255 255 255 / 0) var(--light-clear), rgb(120 90 50 / var(--light-shade)) 100%),
+    var(--stock);
+  /* Letterpress: the lit lip below each glyph, the shaded lip above, both from the upper-left light. */
+  text-shadow:
+    0 calc(1.6px * var(--press-depth)) 0 rgb(255 255 255 / calc(0.35 + 0.5 * var(--press-depth))),
+    0 calc(-0.9px * var(--press-depth)) 0 rgb(0 0 0 / calc(0.18 + 0.3 * var(--press-depth)));
+}
+
+/* Cotton fibre, multiplied over the stock. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--texture-opacity);
+  mix-blend-mode: multiply;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.35' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.40 0 0 0 0 0.33 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / var(--texture-tile) var(--texture-tile);
+}
+
+.sheet {
+  position: relative;
+  padding: var(--margin);
+  max-width: calc(var(--measure) + 2 * var(--margin));
+}
+
+.name {
+  margin: 0;
+  font-weight: var(--weight-name);
+  font-size: calc(var(--size-body) * var(--scale-name));
+  line-height: 1.12;
+  letter-spacing: var(--track-name);
+  font-variant-caps: small-caps;
+}

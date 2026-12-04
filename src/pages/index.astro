@@ -1,16 +1,8 @@
 ---
+import Base from '../layouts/Base.astro';
+
 const name = 'Latent Data Networks';
 ---
-<!doctype html>
-<html lang="en-GB">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{name}</title>
-  </head>
-  <body>
-    <main>
-      <h1>{name}</h1>
-    </main>
-  </body>
-</html>
+<Base title={name}>
+  <h1 class="name">{name}</h1>
+</Base>

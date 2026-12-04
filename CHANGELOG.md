@@ -7,3 +7,4 @@
 - Every change is type-checked and tested in a browser at desktop and phone sizes, including an automated accessibility check.
 - The documents describing the site, and a check that keeps them true to the repository.
 - Every push is checked on GitHub, and the site is published only from checked commits on `main`.
+- The site is drawn as one sheet of paper, lit from the upper left, with every style value held in one file.
