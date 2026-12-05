@@ -29,15 +29,6 @@ body {
     0 calc(-0.9px * var(--press-depth)) 0 rgb(0 0 0 / calc(0.18 + 0.3 * var(--press-depth)));
 }
 
-/* The paper shader (DA-01 6), multiplied over the CSS paper below it: the relief, fibre and tooth of the sheet. */
-.paper-shader {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  mix-blend-mode: multiply;
-}
-
 /* Cotton fibre, multiplied over the stock. */
 .paper::before {
   content: '';
