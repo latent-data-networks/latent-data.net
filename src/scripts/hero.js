@@ -5,10 +5,15 @@
 // Ported from the Hero Lab with its values fixed. The rooftops are drawn stand-ins until photos replace them (WP-02 W-03.4).
 // The line is real text throughout. Reduced motion, no WebGL2 or any failure leaves the typeset line and a still scene.
 
+import foreUrl from '../assets/rooftop-fore.webp?url';
+// The foreground: the building's rooftop photograph, loaded once.
+const foreImg = new Image();
+foreImg.src = foreUrl;
+
 const V = {
   lift: 0.5, settle: 4.3, end: 5.0, zFar: 3200, front: 620, near: 700, rise: 0.32, drift: 0.18, yaw: 0.9, roll: 0.9, stagger: 0.35,
   width: 0.3, height: 0.12, depth: 130, fold: 64, breath: 0.14, size: 7, flash: 0.9, stiff: 34, damp: 0.55,
-  focal: 900, farZ: 2600, midZ: 700, foreZ: -420, split: 900,
+  focal: 900, farZ: 2600, midZ: 700, foreZ: -420, foreHeight: 0.46, foreShow: 0.36, split: 900,
   camDrift: 60, camSpeed: 0.22, pointer: 50, blurFar: 2.5, blurMid: 0.5, blurFore: 9, haze: 0.62,
 };
 const DT = 1 / 60;
@@ -83,7 +88,13 @@ function drawLayers(L, W, H, ink, stock) {
     const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, H);
     if (k === 'far') { const col = mix(ink, stock, V.haze), lift = u * 6.5; c.save(); c.translate(0, -lift); skyline(c, w, H, u * 1.1, col); roofs(c, w, H, u * 2, u * 3.4, u * 0.9, 11, col); c.restore(); c.fillStyle = col; c.fillRect(0, H - lift - 1, w, lift + 1); farLit = { c, dpr, lift, col }; }
     if (k === 'mid') roofs(c, w, H, u * 4, u * 7.5, u * 2.1, 23, mix(ink, stock, V.haze * 0.35));
-    if (k === 'fore') { const col = mix(ink, ink, 0); c.fillStyle = col; const x = w * 0.05; c.fillRect(x, H - u * 13, u * 9, u * 13); for (let p = 0; p < 4; p++) c.fillRect(x + u * 0.6 + p * u * 2.2, H - u * 15.2, u * 1.3, u * 2.4); roofs(c, w, H, u * 1.5, u * 3, u * 4, 41, col); }
+    if (k === 'fore') {
+      if (foreImg.complete && foreImg.naturalWidth) {
+        // In colour, its top V.foreShow of the hero high, its lower part running below the bottom edge; centred, so phones see the middle
+        const ih = H * V.foreHeight, iw = ih * (foreImg.naturalWidth / foreImg.naturalHeight);
+        c.drawImage(foreImg, (w - iw) / 2, H - H * V.foreShow, iw, ih);
+      } else { const col = mix(ink, ink, 0); c.fillStyle = col; const x = w * 0.05; c.fillRect(x, H - u * 13, u * 9, u * 13); for (let p = 0; p < 4; p++) c.fillRect(x + u * 0.6 + p * u * 2.2, H - u * 15.2, u * 1.3, u * 2.4); roofs(c, w, H, u * 1.5, u * 3, u * 4, 41, col); }
+    }
   }
   shardLights(null);
   L.far.style.filter = `blur(${V.blurFar}px)`; L.mid.style.filter = `blur(${V.blurMid}px)`; L.fore.style.filter = `blur(${V.blurFore}px)`;
@@ -146,6 +157,7 @@ export function startHero(hero, line) {
   const ink = probe('--ink'), stock = probe('--stock');
   const r0 = cvNear.getBoundingClientRect();
   drawLayers(L, r0.width, r0.height, ink, stock);
+  if (!foreImg.complete) foreImg.decode().then(() => { const r = hero.getBoundingClientRect(); drawLayers(L, r.width, r.height, ink, stock); }).catch(() => {});
   const shift = (z) => V.focal / (V.focal + z) - 1;
 
   // camera: a slow drift and the pointer move each plane by its depth; the page plane stays still
