@@ -17,6 +17,8 @@
     "check:docs": "node tools/check_docs.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/outfit": "5.3.0",
+    "@fontsource-variable/work-sans": "5.3.0",
     "astro": "7.4.14"
   },
   "devDependencies": {
