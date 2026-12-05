@@ -48,7 +48,31 @@ function skyline(c, w, h, u, colour) {
     const x = w * sx; c.fillRect(x - u * 0.35, gy - u * (sh - 1.5), u * 0.7, u * (sh - 1.5) + u);
     c.beginPath(); c.moveTo(x - u * 0.35, gy - u * (sh - 1.5)); c.lineTo(x, gy - u * (sh + 0.8)); c.lineTo(x + u * 0.35, gy - u * (sh - 1.5)); c.fill();
   }
-  c.beginPath(); c.moveTo(w * 0.7 - u * 0.9, gy); c.lineTo(w * 0.7, gy - u * 9); c.lineTo(w * 0.7 + u * 0.9, gy); c.fill();
+  c.beginPath(); c.moveTo(w * 0.7 - u * 1.4, gy); c.lineTo(w * 0.7, gy - u * 14); c.lineTo(w * 0.7 + u * 1.4, gy); c.fill();
+  shard = { x: w * 0.7, gy, top: gy - u * 14, half: u * 1.4 };
+}
+// ---------- the Shard's Christmas lights: the top 20 storeys (800 ft to 1,016 ft of 1,016 ft) lit in colour.
+// During the flight they run a short sequence of stripes, sparkles and a colour sweep, as the real display does with
+// its beams, stripes and sparkles; no storey changes more than 2.5 times a second. Before and after, and with reduced
+// motion, they hold still in four blocks of five storeys.
+const XMAS = [[200, 36, 44], [34, 128, 72], [232, 176, 56], [255, 236, 196]]; // red, green, gold, warm white
+const STOREYS = 20, LIT = 1 - 800 / 1016;
+let shard = null, farLit = null;
+function storeyColour(k, t) {
+  if (t === null) return XMAS[Math.floor(k / 5)];
+  if (t < 1.8) return XMAS[(((Math.floor((k - t * 6) / 3)) % 4) + 4) % 4];
+  if (t < 3.4) { const slot = Math.floor(t * 2.5), h = Math.sin((k + 1) * 12.9898 + slot * 78.233) * 43758.5453; return h - Math.floor(h) < 0.25 ? XMAS[3] : XMAS[Math.floor(k / 5) % 2]; }
+  const p = Math.min(2.999, ((t - 3.4) / 1.6) * 3), a = XMAS[Math.floor(p)], b = XMAS[(Math.floor(p) + 1) % 3], f = p - Math.floor(p);
+  return a.map((v, i) => v + (b[i] - v) * f);
+}
+function shardLights(t) {
+  if (!farLit || !shard) return;
+  const { c, dpr, lift, col } = farLit, { x, gy, top, half } = shard, hs = gy - top, y0 = top + hs * LIT, s = (y0 - top) / STOREYS;
+  c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.translate(0, -lift);
+  c.beginPath(); c.moveTo(x - half * LIT, y0); c.lineTo(x, top); c.lineTo(x + half * LIT, y0); c.closePath(); c.clip();
+  c.clearRect(x - half, top - 1, half * 2, y0 - top + 2); c.fillStyle = col; c.fillRect(x - half, top - 1, half * 2, y0 - top + 2);
+  for (let k = 0; k < STOREYS; k++) { const [r, g, b] = storeyColour(k, t); c.fillStyle = `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},0.92)`; c.fillRect(x - half, y0 - (k + 1) * s - 0.2, half * 2, s + 0.4); }
+  c.restore();
 }
 function drawLayers(L, W, H, ink, stock) {
   const dpr = Math.min(2, devicePixelRatio || 1), u = Math.max(7, H / 55);
@@ -57,10 +81,11 @@ function drawLayers(L, W, H, ink, stock) {
     cv.style.width = w + 'px'; cv.style.left = -W * OVER + 'px';
     cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr);
     const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, H);
-    if (k === 'far') { const col = mix(ink, stock, V.haze), lift = u * 6.5; c.save(); c.translate(0, -lift); skyline(c, w, H, u * 1.1, col); roofs(c, w, H, u * 2, u * 3.4, u * 0.9, 11, col); c.restore(); c.fillStyle = col; c.fillRect(0, H - lift - 1, w, lift + 1); }
+    if (k === 'far') { const col = mix(ink, stock, V.haze), lift = u * 6.5; c.save(); c.translate(0, -lift); skyline(c, w, H, u * 1.1, col); roofs(c, w, H, u * 2, u * 3.4, u * 0.9, 11, col); c.restore(); c.fillStyle = col; c.fillRect(0, H - lift - 1, w, lift + 1); farLit = { c, dpr, lift, col }; }
     if (k === 'mid') roofs(c, w, H, u * 4, u * 7.5, u * 2.1, 23, mix(ink, stock, V.haze * 0.35));
     if (k === 'fore') { const col = mix(ink, ink, 0); c.fillStyle = col; const x = w * 0.05; c.fillRect(x, H - u * 13, u * 9, u * 13); for (let p = 0; p < 4; p++) c.fillRect(x + u * 0.6 + p * u * 2.2, H - u * 15.2, u * 1.3, u * 2.4); roofs(c, w, H, u * 1.5, u * 3, u * 4, 41, col); }
   }
+  shardLights(null);
   L.far.style.filter = `blur(${V.blurFar}px)`; L.mid.style.filter = `blur(${V.blurMid}px)`; L.fore.style.filter = `blur(${V.blurFore}px)`;
 }
 
@@ -241,6 +266,7 @@ export function startHero(hero, line) {
       if (!start) start = now;
       const t = Math.min((now - start) / 1000, V.end);
       advance(t);
+      shardLights(t >= V.end ? null : t);
       if (t >= V.lift && !line.classList.contains('hero-line-away')) { line.classList.add('hero-line-away'); cvFar.classList.add('on'); cvNear.classList.add('on'); }
       if (t >= V.end) { done = true; line.classList.remove('hero-line-away'); RF.clear(); RN.clear(); cvFar.classList.remove('on'); cvNear.classList.remove('on'); hero.dataset.hero = 'done'; }
       else if (t >= V.lift) {
