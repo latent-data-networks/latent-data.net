@@ -23,7 +23,9 @@
   --foil-light: #fff4cf;
   --foil-x: 35%;
 
-  /* Type (DA-01 5.3) */
+  /* Type (DA-01 5.3.1). One scale: body 19 px, ratio 1.25. Labels and menu step 0; section headings step 2;
+     page titles and company name step 4, the serif title reading smaller than the small-capital name; hero line step 6.
+     Phones fit the name, title, section headings and hero line to the width. */
   --font: 'Work Sans Variable', system-ui, sans-serif;
   --weight-name: 500;
   --weight-heading: 500;
@@ -36,14 +38,16 @@
   --track-heading: 0.06em;
   --track-text: 0em;
   --size-body: 19px;
-  --scale-heading: 1.15;
-  --scale-name: 2.6;
-  --scale-title: 1.5;
+  --scale-heading: 1.563;
+  --scale-name: 2.441;
+  --scale-title: 2.441;
   /* The remaining roles (DA-01 5.3): page title, point label, and the sizes fitted to a phone's width */
   --font-title: var(--font-hero);
   --weight-title: var(--weight-hero);
   --weight-label: 600;
   --size-name-phone: min(calc(var(--size-body) * 1.7), 6.9vw);
+  --size-title-phone: min(calc(var(--size-body) * 2.441), 7.5vw);
+  --size-heading-phone: min(calc(var(--size-body) * 1.563), 6vw);
   --size-hero-phone: clamp(40px, 12vw, 64px);
   --leading: 1.45;
 
@@ -56,5 +60,5 @@
   --font-hero: 'Cormorant Variable', serif;
   --weight-hero: 400;
   --track-hero: 0em;
-  --scale-hero: 3.6;
+  --scale-hero: 3.815;
 }

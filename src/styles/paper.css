@@ -275,6 +275,14 @@ main > section {
 
 /* Phones: the masthead and the hero are scaled to the screen, so the whole scene, line and rooftops, fits the first view. */
 @media (max-width: 600px) {
+  main > h1.heading {
+    font-size: var(--size-title-phone);
+  }
+
+  main h2.heading {
+    font-size: var(--size-heading-phone);
+  }
+
   .paper .masthead-name {
     font-size: var(--size-name-phone);
     white-space: nowrap;
