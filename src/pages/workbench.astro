@@ -33,6 +33,7 @@ const sample = {
         <button type="button" data-view="a">A</button>
         <button type="button" data-view="b">B</button>
         <button type="button" data-view="split">A and B</button>
+        <button type="button" id="paper-only" aria-pressed="false">Paper only</button>
       </div>
       <p class="editing" id="editing"></p>
       <div class="body">
@@ -58,6 +59,7 @@ const sample = {
   .wb[data-mode='split'] .stage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wb[data-mode='a'] .paper[data-set='b'], .wb[data-mode='b'] .paper[data-set='a'] { display: none; }
   .stage .paper { min-height: 0; height: 100%; overflow: hidden; box-shadow: 0 1px 0 rgb(0 0 0 / 0.4), 4px 8px 18px -8px rgb(0 0 0 / 0.5); }
+  .wb.bare .sheet { visibility: hidden; }
   .stage .tag { position: absolute; right: 12px; bottom: 8px; font: 500 12px/1 system-ui, sans-serif; letter-spacing: 0.3em; color: var(--ink-second); text-shadow: none; }
   .panel { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: #e7e1d7; min-height: 0; overflow: hidden; }
   .row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -183,6 +185,7 @@ const sample = {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.view) { view = b.dataset.view; if (view !== 'split') editing = view; writeHash(); render(); }
+    else if (b.id === 'paper-only') { const on = !wb.classList.contains('bare'); wb.classList.toggle('bare', on); b.setAttribute('aria-pressed', String(on)); }
     else if (b.id === 'reset') { state[editing] = { ...defaults }; applyAll(editing); writeHash(); render(); }
     else if (b.id === 'a-to-b') { state.b = { ...state.a }; applyAll('b'); writeHash(); render(); }
     else if (b.id === 'copy-values') copy(JSON.stringify({ A: changed('a'), B: changed('b') }, null, 2), 'Values copied. Paste them into the chat.');
