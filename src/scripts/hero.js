@@ -13,8 +13,8 @@ foreImg.src = foreUrl;
 const V = {
   lift: 0.5, settle: 4.3, end: 5.0, zFar: 3200, front: 620, near: 700, rise: 0.32, drift: 0.18, yaw: 0.9, roll: 0.9, stagger: 0.35,
   width: 0.3, height: 0.12, depth: 130, fold: 64, breath: 0.14, size: 7, flash: 0.9, stiff: 34, damp: 0.55,
-  focal: 900, farZ: 2600, midZ: 700, foreZ: -420, foreHeight: 0.46, foreShow: 0.36, split: 900,
-  camDrift: 60, camSpeed: 0.22, pointer: 50, blurFar: 2.5, blurMid: 0.5, blurFore: 9, haze: 0.62,
+  focal: 900, farZ: 2600, midZ: 700, foreZ: -420, foreHeight: 0.46, foreShow: 0.30, split: 900,
+  camDrift: 60, camSpeed: 0.22, pointer: 50, blurFar: 1.5, blurMid: 1.5, blurFore: 5, haze: 0.62,
 };
 const DT = 1 / 60;
 const OVER = 0.12; // each rooftop plane is drawn wider than the hero, so the camera can move without showing its edge
