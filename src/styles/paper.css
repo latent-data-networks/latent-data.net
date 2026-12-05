@@ -198,6 +198,37 @@ main > .hero {
   color: var(--ink-second);
 }
 
+/* Pages: the title is set in the hero's typeface, well above the small-capital section headings. */
+main > h1.heading {
+  font-family: var(--font-hero);
+  font-weight: var(--weight-hero);
+  font-size: calc(var(--size-body) * 2.6);
+  line-height: 1.1;
+  letter-spacing: 0;
+  font-variant-caps: normal;
+  text-transform: none;
+}
+
+main > section {
+  margin-top: 2.5em;
+}
+
+/* A section's points: no bullets; each label on its own line above its text. */
+.points {
+  margin: 1.5em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points li + li {
+  margin-top: 1.25em;
+}
+
+.point-label {
+  display: block;
+  font-weight: 600;
+}
+
 .paper a {
   color: inherit;
   text-decoration: underline 1px var(--ink-second);
