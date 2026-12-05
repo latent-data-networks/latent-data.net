@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { menu } from '../../src/site/menu';
+import { content } from '../../src/site/content';
 
 test('home page shows the hero line as its heading', async ({ page }) => {
   await page.goto('./');
@@ -23,7 +24,7 @@ for (const item of menu) {
   test(`the menu opens the ${item.label} page and marks it as current`, async ({ page }) => {
     await page.goto('./');
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: item.label, exact: true }).click();
-    await expect(page.getByRole('heading', { level: 1, name: item.label })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: content[item.slug]?.heading ?? item.label })).toBeVisible();
     await expect(page.getByRole('link', { name: item.label, exact: true })).toHaveAttribute('aria-current', 'page');
   });
 }
@@ -54,3 +55,13 @@ test.describe('with reduced motion', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Navigating complexity' })).toBeVisible();
   });
 });
+
+for (const [slug, page] of Object.entries(content)) {
+  test(`the ${page.heading} page carries every section and paragraph of its wording`, async ({ page: p }) => {
+    await p.goto(`./${slug}/`);
+    for (const section of page.sections) {
+      if (section.heading) await expect(p.getByRole('heading', { level: 2, name: section.heading })).toBeVisible();
+      for (const para of section.paragraphs) await expect(p.getByText(para, { exact: true })).toBeVisible();
+    }
+  });
+}
