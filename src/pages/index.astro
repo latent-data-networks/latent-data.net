@@ -2,8 +2,25 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Latent Data Networks">
-  <section class="hero">
-    <h1 class="hero-line">Navigating complexity</h1>
+  <section class="hero" id="hero">
+    <h1 class="hero-line" id="hero-line">Navigating complexity</h1>
   </section>
   <p>Holding text for the home page.</p>
 </Base>
+
+<script>
+  import { startHero } from '../scripts/hero.js';
+
+  const hero = document.getElementById('hero');
+  const line = document.getElementById('hero-line');
+  if (hero && line) {
+    const style = getComputedStyle(line);
+    document.fonts
+      .load(`${style.fontWeight} ${style.fontSize} "Cormorant Variable"`)
+      .then(() => document.fonts.ready)
+      .then(() => startHero(hero, line))
+      .catch(() => {
+        // Any failure leaves the typeset line in place.
+      });
+  }
+</script>

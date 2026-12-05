@@ -65,7 +65,8 @@ main > * + * {
   gap: 0.75em 2em;
 }
 
-.sheet > .masthead {
+.sheet > .masthead,
+.sheet > main {
   max-width: none;
 }
 
@@ -75,6 +76,7 @@ main > * + * {
 
 .paper .masthead-name {
   font-weight: var(--weight-name);
+  font-size: calc(var(--size-body) * var(--scale-name));
   letter-spacing: var(--track-name);
   font-variant-caps: var(--name-caps);
   text-transform: var(--name-transform);
@@ -99,7 +101,38 @@ main > * + * {
   text-underline-offset: 0.3em;
 }
 
-/* The hero: holding line, set in the hero typeface. */
+/* The hero: the line, and the canvas the animation draws on over it. */
+main > .hero {
+  max-width: none;
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(260px, 50vh, 560px);
+}
+
+.hero-canvas {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * max(24px, calc(var(--margin) * 1cqw)));
+  right: calc(-1 * max(24px, calc(var(--margin) * 1cqw)));
+  width: calc(100% + 2 * max(24px, calc(var(--margin) * 1cqw)));
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.hero-canvas.on {
+  opacity: 1;
+}
+
+.hero-line-away {
+  opacity: 0;
+}
+
 .hero-line {
   font-family: var(--font-hero);
   font-weight: var(--weight-hero);

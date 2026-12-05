@@ -33,3 +33,23 @@ test('the company name returns to the home page', async ({ page }) => {
   await page.getByRole('link', { name: 'Latent Data Networks' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Navigating complexity' })).toBeVisible();
 });
+
+test('the hero animation plays and hands back to the typeset line', async ({ page }) => {
+  await page.goto('./');
+  const hero = page.locator('#hero');
+  await expect(hero).toHaveAttribute('data-hero', 'playing', { timeout: 5000 });
+  await expect(page.locator('.hero-canvas.on')).toHaveCount(1, { timeout: 3000 });
+  await expect(hero).toHaveAttribute('data-hero', 'done', { timeout: 8000 });
+  await expect(page.locator('.hero-canvas')).toHaveCount(0);
+  await expect(page.locator('#hero-line')).not.toHaveClass(/hero-line-away/);
+});
+
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test('the hero stays as the typeset line, with no animation', async ({ page }) => {
+    await page.goto('./');
+    await page.waitForTimeout(1500);
+    await expect(page.locator('.hero-canvas')).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1, name: 'Navigating complexity' })).toBeVisible();
+  });
+});
