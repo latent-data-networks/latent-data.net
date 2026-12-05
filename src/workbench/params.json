@@ -12,98 +12,98 @@
           "options": [
             {
               "value": "bone",
-              "label": "Bone, the starting stock · Manhattan 1987 spec",
+              "label": "Bone, the starting stock \u00b7 Manhattan 1987 spec",
               "vars": {
                 "--stock": "#f5efe6"
               }
             },
             {
               "value": "cotton",
-              "label": "Cotton · US Government Printing Office paper colour standard E: L* 94.0, a* −0.5, b* 4.0",
+              "label": "Cotton \u00b7 US Government Printing Office paper colour standard E: L* 94.0, a* \u22120.5, b* 4.0",
               "vars": {
                 "--stock": "#f0eee6"
               }
             },
             {
               "value": "chemical-pulp",
-              "label": "Chemical pulp · US Government Printing Office paper colour standard F: L* 93.5, a* −0.1, b* 3.0",
+              "label": "Chemical pulp \u00b7 US Government Printing Office paper colour standard F: L* 93.5, a* \u22120.1, b* 3.0",
               "vars": {
                 "--stock": "#efece7"
               }
             },
             {
               "value": "natural",
-              "label": "Natural, A220 · US Government Printing Office paper colour standard C: L* 92.0, a* −0.5, b* 7.5",
+              "label": "Natural, A220 \u00b7 US Government Printing Office paper colour standard C: L* 92.0, a* \u22120.5, b* 7.5",
               "vars": {
                 "--stock": "#ede8da"
               }
             },
             {
               "value": "neutral",
-              "label": "Neutral white, E30 · US Government Printing Office paper colour standard D: L* 93.5, a* −0.5, b* 1.5",
+              "label": "Neutral white, E30 \u00b7 US Government Printing Office paper colour standard D: L* 93.5, a* \u22120.5, b* 1.5",
               "vars": {
                 "--stock": "#edece9"
               }
             },
             {
               "value": "bright",
-              "label": "Bright white, White 82 · US Government Printing Office paper colour standard B: L* 93.3, a* 1.0, b* −2.0",
+              "label": "Bright white, White 82 \u00b7 US Government Printing Office paper colour standard B: L* 93.3, a* 1.0, b* \u22122.0",
               "vars": {
                 "--stock": "#ecebf0"
               }
             },
             {
               "value": "gloss-coated",
-              "label": "Gloss coated · ISO 12647-2 typical paper 1: L* 93, a* 0, b* −3",
+              "label": "Gloss coated \u00b7 ISO 12647-2 typical paper 1: L* 93, a* 0, b* \u22123",
               "vars": {
                 "--stock": "#e8ebf1"
               }
             },
             {
               "value": "matte-coated",
-              "label": "Matte coated · ISO 12647-2 typical paper 2: L* 92, a* 0, b* −3",
+              "label": "Matte coated \u00b7 ISO 12647-2 typical paper 2: L* 92, a* 0, b* \u22123",
               "vars": {
                 "--stock": "#e5e8ee"
               }
             },
             {
               "value": "web-gloss",
-              "label": "Gloss coated web · ISO 12647-2 typical paper 3: L* 87, a* −1, b* 3",
+              "label": "Gloss coated web \u00b7 ISO 12647-2 typical paper 3: L* 87, a* \u22121, b* 3",
               "vars": {
                 "--stock": "#dadad4"
               }
             },
             {
               "value": "eggshell",
-              "label": "Eggshell · Named off-white, #F0EAD6",
+              "label": "Eggshell \u00b7 Named off-white, #F0EAD6",
               "vars": {
                 "--stock": "#f0ead6"
               }
             },
             {
               "value": "champagne",
-              "label": "Champagne · Maerz and Paul, #F7E7CE",
+              "label": "Champagne \u00b7 Maerz and Paul, #F7E7CE",
               "vars": {
                 "--stock": "#f7e7ce"
               }
             },
             {
               "value": "ecru-white",
-              "label": "Ecru white · Named off-white, #F5F3E5",
+              "label": "Ecru white \u00b7 Named off-white, #F5F3E5",
               "vars": {
                 "--stock": "#f5f3e5"
               }
             },
             {
               "value": "house-white",
-              "label": "House White · Farrow & Ball 2012, screen approximation #F1E6C8",
+              "label": "House White \u00b7 Farrow & Ball 2012, screen approximation #F1E6C8",
               "vars": {
                 "--stock": "#f1e6c8"
               }
             },
             {
               "value": "ivory",
-              "label": "Eggshell ivory · Federal Standard 595 37855, screen approximation #E9DCB9",
+              "label": "Eggshell ivory \u00b7 Federal Standard 595 37855, screen approximation #E9DCB9",
               "vars": {
                 "--stock": "#e9dcb9"
               }
@@ -203,49 +203,49 @@
           "options": [
             {
               "value": "warm-black",
-              "label": "Warm black · #161412",
+              "label": "Warm black \u00b7 #161412",
               "vars": {
                 "--ink": "#161412"
               }
             },
             {
               "value": "black",
-              "label": "Black · #000000",
+              "label": "Black \u00b7 #000000",
               "vars": {
                 "--ink": "#000000"
               }
             },
             {
               "value": "charcoal",
-              "label": "Charcoal · #2B2B2E",
+              "label": "Charcoal \u00b7 #2B2B2E",
               "vars": {
                 "--ink": "#2b2b2e"
               }
             },
             {
               "value": "navy",
-              "label": "Navy · #1D2A44",
+              "label": "Navy \u00b7 #1D2A44",
               "vars": {
                 "--ink": "#1d2a44"
               }
             },
             {
               "value": "oxblood",
-              "label": "Oxblood · #4A1C1E",
+              "label": "Oxblood \u00b7 #4A1C1E",
               "vars": {
                 "--ink": "#4a1c1e"
               }
             },
             {
               "value": "forest",
-              "label": "Forest · #22352B",
+              "label": "Forest \u00b7 #22352B",
               "vars": {
                 "--ink": "#22352b"
               }
             },
             {
               "value": "warm-grey",
-              "label": "Warm grey · #5A544C",
+              "label": "Warm grey \u00b7 #5A544C",
               "vars": {
                 "--ink": "#5a544c"
               }
@@ -261,49 +261,49 @@
           "options": [
             {
               "value": "warm-black",
-              "label": "Warm black · #161412",
+              "label": "Warm black \u00b7 #161412",
               "vars": {
                 "--ink-second": "#161412"
               }
             },
             {
               "value": "black",
-              "label": "Black · #000000",
+              "label": "Black \u00b7 #000000",
               "vars": {
                 "--ink-second": "#000000"
               }
             },
             {
               "value": "charcoal",
-              "label": "Charcoal · #2B2B2E",
+              "label": "Charcoal \u00b7 #2B2B2E",
               "vars": {
                 "--ink-second": "#2b2b2e"
               }
             },
             {
               "value": "navy",
-              "label": "Navy · #1D2A44",
+              "label": "Navy \u00b7 #1D2A44",
               "vars": {
                 "--ink-second": "#1d2a44"
               }
             },
             {
               "value": "oxblood",
-              "label": "Oxblood · #4A1C1E",
+              "label": "Oxblood \u00b7 #4A1C1E",
               "vars": {
                 "--ink-second": "#4a1c1e"
               }
             },
             {
               "value": "forest",
-              "label": "Forest · #22352B",
+              "label": "Forest \u00b7 #22352B",
               "vars": {
                 "--ink-second": "#22352b"
               }
             },
             {
               "value": "warm-grey",
-              "label": "Warm grey · #5A544C",
+              "label": "Warm grey \u00b7 #5A544C",
               "vars": {
                 "--ink-second": "#5a544c"
               }
@@ -612,7 +612,7 @@
         },
         {
           "key": "--scale-name",
-          "label": "Company name size, × text",
+          "label": "Company name size, \u00d7 text",
           "type": "range",
           "var": "--scale-name",
           "default": 2.2,
@@ -624,7 +624,7 @@
         },
         {
           "key": "--scale-heading",
-          "label": "Heading size, × text",
+          "label": "Heading size, \u00d7 text",
           "type": "range",
           "var": "--scale-heading",
           "default": 1.15,
@@ -678,7 +678,7 @@
         },
         {
           "key": "--gap",
-          "label": "Space between blocks, × text",
+          "label": "Space between blocks, \u00d7 text",
           "type": "range",
           "var": "--gap",
           "default": 1.6,
@@ -687,211 +687,6 @@
           "step": 0.1,
           "unit": "",
           "source": "Proposed, DA-01"
-        }
-      ]
-    },
-    {
-      "id": "shader-texture",
-      "label": "Shader: texture",
-      "controls": [
-        {
-          "key": "shader-roughness",
-          "label": "Tooth, strength",
-          "type": "range",
-          "var": "--shader-roughness",
-          "shader": "roughness",
-          "default": 0.18,
-          "min": 0,
-          "max": 1,
-          "step": 0.01,
-          "unit": "",
-          "source": "Paper Shaders, paper texture: recommended 0 to 1; start is the first attempt"
-        },
-        {
-          "key": "shader-roughnessSize",
-          "label": "Tooth, scale",
-          "type": "range",
-          "var": "--shader-roughnessSize",
-          "shader": "roughnessSize",
-          "default": 0.08,
-          "min": 0,
-          "max": 1,
-          "step": 0.01,
-          "unit": "",
-          "source": "Paper Shaders, paper texture: recommended 0 to 1; start is the first attempt"
-        },
-        {
-          "key": "shader-fiber",
-          "label": "Fibre, strength",
-          "type": "range",
-          "var": "--shader-fiber",
-          "shader": "fiber",
-          "default": 0.25,
-          "min": 0,
-          "max": 1,
-          "step": 0.01,
-          "unit": "",
-          "source": "Paper Shaders, paper texture: recommended 0 to 1; start is the first attempt"
-        },
-        {
-          "key": "shader-fiberSize",
-          "label": "Fibre, scale",
-          "type": "range",
-          "var": "--shader-fiberSize",
-          "shader": "fiberSize",
-          "default": 0.18,
-          "min": 0,
-          "max": 1,
-          "step": 0.01,
-          "unit": "",
-          "source": "Paper Shaders, paper texture: recommended 0 to 1; start is the first attempt"
-        },
-        {
-          "key": "shader-drops",
-          "label": "Flecks",
-          "type": "range",
-          "var": "--shader-drops",
-          "shader": "drops",
-          "default": 0.05,
-          "min": 0,
-          "max": 1,
-          "step": 0.01,
-          "unit": "",
-          "source": "Paper Shaders, paper texture: recommended 0 to 1; start is the first attempt"
-        },
-        {
-          "key": "shader-scale",
-          "label": "Scale of the whole texture",
-          "type": "range",
-          "var": "--shader-scale",
-          "shader": "scale",
-          "default": 1,
-          "min": 0.25,
-          "max": 4,
-          "step": 0.05,
-          "unit": "",
-          "source": "Paper Shaders, sizing; first attempt"
-        }
-      ]
-    },
-    {
-      "id": "shader-relief",
-      "label": "Shader: relief",
-      "controls": [
-        {
-          "key": "shader-roughnessRows",
-          "label": "Tooth in rows (laid paper)",
-          "type": "range",
-          "var": "--shader-roughnessRows",
-          "shader": "roughnessRows",
-          "default": 0,
-          "min": 0,
-          "max": 1,
-          "step": 0.01,
-          "unit": "",
-          "source": "Paper Shaders, paper texture: recommended 0 to 1; start is the first attempt"
-        },
-        {
-          "key": "shader-folds",
-          "label": "Folds",
-          "type": "range",
-          "var": "--shader-folds",
-          "shader": "folds",
-          "default": 0,
-          "min": 0,
-          "max": 1,
-          "step": 0.01,
-          "unit": "",
-          "source": "Paper Shaders, paper texture: recommended 0 to 1; start is the first attempt"
-        },
-        {
-          "key": "shader-crumples",
-          "label": "Crumples",
-          "type": "range",
-          "var": "--shader-crumples",
-          "shader": "crumples",
-          "default": 0,
-          "min": 0,
-          "max": 1,
-          "step": 0.01,
-          "unit": "",
-          "source": "Paper Shaders, paper texture: recommended 0 to 1; start is the first attempt"
-        },
-        {
-          "key": "shader-wrinkles",
-          "label": "Wrinkles",
-          "type": "range",
-          "var": "--shader-wrinkles",
-          "shader": "wrinkles",
-          "default": 0,
-          "min": 0,
-          "max": 1,
-          "step": 0.01,
-          "unit": "",
-          "source": "Paper Shaders, paper texture: recommended 0 to 1; start is the first attempt"
-        },
-        {
-          "key": "shader-angle",
-          "label": "Light direction, degrees from the top",
-          "type": "range",
-          "var": "--shader-angle",
-          "shader": "angle",
-          "default": 315,
-          "min": 0,
-          "max": 359,
-          "step": 1,
-          "unit": "",
-          "source": "Paper Shaders, paper texture; 315 is the upper left (DA-01 5.2)"
-        },
-        {
-          "key": "shader-shadow",
-          "label": "Colour of the relief's shade",
-          "type": "choice",
-          "shader": "shadow",
-          "default": "#b8ab98",
-          "options": [
-            {
-              "value": "#b8ab98",
-              "label": "Warm grey, light · first attempt",
-              "vars": {
-                "--shader-shadow": "#b8ab98"
-              }
-            },
-            {
-              "value": "#8a7a64",
-              "label": "Warm grey, dark · first try, judged too strong",
-              "vars": {
-                "--shader-shadow": "#8a7a64"
-              }
-            },
-            {
-              "value": "#5a544c",
-              "label": "Second ink, warm grey · DA-01 5.6",
-              "vars": {
-                "--shader-shadow": "#5a544c"
-              }
-            },
-            {
-              "value": "#161412",
-              "label": "Ink, warm black · DA-01 5.6",
-              "vars": {
-                "--shader-shadow": "#161412"
-              }
-            }
-          ]
-        },
-        {
-          "key": "shader-seed",
-          "label": "Seed: which sheet",
-          "type": "range",
-          "var": "--shader-seed",
-          "shader": "seed",
-          "default": 137,
-          "min": 0,
-          "max": 1000,
-          "step": 1,
-          "unit": "",
-          "source": "Paper Shaders, paper texture: recommended 0 to 1000"
         }
       ]
     }
