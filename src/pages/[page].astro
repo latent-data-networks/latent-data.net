@@ -18,7 +18,14 @@ const page = content[slug];
         <section>
           {section.heading && <h2 class="heading">{section.heading}</h2>}
           {section.paragraphs.map((p) => <p>{p}</p>)}
-          {section.items && <ul>{section.items.map((item) => <li>{item}</li>)}</ul>}
+          {section.items && (
+            <ul class="points">
+              {section.items.map((item) => {
+                const cut = item.indexOf(': ');
+                return cut > 0 ? <li><strong class="point-label">{item.slice(0, cut + 1)}</strong> {item.slice(cut + 2)}</li> : <li>{item}</li>;
+              })}
+            </ul>
+          )}
           {section.email && <p><a href={`mailto:${section.email}`}>{section.email}</a></p>}
         </section>
       ))}
