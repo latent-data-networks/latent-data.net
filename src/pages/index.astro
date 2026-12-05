@@ -3,7 +3,12 @@ import Base from '../layouts/Base.astro';
 ---
 <Base title="Latent Data Networks">
   <section class="hero" id="hero">
+    <canvas class="hero-layer" data-plane="far" aria-hidden="true"></canvas>
+    <canvas class="hero-layer hero-birds" data-birds="far" aria-hidden="true"></canvas>
+    <canvas class="hero-layer" data-plane="mid" aria-hidden="true"></canvas>
     <h1 class="hero-line" id="hero-line">Navigating complexity</h1>
+    <canvas class="hero-layer hero-birds" data-birds="near" aria-hidden="true"></canvas>
+    <canvas class="hero-layer" data-plane="fore" aria-hidden="true"></canvas>
   </section>
   <p>Holding text for the home page.</p>
 </Base>
