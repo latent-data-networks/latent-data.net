@@ -101,32 +101,43 @@ main > * + * {
   text-underline-offset: 0.3em;
 }
 
-/* The hero: the line, and the canvas the animation draws on over it. */
+/* The hero: the line, three rooftop planes at their own depths, and the birds' two canvases between them. */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  min-height: clamp(360px, 60vh, 680px);
+  padding-top: clamp(40px, 12vh, 140px);
+  overflow: clip;
+  margin-left: calc(-1 * max(24px, calc(var(--margin) * 1cqw)));
+  margin-right: calc(-1 * max(24px, calc(var(--margin) * 1cqw)));
+  padding-left: max(24px, calc(var(--margin) * 1cqw));
+  padding-right: max(24px, calc(var(--margin) * 1cqw));
+}
+
 main > .hero {
   max-width: none;
 }
 
-.hero {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: clamp(260px, 50vh, 560px);
-}
-
-.hero-canvas {
+.hero-layer {
   position: absolute;
   top: 0;
-  bottom: 0;
-  left: calc(-1 * max(24px, calc(var(--margin) * 1cqw)));
-  right: calc(-1 * max(24px, calc(var(--margin) * 1cqw)));
-  width: calc(100% + 2 * max(24px, calc(var(--margin) * 1cqw)));
+  left: 0;
+  width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+.hero-birds {
   opacity: 0;
 }
 
-.hero-canvas.on {
+.hero-birds.on {
   opacity: 1;
+}
+
+.hero-line {
+  position: relative;
 }
 
 .hero-line-away {

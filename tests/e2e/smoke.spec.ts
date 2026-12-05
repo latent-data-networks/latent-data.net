@@ -38,9 +38,9 @@ test('the hero animation plays and hands back to the typeset line', async ({ pag
   await page.goto('./');
   const hero = page.locator('#hero');
   await expect(hero).toHaveAttribute('data-hero', 'playing', { timeout: 5000 });
-  await expect(page.locator('.hero-canvas.on')).toHaveCount(1, { timeout: 3000 });
+  await expect(page.locator('.hero-birds.on')).toHaveCount(2, { timeout: 3000 });
   await expect(hero).toHaveAttribute('data-hero', 'done', { timeout: 8000 });
-  await expect(page.locator('.hero-canvas')).toHaveCount(0);
+  await expect(page.locator('.hero-birds.on')).toHaveCount(0);
   await expect(page.locator('#hero-line')).not.toHaveClass(/hero-line-away/);
 });
 
@@ -48,8 +48,9 @@ test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
   test('the hero stays as the typeset line, with no animation', async ({ page }) => {
     await page.goto('./');
+    await expect(page.locator('#hero')).toHaveAttribute('data-hero', 'still');
     await page.waitForTimeout(1500);
-    await expect(page.locator('.hero-canvas')).toHaveCount(0);
+    await expect(page.locator('.hero-birds.on')).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1, name: 'Navigating complexity' })).toBeVisible();
   });
 });
