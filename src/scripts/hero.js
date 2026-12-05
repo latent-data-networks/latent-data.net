@@ -158,9 +158,12 @@ export function startHero(hero, line) {
     camx = (reduce ? 0 : Math.sin((now / 1000) * V.camSpeed) * V.camDrift) + cpx * V.pointer; camy = cpy * V.pointer * 0.4;
     for (const [k, z] of [['far', V.farZ], ['mid', V.midZ], ['fore', V.foreZ]]) L[k].style.transform = `translate3d(${camx * shift(z)}px,${camy * shift(z)}px,0)`;
   }
-  let running = false, idleSince = 0;
+  let running = false, idleSince = 0, lightsOn = true, lightsStart = 0, lastLights = 0;
   function wake() { if (!running) { running = true; idleSince = 0; requestAnimationFrame(loop); } }
   if (reduce) { hero.dataset.hero = 'still'; return; }
+
+  // the lights run for as long as the page is open, and rest while the hero is off screen
+  new IntersectionObserver(([e]) => { lightsOn = e.isIntersecting; if (lightsOn) wake(); }).observe(hero);
 
   // the flight
   const RF = (() => { try { return renderer(cvFar, { ink: ink.map((v) => v / 255), foil: probe('--foil-body').map((v) => v / 255), bright: probe('--foil-light').map((v) => v / 255) }); } catch (e) { return null; } })();
@@ -262,11 +265,12 @@ export function startHero(hero, line) {
   }
   function loop(now) {
     camera(now);
+    // the Shard's lights cycle their sequence; redrawn at most 15 times a second
+    if (lightsOn && now - lastLights > 66) { if (!lightsStart) lightsStart = now; shardLights(((now - lightsStart) / 1000) % V.end); lastLights = now; }
     if (!done) {
       if (!start) start = now;
       const t = Math.min((now - start) / 1000, V.end);
       advance(t);
-      shardLights(t >= V.end ? null : t);
       if (t >= V.lift && !line.classList.contains('hero-line-away')) { line.classList.add('hero-line-away'); cvFar.classList.add('on'); cvNear.classList.add('on'); }
       if (t >= V.end) { done = true; line.classList.remove('hero-line-away'); RF.clear(); RN.clear(); cvFar.classList.remove('on'); cvNear.classList.remove('on'); hero.dataset.hero = 'done'; }
       else if (t >= V.lift) {
@@ -276,7 +280,7 @@ export function startHero(hero, line) {
     }
     // once the flight is over and the camera has settled on the pointer, drawing stops until the pointer moves again
     const settled = Math.abs(px - cpx) < 0.002 && Math.abs(py - cpy) < 0.002;
-    if (done && settled) { if (!idleSince) idleSince = now; if (now - idleSince > 6000) { running = false; return; } } else idleSince = 0;
+    if (done && settled && !lightsOn) { if (!idleSince) idleSince = now; if (now - idleSince > 6000) { running = false; return; } } else idleSince = 0;
     requestAnimationFrame(loop);
   }
   if (!done) hero.dataset.hero = 'playing'; else hero.dataset.hero = 'done';
