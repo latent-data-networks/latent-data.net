@@ -62,6 +62,8 @@ for (const [slug, page] of Object.entries(content)) {
     for (const section of page.sections) {
       if (section.heading) await expect(p.getByRole('heading', { level: 2, name: section.heading })).toBeVisible();
       for (const para of section.paragraphs) await expect(p.getByText(para, { exact: true })).toBeVisible();
+      for (const item of section.items ?? []) await expect(p.getByRole('listitem').filter({ hasText: item })).toBeVisible();
+      if (section.email) await expect(p.getByRole('link', { name: section.email })).toHaveAttribute('href', `mailto:${section.email}`);
     }
   });
 }
