@@ -213,6 +213,76 @@ main > section {
   margin-top: 2.5em;
 }
 
+/* A scrolling page (Services): its sections side by side, one in view with the next showing at the edge.
+   Each is printed on the sheet like any other text: no panels or borders. */
+.slides,
+main > .slides {
+  margin-top: calc(var(--size-body) * var(--gap));
+  max-width: none;
+}
+
+.slides-track {
+  display: flex;
+  gap: calc(var(--size-body) * var(--gap) * 2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+
+/* With script on, the scrollbar gives way to Previous and Next, and the row fades out at the sheet's right margin. */
+.slides-on .slides-track {
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, #000 calc(100% - 4em), transparent);
+}
+
+.slides-on .slides-track::-webkit-scrollbar {
+  display: none;
+}
+
+.slides-track:focus-visible {
+  outline: 1px solid var(--ink-second);
+  outline-offset: 6px;
+}
+
+.slide {
+  flex: 0 0 min(85%, var(--measure));
+  scroll-snap-align: start;
+}
+
+.slides-nav {
+  display: flex;
+  gap: calc(var(--size-body) * var(--gap));
+  margin-top: var(--size-body);
+}
+
+@media (max-width: 600px) {
+  .slides-track {
+    gap: calc(var(--size-body) * var(--gap));
+  }
+}
+
+.slides-nav[hidden] {
+  display: none;
+}
+
+.slides-nav button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline 1px var(--ink-second);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.slides-nav button:disabled {
+  color: var(--ink-second);
+  text-decoration: none;
+  cursor: default;
+}
+
 /* A section's points: no bullets; each label on its own line above its text. */
 .points {
   margin: 1.5em 0 0;
