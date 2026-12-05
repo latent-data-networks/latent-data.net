@@ -45,13 +45,67 @@ body {
   padding: max(24px, calc(var(--margin) * 1cqw));
 }
 
-.sheet > * {
+.sheet > *,
+main > * {
   margin: 0;
   max-width: var(--measure);
 }
 
-.sheet > * + * {
+.sheet > * + *,
+main > * + * {
   margin-top: calc(var(--gap) * 1em);
+}
+
+/* The masthead: the company name and the main menu, set as one line of small type above the page. */
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75em 2em;
+}
+
+.sheet > .masthead {
+  max-width: none;
+}
+
+.sheet > .masthead + main {
+  margin-top: calc(var(--gap) * 3em);
+}
+
+.paper .masthead-name {
+  font-weight: var(--weight-name);
+  letter-spacing: var(--track-name);
+  font-variant-caps: var(--name-caps);
+  text-transform: var(--name-transform);
+  text-decoration: none;
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em 1.5em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paper .menu a {
+  text-decoration: none;
+}
+
+.paper .menu a[aria-current='page'] {
+  text-decoration: underline 1px var(--ink-second);
+  text-underline-offset: 0.3em;
+}
+
+/* The hero: holding line, set in the hero typeface. */
+.hero-line {
+  font-family: var(--font-hero);
+  font-weight: var(--weight-hero);
+  font-size: calc(var(--size-body) * var(--scale-hero));
+  line-height: 1.05;
+  letter-spacing: var(--track-hero);
 }
 
 .name {

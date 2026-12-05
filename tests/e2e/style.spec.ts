@@ -21,7 +21,7 @@ test('the company name is set in Work Sans, served from the site', async ({ page
     [...document.fonts].some((f) => f.family.includes('Work Sans Variable') && f.status === 'loaded'),
   );
   expect(loaded).toBe(true);
-  await expect(page.locator('.name')).toHaveCSS('font-family', /Work Sans Variable/);
+  await expect(page.locator('.masthead-name')).toHaveCSS('font-family', /Work Sans Variable/);
 });
 
 test('the workbench is not indexed, and no page links to it', async ({ page }) => {
@@ -50,4 +50,12 @@ test('each group in the workbench menu shows its own controls, after values are 
     seen.add((await page.locator('.ctl label span').first().textContent()) ?? '');
   }
   expect(seen.size).toBe(await groups.count());
+});
+
+test('the workbench can show the paper alone, with no text', async ({ page }) => {
+  await page.goto('./workbench/');
+  await page.getByRole('button', { name: 'Paper only' }).click();
+  await expect(page.locator('[data-set="a"] .name')).toBeHidden();
+  await page.getByRole('button', { name: 'Paper only' }).click();
+  await expect(page.locator('[data-set="a"] .name')).toBeVisible();
 });

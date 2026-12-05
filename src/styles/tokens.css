@@ -44,4 +44,10 @@
   --margin: 8;
   --measure: 65ch;
   --gap: 1.6;
+
+  /* Hero: holding values until the hero typeface is chosen (OI-0055). */
+  --font-hero: 'Cormorant Variable', serif;
+  --weight-hero: 400;
+  --track-hero: 0em;
+  --scale-hero: 3.6;
 }

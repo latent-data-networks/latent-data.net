@@ -1,0 +1,14 @@
+---
+// One holding page for each item in the main menu.
+import Base from '../layouts/Base.astro';
+import { menu } from '../site/menu';
+
+export function getStaticPaths() {
+  return menu.map((item) => ({ params: { page: item.slug }, props: { label: item.label } }));
+}
+const { label } = Astro.props;
+---
+<Base title={`${label} · Latent Data Networks`}>
+  <h1 class="heading">{label}</h1>
+  <p>Holding text for the {label} page.</p>
+</Base>
