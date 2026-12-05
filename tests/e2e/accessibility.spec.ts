@@ -7,9 +7,11 @@ const pages = [{ label: 'home', path: './' }, ...menu.map((item) => ({ label: it
 for (const p of pages) {
   test(`${p.label} page has no WCAG 2.2 AA failures`, async ({ page }) => {
     await page.goto(p.path);
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
+    const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+    const results = await new AxeBuilder({ page }).withTags(tags).disableRules(['color-contrast']).analyze();
     expect(results.violations).toEqual([]);
+    // The company name is a logotype, blind debossed; WCAG 1.4.3 sets no contrast minimum for logotypes.
+    const contrast = await new AxeBuilder({ page }).withRules(['color-contrast']).exclude('.masthead-name').analyze();
+    expect(contrast.violations).toEqual([]);
   });
 }
