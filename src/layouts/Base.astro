@@ -1,9 +1,11 @@
 ---
-// The shared layout: every page is one sheet of paper, styled from the tokens.
+// The shared layout: every page is one sheet of paper, styled from the tokens, with the masthead and main menu.
 import '@fontsource-variable/work-sans';
 import '@fontsource-variable/outfit';
+import '@fontsource-variable/cormorant';
 import '../styles/tokens.css';
 import '../styles/paper.css';
+import { menu } from '../site/menu';
 
 interface Props {
   title: string;
@@ -14,6 +16,8 @@ interface Props {
   bare?: boolean;
 }
 const { title, description, noindex = false, bare = false } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const here = Astro.url.pathname.replace(/\/$/, '');
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -28,9 +32,26 @@ const { title, description, noindex = false, bare = false } = Astro.props;
     <body><slot /></body>
   ) : (
     <body class="paper">
-      <main class="sheet">
-        <slot />
-      </main>
+      <div class="sheet">
+        <header class="masthead">
+          <a class="masthead-name" href={base}>Latent Data Networks</a>
+          <nav aria-label="Main">
+            <ul class="menu">
+              {menu.map((item) => {
+                const href = `${base}${item.slug}/`;
+                return (
+                  <li>
+                    <a href={href} aria-current={href.replace(/\/$/, '') === here ? 'page' : undefined}>{item.label}</a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </header>
+        <main>
+          <slot />
+        </main>
+      </div>
     </body>
   )}
 </html>
