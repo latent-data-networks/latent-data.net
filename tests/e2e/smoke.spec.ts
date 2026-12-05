@@ -29,6 +29,20 @@ for (const item of menu) {
   });
 }
 
+test('Services moves between service sections with Previous and Next', async ({ page }) => {
+  await page.goto('./services/');
+  const prev = page.getByRole('button', { name: 'Previous' });
+  const next = page.getByRole('button', { name: 'Next' });
+  const headings = page.locator('.slide h2');
+  await expect(prev).toBeDisabled();
+  await expect(headings.nth(0)).toBeInViewport({ ratio: 0.9 });
+  await next.click();
+  await expect(headings.nth(1)).toBeInViewport({ ratio: 0.9 });
+  await expect(prev).toBeEnabled();
+  await prev.click();
+  await expect(headings.nth(0)).toBeInViewport({ ratio: 0.9 });
+});
+
 test('the company name returns to the home page', async ({ page }) => {
   await page.goto('./about/');
   await page.getByRole('link', { name: 'Latent Data Networks' }).click();

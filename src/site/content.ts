@@ -1,6 +1,6 @@
 // Page wording, by menu item. Wording is the LDN owner's (CA-01). Pages not listed here show holding text.
 export interface Section { heading?: string; paragraphs: string[]; items?: string[]; email?: string }
-export interface PageContent { heading: string; sections: Section[] }
+export interface PageContent { heading: string; sections: Section[]; scroll?: boolean }
 
 export const content: Record<string, PageContent> = {
   contact: {
@@ -37,6 +37,7 @@ export const content: Record<string, PageContent> = {
   },
   services: {
     heading: 'What We Offer',
+    scroll: true,
     sections: [
       {
         heading: 'Information Consultancy',
