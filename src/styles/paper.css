@@ -198,11 +198,11 @@ main > .hero {
   color: var(--ink-second);
 }
 
-/* Pages: the title is set in the hero's typeface, well above the small-capital section headings. */
+/* Pages: the title is set in the hero's typeface, below the company name in size and above the small-capital section headings. */
 main > h1.heading {
-  font-family: var(--font-hero);
-  font-weight: var(--weight-hero);
-  font-size: calc(var(--size-body) * 2.6);
+  font-family: var(--font-title);
+  font-weight: var(--weight-title);
+  font-size: calc(var(--size-body) * var(--scale-title));
   line-height: 1.1;
   letter-spacing: 0;
   font-variant-caps: normal;
@@ -226,7 +226,7 @@ main > section {
 
 .point-label {
   display: block;
-  font-weight: 600;
+  font-weight: var(--weight-label);
 }
 
 .paper a {
@@ -276,7 +276,7 @@ main > section {
 /* Phones: the masthead and the hero are scaled to the screen, so the whole scene, line and rooftops, fits the first view. */
 @media (max-width: 600px) {
   .paper .masthead-name {
-    font-size: min(calc(var(--size-body) * 1.7), 6.9vw);
+    font-size: var(--size-name-phone);
     white-space: nowrap;
   }
 
@@ -290,6 +290,6 @@ main > section {
   }
 
   .hero-line {
-    font-size: clamp(40px, 12vw, 64px);
+    font-size: var(--size-hero-phone);
   }
 }

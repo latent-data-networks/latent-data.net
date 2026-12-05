@@ -37,7 +37,14 @@
   --track-text: 0em;
   --size-body: 19px;
   --scale-heading: 1.15;
-  --scale-name: 2.2;
+  --scale-name: 2.6;
+  --scale-title: 1.5;
+  /* The remaining roles (DA-01 5.3): page title, point label, and the sizes fitted to a phone's width */
+  --font-title: var(--font-hero);
+  --weight-title: var(--weight-hero);
+  --weight-label: 600;
+  --size-name-phone: min(calc(var(--size-body) * 1.7), 6.9vw);
+  --size-hero-phone: clamp(40px, 12vw, 64px);
   --leading: 1.45;
 
   /* Spacing (DA-01 5.4): the margin is a percentage of the sheet's width, never under 24 px */
