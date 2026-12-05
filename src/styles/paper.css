@@ -101,6 +101,25 @@ main > * + * {
   text-underline-offset: 0.3em;
 }
 
+/* The page sheet fills the window, so the home page's hero can run to the bottom edge with no band below it. */
+body.paper > .sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  box-sizing: border-box;
+}
+
+body.paper > .sheet > main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+main > .hero {
+  flex: 1;
+  margin-bottom: calc(-1 * max(24px, calc(var(--margin) * 1cqw)));
+}
+
 /* The hero: the line, three rooftop planes at their own depths, and the birds' two canvases between them. */
 .hero {
   position: relative;
@@ -221,7 +240,8 @@ main > .hero {
 /* Phones: the masthead and the hero are scaled to the screen, so the whole scene, line and rooftops, fits the first view. */
 @media (max-width: 600px) {
   .paper .masthead-name {
-    font-size: calc(var(--size-body) * 1.3);
+    font-size: min(calc(var(--size-body) * 1.7), 6.9vw);
+    white-space: nowrap;
   }
 
   .sheet > .masthead + main {
@@ -229,7 +249,7 @@ main > .hero {
   }
 
   .hero {
-    min-height: 62svh;
+    min-height: 0;
     padding-top: 6svh;
   }
 
