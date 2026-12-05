@@ -18,8 +18,10 @@ const page = content[slug];
       <h1 class="heading">{page.heading}</h1>
       {page.scroll ? (
         <div class="slides">
-          <div class="slides-track" tabindex="0" role="region" aria-label={page.heading}>
-            {page.sections.map((section) => <PageSection section={section} class="slide" />)}
+          <div class="slides-viewport" tabindex="0" role="region" aria-roledescription="carousel" aria-label={page.heading}>
+            <div class="slides-container">
+              {page.sections.map((section) => <PageSection section={section} class="slide" />)}
+            </div>
           </div>
           <div class="slides-nav" hidden>
             <button type="button" data-step="-1">Previous</button>
@@ -39,34 +41,24 @@ const page = content[slug];
 </Base>
 
 <script>
-  // Previous and Next move one section at a time; without script the row still scrolls by swipe, trackpad or keys.
-  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Embla moves the row: drag, swipe, arrow keys, Previous and Next. Every item aligns left, the last included.
+  import EmblaCarousel from 'embla-carousel';
+  const jump = matchMedia('(prefers-reduced-motion: reduce)').matches;
   for (const box of document.querySelectorAll<HTMLElement>('.slides')) {
-    const track = box.querySelector<HTMLElement>('.slides-track')!;
+    const viewport = box.querySelector<HTMLElement>('.slides-viewport')!;
     const nav = box.querySelector<HTMLElement>('.slides-nav')!;
-    const slides = [...track.querySelectorAll<HTMLElement>('.slide')];
     const [prev, next] = nav.querySelectorAll<HTMLButtonElement>('button');
-    const current = () => {
-      const left = track.scrollLeft;
-      let best = 0;
-      slides.forEach((s, i) => { if (Math.abs(s.offsetLeft - track.offsetLeft - left) < Math.abs(slides[best].offsetLeft - track.offsetLeft - left)) best = i; });
-      return best;
-    };
-    const update = () => {
-      const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
-      prev.disabled = track.scrollLeft <= 2;
-      next.disabled = end;
-    };
-    const go = (step: number) => {
-      const i = Math.max(0, Math.min(slides.length - 1, current() + step));
-      track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft, behavior: smooth ? 'smooth' : 'auto' });
-    };
-    prev.addEventListener('click', () => go(-1));
-    next.addEventListener('click', () => go(1));
-    track.addEventListener('scroll', update, { passive: true });
-    addEventListener('resize', update);
-    nav.hidden = false;
     box.classList.add('slides-on');
+    const embla = EmblaCarousel(viewport, { align: 'start', containScroll: false });
+    const update = () => { prev.disabled = !embla.canScrollPrev(); next.disabled = !embla.canScrollNext(); };
+    embla.on('select', update).on('reInit', update);
+    prev.addEventListener('click', () => embla.scrollPrev(jump));
+    next.addEventListener('click', () => embla.scrollNext(jump));
+    viewport.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); embla.scrollPrev(jump); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); embla.scrollNext(jump); }
+    });
+    nav.hidden = false;
     update();
   }
 </script>

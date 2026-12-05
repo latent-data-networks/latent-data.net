@@ -214,51 +214,61 @@ main > section {
 }
 
 /* A scrolling page (Services): its sections side by side, one in view with the next showing at the edge.
-   Each is printed on the sheet like any other text: no panels or borders. */
+   Each is printed on the sheet like any other text: no panels or borders. Embla moves the row once its script runs;
+   before that, or without script, the row scrolls natively. */
 .slides,
 main > .slides {
+  --slide-space: calc(var(--size-body) * var(--gap) * 2);
   margin-top: calc(var(--size-body) * var(--gap));
   max-width: none;
 }
 
-.slides-track {
-  display: flex;
-  gap: calc(var(--size-body) * var(--gap) * 2);
+.slides-viewport {
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
 }
 
-/* With script on, the scrollbar gives way to Previous and Next, and the row fades out at the sheet's right margin. */
-.slides-on .slides-track {
-  scrollbar-width: none;
-  mask-image: linear-gradient(to right, #000 calc(100% - 4em), transparent);
+.slides-on .slides-viewport {
+  overflow: hidden;
+  scroll-snap-type: none;
+  cursor: grab;
+  mask-image: linear-gradient(to right, #000 max(calc(100% - 4em), calc(min(85%, var(--measure)) + 0.5em)), transparent);
 }
 
-.slides-on .slides-track::-webkit-scrollbar {
-  display: none;
+.slides-on .slides-viewport:active {
+  cursor: grabbing;
 }
 
-.slides-track:focus-visible {
+.slides-viewport:focus-visible {
   outline: 1px solid var(--ink-second);
   outline-offset: 6px;
 }
 
+.slides-container {
+  display: flex;
+  margin-left: calc(-1 * var(--slide-space));
+  touch-action: pan-y pinch-zoom;
+}
+
 .slide {
-  flex: 0 0 min(85%, var(--measure));
+  flex: 0 0 calc(min(85%, var(--measure)) + var(--slide-space));
+  min-width: 0;
+  padding-left: var(--slide-space);
+  box-sizing: border-box;
   scroll-snap-align: start;
+}
+
+@media (max-width: 600px) {
+  .slides,
+  main > .slides {
+    --slide-space: calc(var(--size-body) * var(--gap));
+  }
 }
 
 .slides-nav {
   display: flex;
   gap: calc(var(--size-body) * var(--gap));
   margin-top: var(--size-body);
-}
-
-@media (max-width: 600px) {
-  .slides-track {
-    gap: calc(var(--size-body) * var(--gap));
-  }
 }
 
 .slides-nav[hidden] {

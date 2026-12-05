@@ -29,18 +29,21 @@ for (const item of menu) {
   });
 }
 
-test('Services moves between service sections with Previous and Next', async ({ page }) => {
+test('Services moves between sections, and every section, the last included, aligns left', async ({ page }) => {
   await page.goto('./services/');
   const prev = page.getByRole('button', { name: 'Previous' });
   const next = page.getByRole('button', { name: 'Next' });
   const headings = page.locator('.slide h2');
+  const count = await headings.count();
   await expect(prev).toBeDisabled();
-  await expect(headings.nth(0)).toBeInViewport({ ratio: 0.9 });
-  await next.click();
-  await expect(headings.nth(1)).toBeInViewport({ ratio: 0.9 });
-  await expect(prev).toBeEnabled();
+  const left = (await headings.nth(0).boundingBox())!.x;
+  for (let i = 1; i < count; i++) {
+    await next.click();
+    await expect.poll(async () => Math.abs((await headings.nth(i).boundingBox())!.x - left)).toBeLessThan(2);
+  }
+  await expect(next).toBeDisabled();
   await prev.click();
-  await expect(headings.nth(0)).toBeInViewport({ ratio: 0.9 });
+  await expect.poll(async () => Math.abs((await headings.nth(count - 2).boundingBox())!.x - left)).toBeLessThan(2);
 });
 
 test('the company name returns to the home page', async ({ page }) => {
