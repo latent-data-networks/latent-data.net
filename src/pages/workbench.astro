@@ -17,6 +17,7 @@ const sample = {
     <div class="stage">
       {['a', 'b'].map((set) => (
         <section class="paper" data-set={set} aria-label={`Set ${set.toUpperCase()}`}>
+          <div class="paper-shader" aria-hidden="true"></div>
           <div class="sheet">
             <p class="name">{sample.name}</p>
             <h2 class="heading">{sample.heading}</h2>
@@ -89,6 +90,18 @@ const sample = {
   }
 </style>
 
+<script>
+  // The paper shader on each set, redrawn when a Shader value changes.
+  import { startPaper, uniformsFrom } from '../scripts/paper.js';
+  type Values = Record<string, number | string>;
+  const wbw = window as unknown as { wbShaderValues: (set: string) => Values; wbShaderUpdate?: (set: string) => void };
+  const mounts: Record<string, { setUniforms: (u: never) => void } | null> = {};
+  for (const set of ['a', 'b']) {
+    const holder = document.querySelector<HTMLElement>(`[data-set="${set}"] .paper-shader`);
+    if (holder) startPaper(holder, wbw.wbShaderValues(set) as never).then((m) => { mounts[set] = m; });
+  }
+  wbw.wbShaderUpdate = (set: string) => { mounts[set]?.setUniforms(uniformsFrom(wbw.wbShaderValues(set) as never) as never); };
+</script>
 <script is:inline>
 {
   const P = JSON.parse(document.getElementById('params').textContent);
@@ -110,6 +123,7 @@ const sample = {
 
   function applyOne(set, c, v) {
     const el = sheets[set];
+    if (c.shader && window.wbShaderUpdate) window.wbShaderUpdate(set);
     if (c.type === 'range') el.style.setProperty(c.var, `${v}${c.unit}`);
     else if (c.options) {
       const opt = c.options.find((o) => o.value === v) || c.options[0];
@@ -118,6 +132,8 @@ const sample = {
     }
   }
   const applyAll = (set) => controls.forEach((c) => applyOne(set, c, state[set][c.key]));
+  // The shader's values for a set, read by the shader script below, which redraws a set's paper when they change.
+  window.wbShaderValues = (set) => Object.fromEntries(controls.filter((c) => c.shader).map((c) => [c.shader, state[set][c.key]]));
 
   function changed(set) {
     const out = {};

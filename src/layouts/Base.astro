@@ -32,6 +32,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
     <body><slot /></body>
   ) : (
     <body class="paper">
+      <div class="paper-shader" aria-hidden="true"></div>
       <div class="sheet">
         <header class="masthead">
           <a class="masthead-name" href={base}>Latent Data Networks</a>
@@ -52,6 +53,11 @@ const here = Astro.url.pathname.replace(/\/$/, '');
           <slot />
         </main>
       </div>
+      <script>
+        import { startPaper } from '../scripts/paper.js';
+        const holder = document.querySelector<HTMLElement>('.paper-shader');
+        if (holder) startPaper(holder);
+      </script>
     </body>
   )}
 </html>
