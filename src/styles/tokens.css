@@ -14,24 +14,34 @@
   --light-shade: 0.05;
   --sheen: 0.12;
 
-  /* Ink and letterpress (DA-01 5.5) */
+  /* Ink and print (DA-01 5.5) */
   --ink: #161412;
   --ink-second: #5a544c;
   --press-depth: 0.5;
+  --foil-dark: #5c4518;
+  --foil-body: #a8832f;
+  --foil-light: #fff4cf;
+  --foil-x: 35%;
 
   /* Type (DA-01 5.3) */
-  --font: 'Work Sans', system-ui, sans-serif;
+  --font: 'Work Sans Variable', system-ui, sans-serif;
   --weight-name: 500;
+  --weight-heading: 500;
   --weight-text: 400;
+  --name-caps: small-caps;
+  --name-transform: none;
+  --heading-caps: small-caps;
+  --heading-transform: none;
   --track-name: 0.11em;
+  --track-heading: 0.06em;
   --track-text: 0em;
   --size-body: 19px;
   --scale-heading: 1.15;
   --scale-name: 2.2;
   --leading: 1.45;
 
-  /* Spacing (DA-01 5.4) */
-  --margin: max(24px, 8vw);
+  /* Spacing (DA-01 5.4): the margin is a percentage of the sheet's width, never under 24 px */
+  --margin: 8;
   --measure: 65ch;
   --gap: 1.6;
 }

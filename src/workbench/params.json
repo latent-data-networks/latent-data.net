@@ -1,0 +1,570 @@
+{
+  "groups": [
+    {
+      "id": "stock",
+      "label": "Stock",
+      "controls": [
+        {
+          "key": "stock",
+          "label": "Stock",
+          "type": "choice",
+          "default": "bone",
+          "options": [
+            {
+              "value": "bone",
+              "label": "Bone, the starting stock \u00b7 Manhattan 1987 spec",
+              "vars": {
+                "--stock": "#f5efe6"
+              }
+            },
+            {
+              "value": "cotton",
+              "label": "Cotton \u00b7 US Government Printing Office paper colour standard E: L* 94.0, a* \u22120.5, b* 4.0",
+              "vars": {
+                "--stock": "#f0eee6"
+              }
+            },
+            {
+              "value": "chemical-pulp",
+              "label": "Chemical pulp \u00b7 US Government Printing Office paper colour standard F: L* 93.5, a* \u22120.1, b* 3.0",
+              "vars": {
+                "--stock": "#efece7"
+              }
+            },
+            {
+              "value": "natural",
+              "label": "Natural, A220 \u00b7 US Government Printing Office paper colour standard C: L* 92.0, a* \u22120.5, b* 7.5",
+              "vars": {
+                "--stock": "#ede8da"
+              }
+            },
+            {
+              "value": "neutral",
+              "label": "Neutral white, E30 \u00b7 US Government Printing Office paper colour standard D: L* 93.5, a* \u22120.5, b* 1.5",
+              "vars": {
+                "--stock": "#edece9"
+              }
+            },
+            {
+              "value": "bright",
+              "label": "Bright white, White 82 \u00b7 US Government Printing Office paper colour standard B: L* 93.3, a* 1.0, b* \u22122.0",
+              "vars": {
+                "--stock": "#ecebf0"
+              }
+            },
+            {
+              "value": "gloss-coated",
+              "label": "Gloss coated \u00b7 ISO 12647-2 typical paper 1: L* 93, a* 0, b* \u22123",
+              "vars": {
+                "--stock": "#e8ebf1"
+              }
+            },
+            {
+              "value": "matte-coated",
+              "label": "Matte coated \u00b7 ISO 12647-2 typical paper 2: L* 92, a* 0, b* \u22123",
+              "vars": {
+                "--stock": "#e5e8ee"
+              }
+            },
+            {
+              "value": "web-gloss",
+              "label": "Gloss coated web \u00b7 ISO 12647-2 typical paper 3: L* 87, a* \u22121, b* 3",
+              "vars": {
+                "--stock": "#dadad4"
+              }
+            },
+            {
+              "value": "eggshell",
+              "label": "Eggshell \u00b7 Named off-white, #F0EAD6",
+              "vars": {
+                "--stock": "#f0ead6"
+              }
+            },
+            {
+              "value": "champagne",
+              "label": "Champagne \u00b7 Maerz and Paul, #F7E7CE",
+              "vars": {
+                "--stock": "#f7e7ce"
+              }
+            },
+            {
+              "value": "ecru-white",
+              "label": "Ecru white \u00b7 Named off-white, #F5F3E5",
+              "vars": {
+                "--stock": "#f5f3e5"
+              }
+            },
+            {
+              "value": "house-white",
+              "label": "House White \u00b7 Farrow & Ball 2012, screen approximation #F1E6C8",
+              "vars": {
+                "--stock": "#f1e6c8"
+              }
+            },
+            {
+              "value": "ivory",
+              "label": "Eggshell ivory \u00b7 Federal Standard 595 37855, screen approximation #E9DCB9",
+              "vars": {
+                "--stock": "#e9dcb9"
+              }
+            }
+          ],
+          "source": "Measured paper colours, converted from CIE L*a*b* (D65) to screen colour; named off-whites as published"
+        },
+        {
+          "key": "--texture-opacity",
+          "label": "Texture strength",
+          "type": "range",
+          "var": "--texture-opacity",
+          "default": 0.16,
+          "min": 0,
+          "max": 0.3,
+          "step": 0.02,
+          "unit": "",
+          "source": "Manhattan 1987 spec; range proposed"
+        },
+        {
+          "key": "--texture-tile",
+          "label": "Texture scale",
+          "type": "range",
+          "var": "--texture-tile",
+          "default": 240,
+          "min": 120,
+          "max": 480,
+          "step": 20,
+          "unit": "px",
+          "source": "Proposed, DA-01"
+        }
+      ]
+    },
+    {
+      "id": "light",
+      "label": "Light",
+      "controls": [
+        {
+          "key": "--light-highlight",
+          "label": "Highlight, upper left",
+          "type": "range",
+          "var": "--light-highlight",
+          "default": 0.18,
+          "min": 0.07,
+          "max": 0.22,
+          "step": 0.01,
+          "unit": "",
+          "source": "Manhattan 1987 spec"
+        },
+        {
+          "key": "--light-clear",
+          "label": "Highlight fades by",
+          "type": "range",
+          "var": "--light-clear",
+          "default": 45,
+          "min": 20,
+          "max": 80,
+          "step": 5,
+          "unit": "%",
+          "source": "Manhattan 1987 spec; range proposed"
+        },
+        {
+          "key": "--light-shade",
+          "label": "Shade, lower right",
+          "type": "range",
+          "var": "--light-shade",
+          "default": 0.05,
+          "min": 0,
+          "max": 0.15,
+          "step": 0.01,
+          "unit": "",
+          "source": "Manhattan 1987 spec; range proposed"
+        },
+        {
+          "key": "--sheen",
+          "label": "Sheen at the top edge",
+          "type": "range",
+          "var": "--sheen",
+          "default": 0.12,
+          "min": 0,
+          "max": 0.2,
+          "step": 0.01,
+          "unit": "",
+          "source": "Manhattan 1987 spec; range proposed"
+        }
+      ]
+    },
+    {
+      "id": "print",
+      "label": "Ink and print",
+      "controls": [
+        {
+          "key": "--ink",
+          "label": "Ink",
+          "type": "colour",
+          "var": "--ink",
+          "default": "#161412",
+          "source": "Manhattan 1987 spec"
+        },
+        {
+          "key": "--ink-second",
+          "label": "Second ink",
+          "type": "colour",
+          "var": "--ink-second",
+          "default": "#5a544c",
+          "source": "Manhattan 1987 spec"
+        },
+        {
+          "key": "text-finish",
+          "label": "Text finish",
+          "type": "choice",
+          "default": "letterpress",
+          "options": [
+            {
+              "value": "letterpress",
+              "label": "Letterpress"
+            },
+            {
+              "value": "flat",
+              "label": "Flat, no impression"
+            }
+          ],
+          "source": "Manhattan 1987 spec",
+          "attr": "data-text-finish"
+        },
+        {
+          "key": "name-finish",
+          "label": "Company name finish",
+          "type": "choice",
+          "default": "letterpress",
+          "options": [
+            {
+              "value": "letterpress",
+              "label": "Letterpress"
+            },
+            {
+              "value": "deboss",
+              "label": "Blind deboss"
+            },
+            {
+              "value": "emboss",
+              "label": "Emboss"
+            },
+            {
+              "value": "raised",
+              "label": "Raised"
+            },
+            {
+              "value": "foil",
+              "label": "Foil"
+            }
+          ],
+          "source": "Manhattan 1987 spec; emboss proposed",
+          "attr": "data-name-finish"
+        },
+        {
+          "key": "--press-depth",
+          "label": "Impression depth",
+          "type": "range",
+          "var": "--press-depth",
+          "default": 0.5,
+          "min": 0.1,
+          "max": 1,
+          "step": 0.08,
+          "unit": "",
+          "source": "Manhattan 1987 spec"
+        },
+        {
+          "key": "foil",
+          "label": "Foil metal",
+          "type": "choice",
+          "default": "gold",
+          "options": [
+            {
+              "value": "gold",
+              "label": "Gold",
+              "vars": {
+                "--foil-dark": "#5c4518",
+                "--foil-body": "#a8832f",
+                "--foil-light": "#fff4cf"
+              }
+            },
+            {
+              "value": "silver",
+              "label": "Silver",
+              "vars": {
+                "--foil-dark": "#4a4d52",
+                "--foil-body": "#9ea3aa",
+                "--foil-light": "#ffffff"
+              }
+            },
+            {
+              "value": "copper",
+              "label": "Copper",
+              "vars": {
+                "--foil-dark": "#5a2a17",
+                "--foil-body": "#b0643c",
+                "--foil-light": "#ffe0cc"
+              }
+            }
+          ],
+          "source": "Proposed, DA-01"
+        }
+      ]
+    },
+    {
+      "id": "type",
+      "label": "Type",
+      "controls": [
+        {
+          "key": "font",
+          "label": "Typeface",
+          "type": "choice",
+          "default": "work-sans",
+          "options": [
+            {
+              "value": "work-sans",
+              "label": "Work Sans",
+              "vars": {
+                "--font": "'Work Sans Variable', system-ui, sans-serif"
+              }
+            },
+            {
+              "value": "outfit",
+              "label": "Outfit",
+              "vars": {
+                "--font": "'Outfit Variable', system-ui, sans-serif"
+              }
+            }
+          ],
+          "source": "LDN owner's shortlist"
+        },
+        {
+          "key": "name-case",
+          "label": "Company name case",
+          "type": "choice",
+          "default": "small-caps",
+          "options": [
+            {
+              "value": "small-caps",
+              "label": "Small capitals",
+              "vars": {
+                "--name-caps": "small-caps",
+                "--name-transform": "none"
+              }
+            },
+            {
+              "value": "caps",
+              "label": "Capitals",
+              "vars": {
+                "--name-caps": "normal",
+                "--name-transform": "uppercase"
+              }
+            },
+            {
+              "value": "mixed",
+              "label": "Upper and lower case",
+              "vars": {
+                "--name-caps": "normal",
+                "--name-transform": "none"
+              }
+            }
+          ],
+          "source": "Manhattan 1987 spec"
+        },
+        {
+          "key": "heading-case",
+          "label": "Heading case",
+          "type": "choice",
+          "default": "small-caps",
+          "options": [
+            {
+              "value": "small-caps",
+              "label": "Small capitals",
+              "vars": {
+                "--heading-caps": "small-caps",
+                "--heading-transform": "none"
+              }
+            },
+            {
+              "value": "caps",
+              "label": "Capitals",
+              "vars": {
+                "--heading-caps": "normal",
+                "--heading-transform": "uppercase"
+              }
+            },
+            {
+              "value": "mixed",
+              "label": "Upper and lower case",
+              "vars": {
+                "--heading-caps": "normal",
+                "--heading-transform": "none"
+              }
+            }
+          ],
+          "source": "Proposed, DA-01"
+        },
+        {
+          "key": "--weight-name",
+          "label": "Weight, company name",
+          "type": "range",
+          "var": "--weight-name",
+          "default": 500,
+          "min": 100,
+          "max": 900,
+          "step": 50,
+          "unit": "",
+          "source": "Manhattan 1987 spec"
+        },
+        {
+          "key": "--weight-heading",
+          "label": "Weight, headings",
+          "type": "range",
+          "var": "--weight-heading",
+          "default": 500,
+          "min": 100,
+          "max": 900,
+          "step": 50,
+          "unit": "",
+          "source": "Proposed, DA-01"
+        },
+        {
+          "key": "--weight-text",
+          "label": "Weight, text",
+          "type": "range",
+          "var": "--weight-text",
+          "default": 400,
+          "min": 100,
+          "max": 700,
+          "step": 50,
+          "unit": "",
+          "source": "Manhattan 1987 spec"
+        },
+        {
+          "key": "--track-name",
+          "label": "Tracking, company name",
+          "type": "range",
+          "var": "--track-name",
+          "default": 0.11,
+          "min": -0.02,
+          "max": 0.3,
+          "step": 0.014,
+          "unit": "em",
+          "source": "Manhattan 1987 spec"
+        },
+        {
+          "key": "--track-heading",
+          "label": "Tracking, headings",
+          "type": "range",
+          "var": "--track-heading",
+          "default": 0.06,
+          "min": 0,
+          "max": 0.3,
+          "step": 0.014,
+          "unit": "em",
+          "source": "Proposed, DA-01"
+        },
+        {
+          "key": "--track-text",
+          "label": "Tracking, text",
+          "type": "range",
+          "var": "--track-text",
+          "default": 0,
+          "min": 0,
+          "max": 0.04,
+          "step": 0.01,
+          "unit": "em",
+          "source": "Manhattan 1987 spec grammar"
+        },
+        {
+          "key": "--size-body",
+          "label": "Text size",
+          "type": "range",
+          "var": "--size-body",
+          "default": 19,
+          "min": 16,
+          "max": 22,
+          "step": 0.5,
+          "unit": "px",
+          "source": "Proposed, DA-01"
+        },
+        {
+          "key": "--scale-name",
+          "label": "Company name size, \u00d7 text",
+          "type": "range",
+          "var": "--scale-name",
+          "default": 2.2,
+          "min": 1.6,
+          "max": 3.2,
+          "step": 0.1,
+          "unit": "",
+          "source": "Proposed, DA-01"
+        },
+        {
+          "key": "--scale-heading",
+          "label": "Heading size, \u00d7 text",
+          "type": "range",
+          "var": "--scale-heading",
+          "default": 1.15,
+          "min": 1,
+          "max": 1.5,
+          "step": 0.05,
+          "unit": "",
+          "source": "Proposed, DA-01"
+        },
+        {
+          "key": "--leading",
+          "label": "Line spacing",
+          "type": "range",
+          "var": "--leading",
+          "default": 1.45,
+          "min": 1.3,
+          "max": 1.7,
+          "step": 0.03,
+          "unit": "",
+          "source": "Manhattan 1987 spec; range proposed"
+        }
+      ]
+    },
+    {
+      "id": "space",
+      "label": "Spacing",
+      "controls": [
+        {
+          "key": "--margin",
+          "label": "Margin, % of the sheet",
+          "type": "range",
+          "var": "--margin",
+          "default": 8,
+          "min": 5,
+          "max": 14,
+          "step": 0.5,
+          "unit": "",
+          "source": "Proposed, DA-01"
+        },
+        {
+          "key": "--measure",
+          "label": "Line length",
+          "type": "range",
+          "var": "--measure",
+          "default": 65,
+          "min": 50,
+          "max": 75,
+          "step": 2,
+          "unit": "ch",
+          "source": "Proposed, DA-01"
+        },
+        {
+          "key": "--gap",
+          "label": "Space between blocks, \u00d7 text",
+          "type": "range",
+          "var": "--gap",
+          "default": 1.6,
+          "min": 1,
+          "max": 3,
+          "step": 0.1,
+          "unit": "",
+          "source": "Proposed, DA-01"
+        }
+      ]
+    }
+  ]
+}

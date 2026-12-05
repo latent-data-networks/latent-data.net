@@ -1,13 +1,19 @@
 ---
 // The shared layout: every page is one sheet of paper, styled from the tokens.
+import '@fontsource-variable/work-sans';
+import '@fontsource-variable/outfit';
 import '../styles/tokens.css';
 import '../styles/paper.css';
 
 interface Props {
   title: string;
   description?: string;
+  // Keeps a page out of search engines.
+  noindex?: boolean;
+  // Leaves the body unstyled, for a page that lays out its own sheets.
+  bare?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, noindex = false, bare = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -16,10 +22,15 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    {noindex && <meta name="robots" content="noindex" />}
   </head>
-  <body>
-    <main class="sheet">
-      <slot />
-    </main>
-  </body>
+  {bare ? (
+    <body><slot /></body>
+  ) : (
+    <body class="paper">
+      <main class="sheet">
+        <slot />
+      </main>
+    </body>
+  )}
 </html>
