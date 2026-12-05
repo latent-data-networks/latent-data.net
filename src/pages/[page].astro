@@ -1,14 +1,30 @@
 ---
-// One holding page for each item in the main menu.
+// One page for each item in the main menu: its wording from content.ts, or holding text until it has some.
 import Base from '../layouts/Base.astro';
 import { menu } from '../site/menu';
+import { content } from '../site/content';
 
 export function getStaticPaths() {
-  return menu.map((item) => ({ params: { page: item.slug }, props: { label: item.label } }));
+  return menu.map((item) => ({ params: { page: item.slug }, props: { label: item.label, slug: item.slug } }));
 }
-const { label } = Astro.props;
+const { label, slug } = Astro.props;
+const page = content[slug];
 ---
 <Base title={`${label} · Latent Data Networks`}>
-  <h1 class="heading">{label}</h1>
-  <p>Holding text for the {label} page.</p>
+  {page ? (
+    <>
+      <h1 class="heading">{page.heading}</h1>
+      {page.sections.map((section) => (
+        <section>
+          {section.heading && <h2 class="heading">{section.heading}</h2>}
+          {section.paragraphs.map((p) => <p>{p}</p>)}
+        </section>
+      ))}
+    </>
+  ) : (
+    <>
+      <h1 class="heading">{label}</h1>
+      <p>Holding text for the {label} page.</p>
+    </>
+  )}
 </Base>
