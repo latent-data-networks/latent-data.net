@@ -192,24 +192,124 @@
       ]
     },
     {
-      "id": "print",
-      "label": "Ink and print",
+      "id": "ink",
+      "label": "Ink",
       "controls": [
         {
-          "key": "--ink",
+          "key": "ink",
           "label": "Ink",
-          "type": "colour",
-          "var": "--ink",
-          "default": "#161412",
-          "source": "Manhattan 1987 spec"
+          "type": "choice",
+          "default": "warm-black",
+          "options": [
+            {
+              "value": "warm-black",
+              "label": "Warm black \u00b7 #161412",
+              "vars": {
+                "--ink": "#161412"
+              }
+            },
+            {
+              "value": "black",
+              "label": "Black \u00b7 #000000",
+              "vars": {
+                "--ink": "#000000"
+              }
+            },
+            {
+              "value": "charcoal",
+              "label": "Charcoal \u00b7 #2B2B2E",
+              "vars": {
+                "--ink": "#2b2b2e"
+              }
+            },
+            {
+              "value": "navy",
+              "label": "Navy \u00b7 #1D2A44",
+              "vars": {
+                "--ink": "#1d2a44"
+              }
+            },
+            {
+              "value": "oxblood",
+              "label": "Oxblood \u00b7 #4A1C1E",
+              "vars": {
+                "--ink": "#4a1c1e"
+              }
+            },
+            {
+              "value": "forest",
+              "label": "Forest \u00b7 #22352B",
+              "vars": {
+                "--ink": "#22352b"
+              }
+            },
+            {
+              "value": "warm-grey",
+              "label": "Warm grey \u00b7 #5A544C",
+              "vars": {
+                "--ink": "#5a544c"
+              }
+            }
+          ],
+          "source": "Manhattan 1987 spec, 2.3; black is the plain black the spec names"
         },
         {
-          "key": "--ink-second",
+          "key": "ink-second",
           "label": "Second ink",
-          "type": "colour",
-          "var": "--ink-second",
-          "default": "#5a544c",
-          "source": "Manhattan 1987 spec"
+          "type": "choice",
+          "default": "warm-grey",
+          "options": [
+            {
+              "value": "warm-black",
+              "label": "Warm black \u00b7 #161412",
+              "vars": {
+                "--ink-second": "#161412"
+              }
+            },
+            {
+              "value": "black",
+              "label": "Black \u00b7 #000000",
+              "vars": {
+                "--ink-second": "#000000"
+              }
+            },
+            {
+              "value": "charcoal",
+              "label": "Charcoal \u00b7 #2B2B2E",
+              "vars": {
+                "--ink-second": "#2b2b2e"
+              }
+            },
+            {
+              "value": "navy",
+              "label": "Navy \u00b7 #1D2A44",
+              "vars": {
+                "--ink-second": "#1d2a44"
+              }
+            },
+            {
+              "value": "oxblood",
+              "label": "Oxblood \u00b7 #4A1C1E",
+              "vars": {
+                "--ink-second": "#4a1c1e"
+              }
+            },
+            {
+              "value": "forest",
+              "label": "Forest \u00b7 #22352B",
+              "vars": {
+                "--ink-second": "#22352b"
+              }
+            },
+            {
+              "value": "warm-grey",
+              "label": "Warm grey \u00b7 #5A544C",
+              "vars": {
+                "--ink-second": "#5a544c"
+              }
+            }
+          ],
+          "source": "Manhattan 1987 spec, 2.3; black is the plain black the spec names"
         },
         {
           "key": "text-finish",
@@ -228,7 +328,13 @@
           ],
           "source": "Manhattan 1987 spec",
           "attr": "data-text-finish"
-        },
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "label": "Name finish",
+      "controls": [
         {
           "key": "name-finish",
           "label": "Company name finish",
@@ -310,8 +416,8 @@
       ]
     },
     {
-      "id": "type",
-      "label": "Type",
+      "id": "typeface",
+      "label": "Typeface",
       "controls": [
         {
           "key": "font",
@@ -401,7 +507,13 @@
             }
           ],
           "source": "Proposed, DA-01"
-        },
+        }
+      ]
+    },
+    {
+      "id": "weight",
+      "label": "Weight",
+      "controls": [
         {
           "key": "--weight-name",
           "label": "Weight, company name",
@@ -437,7 +549,13 @@
           "step": 50,
           "unit": "",
           "source": "Manhattan 1987 spec"
-        },
+        }
+      ]
+    },
+    {
+      "id": "tracking",
+      "label": "Tracking",
+      "controls": [
         {
           "key": "--track-name",
           "label": "Tracking, company name",
@@ -473,7 +591,13 @@
           "step": 0.01,
           "unit": "em",
           "source": "Manhattan 1987 spec grammar"
-        },
+        }
+      ]
+    },
+    {
+      "id": "size",
+      "label": "Size",
+      "controls": [
         {
           "key": "--size-body",
           "label": "Text size",
@@ -525,7 +649,7 @@
       ]
     },
     {
-      "id": "space",
+      "id": "spacing",
       "label": "Spacing",
       "controls": [
         {
