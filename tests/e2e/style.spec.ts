@@ -38,3 +38,16 @@ test('every colour on the workbench is chosen from presets, never a colour picke
     await expect(page.locator('input[type="color"]')).toHaveCount(0);
   }
 });
+
+test('each group in the workbench menu shows its own controls, after values are changed', async ({ page }) => {
+  await page.goto('./workbench/');
+  await page.selectOption('select[data-key="stock"]', 'ivory');
+  const groups = page.locator('[data-group]');
+  const seen = new Set<string>();
+  for (let i = 0; i < (await groups.count()); i++) {
+    await groups.nth(i).click();
+    await expect(groups.nth(i)).toHaveAttribute('aria-selected', 'true');
+    seen.add((await page.locator('.ctl label span').first().textContent()) ?? '');
+  }
+  expect(seen.size).toBe(await groups.count());
+});

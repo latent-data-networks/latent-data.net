@@ -34,9 +34,11 @@ const sample = {
         <button type="button" data-view="b">B</button>
         <button type="button" data-view="split">A and B</button>
       </div>
-      <div class="row" role="tablist" aria-label="Groups" id="groups"></div>
       <p class="editing" id="editing"></p>
-      <div class="controls" id="controls"></div>
+      <div class="body">
+        <div class="groups" role="tablist" aria-label="Groups" id="groups"></div>
+        <div class="controls" id="controls"></div>
+      </div>
       <div class="row">
         <button type="button" id="copy-values">Copy values</button>
         <button type="button" id="copy-link">Copy link</button>
@@ -51,7 +53,7 @@ const sample = {
 
 <style is:global>
   html { background: #c3bdb4; }
-  .wb { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) 340px; font: 15px/1.4 system-ui, sans-serif; color: #161412; }
+  .wb { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) 460px; font: 15px/1.4 system-ui, sans-serif; color: #161412; }
   .stage { display: grid; gap: 6px; padding: 6px; min-height: 0; }
   .wb[data-mode='split'] .stage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wb[data-mode='a'] .paper[data-set='b'], .wb[data-mode='b'] .paper[data-set='a'] { display: none; }
@@ -63,7 +65,10 @@ const sample = {
   .panel button[aria-pressed='true'], .panel button[aria-selected='true'] { background: #161412; color: #e7e1d7; }
   .panel button:focus-visible, .panel input:focus-visible, .panel select:focus-visible { outline: 2px solid #8a6d3b; outline-offset: 2px; }
   .editing { margin: 0; font-size: 13px; color: #5a544c; }
-  .controls { flex: 1; overflow-y: auto; display: grid; gap: 10px; align-content: start; }
+  .body { flex: 1; min-height: 0; display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 10px; }
+  .groups { display: flex; flex-direction: column; gap: 4px; }
+  .groups button { text-align: left; }
+  .controls { min-height: 0; overflow-y: auto; display: grid; gap: 12px; align-content: start; }
   .ctl { display: grid; gap: 2px; }
   .ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
   .ctl output { font-variant-numeric: tabular-nums; }
@@ -71,8 +76,14 @@ const sample = {
   .ctl select { font: inherit; min-height: 34px; width: 100%; }
   .ctl small { color: #5a544c; font-size: 12px; }
   .note { margin: 0; font-size: 13px; color: #5a544c; }
-  @media (max-width: 760px) {
-    .wb { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 48dvh; }
+  @media (max-width: 1100px) {
+    .wb { grid-template-columns: minmax(0, 1fr) 360px; }
+    .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .groups { flex-direction: row; flex-wrap: wrap; }
+    .groups button { min-height: 32px; padding: 2px 8px; }
+  }
+  @media (max-width: 620px) {
+    .wb { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 52dvh; }
   }
 </style>
 
@@ -89,12 +100,16 @@ const sample = {
   let editing = 'a';
   let group = P.groups[0].id;
 
-  const fmt = (c, v) => (c.type === 'range' ? `${+(+v).toFixed(3)}${c.unit}` : String(v));
+  const fmt = (c, v) => {
+    if (c.type === 'range') return `${+(+v).toFixed(3)}${c.unit}`;
+    const o = c.options.find((x) => x.value === v);
+    return o ? o.label.split(' · ')[0] : String(v);
+  };
 
   function applyOne(set, c, v) {
     const el = sheets[set];
     if (c.type === 'range') el.style.setProperty(c.var, `${v}${c.unit}`);
-    else {
+    else if (c.options) {
       const opt = c.options.find((o) => o.value === v) || c.options[0];
       if (c.attr) el.setAttribute(c.attr, opt.value);
       if (opt.vars) for (const [k, val] of Object.entries(opt.vars)) el.style.setProperty(k, val);
@@ -168,11 +183,22 @@ const sample = {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.view) { view = b.dataset.view; if (view !== 'split') editing = view; writeHash(); render(); }
-    else if (b.dataset.group) { group = b.dataset.group; render(); }
     else if (b.id === 'reset') { state[editing] = { ...defaults }; applyAll(editing); writeHash(); render(); }
     else if (b.id === 'a-to-b') { state.b = { ...state.a }; applyAll('b'); writeHash(); render(); }
     else if (b.id === 'copy-values') copy(JSON.stringify({ A: changed('a'), B: changed('b') }, null, 2), 'Values copied. Paste them into the chat.');
     else if (b.id === 'copy-link') { writeHash(); copy(location.href, 'Link copied. It reopens both sets exactly.'); }
+  });
+
+  // The group menu switches on the first press, even while a dropdown is still closing.
+  const groupsEl = document.getElementById('groups');
+  const pick = (id) => { if (id && id !== group) { group = id; render(); document.querySelector(`[data-group="${id}"]`).focus(); } };
+  groupsEl.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-group]'); if (b) { e.preventDefault(); pick(b.dataset.group); } });
+  groupsEl.addEventListener('click', (e) => { const b = e.target.closest('[data-group]'); if (b) pick(b.dataset.group); });
+  groupsEl.addEventListener('keydown', (e) => {
+    const ids = P.groups.map((g) => g.id);
+    const i = ids.indexOf(group);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); pick(ids[(i + 1) % ids.length]); }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); pick(ids[(i - 1 + ids.length) % ids.length]); }
   });
 
   // In the split view, clicking a sheet chooses which set the controls edit.
