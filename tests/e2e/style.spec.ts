@@ -73,9 +73,17 @@ test('the two faces are preloaded, and each font file is fetched once', async ({
   expect(new Set(fetched).size).toBe(fetched.length);
 });
 
-test('moving between pages cross-fades, with the masthead held still', async ({ page }) => {
-  await page.goto('./about/');
+test('moving between pages fades, carrying the name and menu across wherever they keep their shape', async ({ page }) => {
+  await page.goto('./estate-models/');
   const rules = await page.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules].map((r) => r.cssText)).join('\n'));
   expect(rules).toMatch(/@view-transition\s*\{\s*navigation: auto/);
-  await expect(page.locator('.masthead')).toHaveCSS('view-transition-name', 'masthead');
+  const name = page.locator('.masthead-name'), menu = page.locator('.masthead .menu');
+  await expect(name).toHaveCSS('view-transition-name', 'masthead-name');
+  await expect(menu).toHaveCSS('view-transition-name', 'masthead-menu');
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator('.masthead')).toHaveAttribute('data-compact', '');
+  // On phones the pinned row shares no shape with the full masthead, so it fades with the page instead.
+  const carried = page.viewportSize()!.width >= 640 ? ['masthead-name', 'masthead-menu'] : ['none', 'none'];
+  await expect(name).toHaveCSS('view-transition-name', carried[0]);
+  await expect(menu).toHaveCSS('view-transition-name', carried[1]);
 });

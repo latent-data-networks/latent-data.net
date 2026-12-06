@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- On wide screens the hero's foreground rooftop starts at the left edge, under the line, rather than floating in the middle.
+- The hero line is a fifth larger.
+- Pages fit the visible window: short pages no longer scroll a little on phones, and the home page no longer scrolls on larger screens.
+- The menu pins to the top as soon as the company name has scrolled out of view, so shorter pages pin it too.
+- Between pages the old page fades out before the new one fades in, so text never overlaps, and the full masthead's name and menu stay still or glide into place.
 - The menu is a little heavier and a fraction larger than the body text, so it stands apart from it.
 - Moving between pages is smooth: the two typefaces are preloaded, so text never changes face as a page opens, and pages cross-fade beneath a still masthead.
 - The company name is pressed slightly deeper, so it reads more easily.

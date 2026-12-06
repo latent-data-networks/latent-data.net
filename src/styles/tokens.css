@@ -53,7 +53,7 @@
   --size-name-phone: min(calc(var(--size-body) * 1.7), 6.9vw);
   --size-title-phone: min(calc(var(--size-body) * 2.441), 7.5vw);
   --size-heading-phone: min(calc(var(--size-body) * 1.563), 6vw);
-  --size-hero-phone: clamp(40px, 12vw, 64px);
+  --size-hero-phone: clamp(48px, 14.4vw, 77px);
   --leading: 1.45;
 
   /* Spacing (DA-01 5.4): the margin is a percentage of the sheet's width, never under 24 px */
@@ -65,5 +65,5 @@
   --font-hero: 'Cormorant Variable', serif;
   --weight-hero: 400;
   --track-hero: 0em;
-  --scale-hero: 3.815;
+  --scale-hero: 4.578; /* step 6 (3.815) enlarged by a fifth */
 }

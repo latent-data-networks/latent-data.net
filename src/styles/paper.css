@@ -3,20 +3,80 @@ html {
   background-color: var(--stock);
 }
 
-/* Moving between pages: the browser cross-fades from one page to the next instead of blanking, and the full masthead
-   stays still while the page beneath it changes. Browsers without page transitions open pages as before;
-   with reduced motion there is no fade. */
+/* Moving between pages: the browser cross-fades from one page to the next instead of blanking. The company name and
+   the menu are carried across as themselves, whether they sit in the full masthead or in the pinned row, so they stay
+   still between two pages in the same state and glide between the row and the masthead when the state changes.
+   Browsers without page transitions open pages as before; with reduced motion there is no fade or glide. */
 @view-transition {
   navigation: auto;
 }
 
-.masthead:not([data-compact]) {
-  view-transition-name: masthead;
+.masthead-name {
+  view-transition-name: masthead-name;
+}
+
+.masthead .menu {
+  view-transition-name: masthead-menu;
+}
+
+::view-transition-group(*) {
+  animation-duration: 240ms;
+}
+
+/* The page itself fades out, then the next fades in, so the two pages' text never shows on top of each other.
+   Between them the paper stays. */
+::view-transition {
+  background-color: var(--stock);
 }
 
 ::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 180ms;
+::view-transition-old(*):only-child {
+  animation: page-out 110ms ease-in both;
+}
+
+::view-transition-new(root),
+::view-transition-new(*):only-child {
+  animation: page-in 150ms ease-out 90ms both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* On phones the pinned row shows the monogram and one line of the menu, which share no shape with the full masthead,
+   so the row fades with the page rather than being carried across. */
+@media (max-width: 639.98px) {
+  .masthead[data-compact] .masthead-name,
+  .masthead[data-compact] .menu {
+    view-transition-name: none;
+  }
+}
+
+/* The name and menu move without being stretched: each image keeps its size, anchored where the text sits. */
+::view-transition-old(masthead-name),
+::view-transition-new(masthead-name),
+::view-transition-old(masthead-menu),
+::view-transition-new(masthead-menu) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: left center;
+  animation-duration: 240ms;
+}
+
+@media (min-width: 640px) {
+  ::view-transition-old(masthead-menu),
+  ::view-transition-new(masthead-menu) {
+    object-position: right center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -37,7 +97,8 @@ body {
   position: relative;
   isolation: isolate;
   container-type: inline-size;
-  min-height: 100vh;
+  /* The visible height of the window: on phones 100vh is the height with the address bar hidden, which made short pages scroll. */
+  min-height: 100svh;
   color: var(--ink);
   font-family: var(--font);
   font-weight: var(--weight-text);
@@ -151,6 +212,8 @@ body.paper > .sheet > main {
 
 main > .hero {
   flex: 1;
+  /* On the page the hero fills what the window leaves below the masthead, however short the window, so the page never scrolls. */
+  min-height: 0;
   margin-bottom: calc(-1 * max(24px, calc(var(--margin) * 1cqw)));
 }
 

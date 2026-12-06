@@ -91,9 +91,11 @@ function drawLayers(L, W, H, ink, stock) {
     if (k === 'mid') roofs(c, w, H, u * 4, u * 7.5, u * 2.1, 23, mix(ink, stock, V.haze * 0.35));
     if (k === 'fore') {
       if (foreImg.complete && foreImg.naturalWidth) {
-        // In colour, its top V.foreShow of the hero high, its lower part running below the bottom edge; centred, so phones see the middle
+        // In colour, its top V.foreShow of the hero high, its lower part running below the bottom edge. Where it is narrower
+        // than the hero (wide screens) it starts at the hero's left edge, under the line; where wider (phones) it is centred,
+        // so phones see the middle
         const ih = H * V.foreHeight, iw = ih * (foreImg.naturalWidth / foreImg.naturalHeight);
-        c.drawImage(foreImg, (w - iw) / 2, H - H * V.foreShow, iw, ih);
+        c.drawImage(foreImg, iw < W ? W * OVER : (w - iw) / 2, H - H * V.foreShow, iw, ih);
       } else { const col = mix(ink, ink, 0); c.fillStyle = col; const x = w * 0.05; c.fillRect(x, H - u * 13, u * 9, u * 13); for (let p = 0; p < 4; p++) c.fillRect(x + u * 0.6 + p * u * 2.2, H - u * 15.2, u * 1.3, u * 2.4); roofs(c, w, H, u * 1.5, u * 3, u * 4, 41, col); c.fillRect(0, H - 1, w, ch - H + 1); }
     }
   }

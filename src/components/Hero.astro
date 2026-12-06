@@ -42,6 +42,8 @@ const { line } = Astro.props;
     position: relative;
     display: flex;
     align-items: flex-start;
+    /* The minimum height includes the space above the line, so the hero never pushes the page past the window. */
+    box-sizing: border-box;
     min-height: clamp(360px, 60vh, 680px);
     padding-top: clamp(40px, 12vh, 140px);
     overflow: clip;

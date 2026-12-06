@@ -68,21 +68,24 @@ const edge: 'rule' | 'fold' | 'sheet' = 'rule';
 </html>
 
 <script>
-  // Once the masthead has scrolled out of view, it returns as one compact row pinned to the top (A3).
+  // Once the company name has scrolled out of view, the masthead becomes one compact row pinned to the top (A3).
   // While it is compact, its slot keeps the masthead's full height in the page, so nothing below it moves.
   const slot = document.querySelector<HTMLElement>('.masthead-slot');
   const head = slot?.querySelector<HTMLElement>('.masthead');
   const menuRow = head?.querySelector<HTMLElement>('.menu');
   if (slot && head && menuRow) {
+    const name = head.querySelector<HTMLElement>('.masthead-name');
     let full = 0;
+    let nameEnd = 0;
     const measure = () => {
       head.removeAttribute('data-compact');
       slot.style.height = '';
       full = head.getBoundingClientRect().height;
+      nameEnd = name ? name.getBoundingClientRect().bottom - head.getBoundingClientRect().top : full;
       update();
     };
     const update = () => {
-      const compact = scrollY > slot.offsetTop + full;
+      const compact = scrollY > slot.offsetTop + nameEnd;
       if (compact === head.hasAttribute('data-compact')) return;
       slot.style.height = compact ? `${full}px` : '';
       head.toggleAttribute('data-compact', compact);

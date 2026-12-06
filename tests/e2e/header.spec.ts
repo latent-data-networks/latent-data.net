@@ -105,3 +105,21 @@ test('the pinned row carries the company name, linked home and named in full', a
   await name.click();
   await expect(page.getByRole('heading', { level: 1, name: 'Navigating complexity' })).toBeVisible();
 });
+
+test('the menu pins as soon as the company name has scrolled out of view', async ({ page }) => {
+  await page.goto('./estate-models/');
+  const nameEnd = await page.locator('.masthead-name').evaluate((e) => e.getBoundingClientRect().bottom + scrollY);
+  await page.evaluate((y) => scrollTo(0, y - 2), nameEnd);
+  await expect(page.locator('.masthead')).not.toHaveAttribute('data-compact');
+  await page.evaluate((y) => scrollTo(0, y + 2), nameEnd);
+  await expect(page.locator('.masthead')).toHaveAttribute('data-compact', '');
+});
+
+for (const path of ['./', './contact/']) {
+  test(`${path} fits the window, with nothing to scroll`, async ({ page }) => {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
