@@ -12,10 +12,6 @@ async function farColour(page: import('@playwright/test').Page) {
 const hazed = (ink: number[], stock: number[]) => ink.map((v, i) => Math.round(v + (stock[i] - v) * 0.62));
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
-// A phone's emulated viewport can fire a resize just after the flight starts, and hero.js ends the flight on resize,
-// so this test may need a second run. The same can happen on the home page; hero.js is unchanged by this step.
-test.describe.configure({ retries: 2 });
-
 test('the hero component works on a page without the paper style, in that page\'s colours', async ({ page }) => {
   await page.goto('./hero-test/');
   await expect(page.locator('link[href*="paper"], style:has-text("--press-depth")')).toHaveCount(0);
@@ -41,4 +37,15 @@ test('the hero test page is not indexed, and no page links to it', async ({ page
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   await page.goto('./');
   await expect(page.locator('a[href*="hero-test"]')).toHaveCount(0);
+});
+
+test('a resize that changes only the height leaves the flight running', async ({ page }) => {
+  await page.goto('./');
+  const hero = page.locator('#hero');
+  await expect(hero).toHaveAttribute('data-hero', 'playing', { timeout: 5000 });
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.width, height: size.height - 60 });
+  await page.waitForTimeout(300);
+  await expect(hero).toHaveAttribute('data-hero', 'playing');
+  await expect(hero).toHaveAttribute('data-hero', 'done', { timeout: 8000 });
 });

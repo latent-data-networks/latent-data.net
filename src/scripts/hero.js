@@ -297,6 +297,8 @@ export function startHero(hero, line) {
     requestAnimationFrame(loop);
   }
   if (!done) hero.dataset.hero = 'playing'; else hero.dataset.hero = 'done';
-  addEventListener('resize', () => { if (!done) { done = true; line.classList.remove('hero-line-away'); RF && RF.clear(); RN && RN.clear(); hero.dataset.hero = 'done'; } const r = cvNear.getBoundingClientRect(); drawLayers(L, r.width, r.height, ink, stock); });
+  // a resize that changes only the height (a phone's address bar showing or hiding) leaves the flight and the scene as they are
+  let lastWidth = innerWidth;
+  addEventListener('resize', () => { if (innerWidth === lastWidth) return; lastWidth = innerWidth; if (!done) { done = true; line.classList.remove('hero-line-away'); RF && RF.clear(); RN && RN.clear(); hero.dataset.hero = 'done'; } const r = cvNear.getBoundingClientRect(); drawLayers(L, r.width, r.height, ink, stock); });
   wake();
 }
