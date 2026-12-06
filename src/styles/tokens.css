@@ -45,6 +45,9 @@
   --font-title: var(--font-hero);
   --weight-title: var(--weight-hero);
   --weight-label: 600;
+  /* The menu: a little heavier and a fraction larger than the body text */
+  --weight-menu: 500;
+  --scale-menu: 1.1;
   --size-name-phone: min(calc(var(--size-body) * 1.7), 6.9vw);
   --size-title-phone: min(calc(var(--size-body) * 2.441), 7.5vw);
   --size-heading-phone: min(calc(var(--size-body) * 1.563), 6vw);

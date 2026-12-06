@@ -125,6 +125,9 @@ main > * + * {
 
 .paper .menu a {
   text-decoration: none;
+  /* Set apart from the body text: a little heavier and a fraction larger. */
+  font-weight: var(--weight-menu);
+  font-size: calc(var(--size-body) * var(--scale-menu));
 }
 
 .paper .menu a[aria-current='page'] {
@@ -384,102 +387,107 @@ main > .slides {
   }
 }
 
-/* Phones (A3): once the masthead has scrolled out of view it returns as one row, about 48 px tall, pinned to the top:
-   the menu only, on the paper, swiping sideways when it does not fit. Its slot holds the full masthead's height. */
-@media (max-width: 639.98px) {
-  html {
-    /* Links to headings, and keyboard focus, stop below the compact row. */
-    scroll-padding-top: 56px;
-  }
+/* The compact masthead (A3): once the masthead has scrolled out of view it returns as one row, 48 px tall, pinned to the top:
+   the menu only, on the paper, swiping sideways when it does not fit. Its slot holds the full masthead's height.
+   On wider screens the menu keeps its place at the right, where it sits in the full masthead. */
+html {
+  /* Links to headings, and keyboard focus, stop below the compact row. */
+  scroll-padding-top: 56px;
+}
 
-  .masthead[data-compact] {
-    position: fixed;
-    z-index: 10;
-    top: 0;
-    left: 0;
-    right: 0;
-    isolation: isolate;
-    display: flex;
-    align-items: center;
-    height: 48px;
-    box-sizing: border-box;
-    padding: 0 max(24px, calc(var(--margin) * 1cqw));
-    background: var(--stock);
-    animation: masthead-in 180ms ease-out;
-  }
+.masthead[data-compact] {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  right: 0;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 max(24px, calc(var(--margin) * 1cqw));
+  background: var(--stock);
+  animation: masthead-in 180ms ease-out;
+}
 
-  .masthead[data-compact]::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: var(--texture-opacity);
-    mix-blend-mode: multiply;
-    background: var(--fibre) 0 0 / var(--texture-tile) var(--texture-tile);
-  }
+.masthead[data-compact]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--texture-opacity);
+  mix-blend-mode: multiply;
+  background: var(--fibre) 0 0 / var(--texture-tile) var(--texture-tile);
+}
 
-  .masthead[data-compact] .masthead-name {
-    display: none;
-  }
+.masthead[data-compact] .masthead-name {
+  display: none;
+}
 
-  .masthead[data-compact] nav {
-    flex: 1;
-    min-width: 0;
-  }
+.masthead[data-compact] nav {
+  flex: 1;
+  min-width: 0;
+}
 
+.masthead[data-compact] .menu {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  width: 100%;
+  min-width: 0;
+}
+
+.masthead[data-compact] .menu::-webkit-scrollbar {
+  display: none;
+}
+
+.masthead[data-compact] .menu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* The row's lower edge, chosen in Base.astro (`edge`). Every line drawn at the edge is opaque, so no text shows through it.
+   Rule: a blind line pressed into the stock, shaded above and lit below. */
+.masthead[data-compact]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--stock), #000 calc(10% + 16% * var(--press-depth))) 0 1px, color-mix(in oklab, var(--stock), #fff 75%) 1px 2px);
+}
+
+/* Fold: the top of the sheet folded over, the light turning at the crease and a soft shade falling below it. */
+html[data-edge='fold'] .masthead[data-compact] {
+  background: linear-gradient(to top, rgb(255 255 255 / 0.45), rgb(255 255 255 / 0) 14px), var(--stock);
+}
+
+html[data-edge='fold'] .masthead[data-compact]::after {
+  bottom: -10px;
+  height: 10px;
+  background: linear-gradient(to bottom, rgb(120 90 50 / 0.16), rgb(120 90 50 / 0));
+}
+
+/* Sheet: a separate slip of the same stock lying on the page, casting a short, faint shadow down. */
+html[data-edge='sheet'] .masthead[data-compact] {
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+}
+
+html[data-edge='sheet'] .masthead[data-compact]::after {
+  bottom: -1px;
+  height: 1px;
+  background: color-mix(in oklab, var(--stock), #000 8%);
+}
+
+@media (min-width: 640px) {
   .masthead[data-compact] .menu {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    white-space: nowrap;
-    width: 100%;
-    min-width: 0;
-  }
-
-  .masthead[data-compact] .menu::-webkit-scrollbar {
-    display: none;
-  }
-
-  .masthead[data-compact] .menu a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-
-  /* The row's lower edge, chosen in Base.astro (`edge`). Every line drawn at the edge is opaque, so no text shows through it.
-     Rule: a blind line pressed into the stock, shaded above and lit below. */
-  .masthead[data-compact]::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -2px;
-    height: 2px;
-    pointer-events: none;
-    background: linear-gradient(to bottom, color-mix(in oklab, var(--stock), #000 calc(10% + 16% * var(--press-depth))) 0 1px, color-mix(in oklab, var(--stock), #fff 75%) 1px 2px);
-  }
-
-  /* Fold: the top of the sheet folded over, the light turning at the crease and a soft shade falling below it. */
-  html[data-edge='fold'] .masthead[data-compact] {
-    background: linear-gradient(to top, rgb(255 255 255 / 0.45), rgb(255 255 255 / 0) 14px), var(--stock);
-  }
-
-  html[data-edge='fold'] .masthead[data-compact]::after {
-    bottom: -10px;
-    height: 10px;
-    background: linear-gradient(to bottom, rgb(120 90 50 / 0.16), rgb(120 90 50 / 0));
-  }
-
-  /* Sheet: a separate slip of the same stock lying on the page, casting a short, faint shadow down. */
-  html[data-edge='sheet'] .masthead[data-compact] {
-    box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
-  }
-
-  html[data-edge='sheet'] .masthead[data-compact]::after {
-    bottom: -1px;
-    height: 1px;
-    background: color-mix(in oklab, var(--stock), #000 8%);
+    justify-content: flex-end;
   }
 }
 

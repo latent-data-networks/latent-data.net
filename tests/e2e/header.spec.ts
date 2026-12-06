@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { menu } from '../../src/site/menu';
 
-// A3: on phones the masthead returns as one compact row pinned to the top once it has scrolled out of view.
+// A3: the masthead returns as one compact row pinned to the top once it has scrolled out of view.
 const toBottom = (page: import('@playwright/test').Page) => page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
 
 test.describe('on a phone', () => {
@@ -76,10 +76,18 @@ test.describe('on a phone', () => {
   });
 });
 
-test('on a desktop the masthead stays as it is when scrolled', async ({ page, viewport }) => {
+test('on a desktop the menu is pinned in a compact row, keeping its place at the right', async ({ page, viewport }) => {
   test.skip(!viewport || viewport.width < 640, 'desktop only');
   await page.goto('./estate-models/');
+  const lastLink = page.locator('.masthead .menu li:last-child a');
+  const right = (await lastLink.boundingBox())!;
   await toBottom(page);
-  await expect(page.locator('.masthead')).not.toHaveAttribute('data-compact');
-  await expect(page.locator('.masthead')).toHaveCSS('position', 'static');
+  const head = page.locator('.masthead');
+  await expect(head).toHaveAttribute('data-compact', '');
+  await expect.poll(async () => (await head.boundingBox())!.y).toBe(0);
+  expect((await head.boundingBox())!.height).toBeLessThanOrEqual(48);
+  const pinned = (await lastLink.boundingBox())!;
+  expect(Math.abs(pinned.x + pinned.width - (right.x + right.width))).toBeLessThanOrEqual(2);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(head).not.toHaveAttribute('data-compact');
 });

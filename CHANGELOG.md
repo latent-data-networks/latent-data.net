@@ -2,10 +2,11 @@
 
 ## Unreleased
 
+- The menu is a little heavier and a fraction larger than the body text, so it stands apart from it.
 - Moving between pages is smooth: the two typefaces are preloaded, so text never changes face as a page opens, and pages cross-fade beneath a still masthead.
 - The company name is pressed slightly deeper, so it reads more easily.
 - Page titles are no longer shown, as the menu marks the current page; screen readers and search engines still have them.
-- On phones, the menu stays at the top once you scroll: a compact row on the paper that swipes sideways, with the current page in view. Desktop is unchanged.
+- The menu stays at the top once you scroll: a compact row on the paper, with the current page in view. On phones it swipes sideways; on wider screens it keeps its place at the right.
 - The hero's flight carries on when a phone's address bar shows or hides; only a change of width restarts the scene.
 - The hero's foreground rooftop runs below the hero's bottom edge, so no band of colour shows along it.
 - The hero is one component, themed by the page it is on, so other pages can use it in their own colours. The home page is unchanged.
