@@ -16,7 +16,8 @@ This document lists the parts of the site and the rules, called invariants, that
 | Static files | `public/` | Files served as they are, such as the favicon |
 | Layout | `src/layouts/Base.astro` | The shared page every page is built in, with the masthead that becomes a compact row pinned to the top once scrolled past |
 | Components | `src/components/` | Parts used within pages. The hero, `src/components/Hero.astro`, takes its colours and typeface from six variables the page sets, and is tested on a blank page, `src/pages/hero-test.astro`, that is not indexed and is linked from nowhere |
-| Style | `src/styles/tokens.css`, `src/styles/paper.css` | The paper style: every value in the tokens file, applied by the paper file |
+| Style | `src/styles/tokens.css`, then `src/styles/paper.css`, `src/styles/masthead.css`, `src/styles/page.css`, `src/styles/carousel.css`, `src/styles/finishes.css`, `src/styles/transitions.css`, loaded in that order by the layout | Every value in the tokens file, applied by the others: the sheet; the masthead, full and pinned; the page's text, sections and the hero's place; the Services carousel; the workbench's print finishes; page transitions |
+| Scripts | `src/scripts/hero.js`, `src/scripts/masthead.ts` | The hero's flight and scene; the masthead's pinned row |
 
 ## Invariants
 

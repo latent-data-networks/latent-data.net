@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { pages } from './helpers';
 
 test('pages load nothing from other sites', async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;
@@ -7,21 +8,11 @@ test('pages load nothing from other sites', async ({ page, baseURL }) => {
     const url = r.url();
     if (!url.startsWith(origin) && !url.startsWith('data:')) elsewhere.push(url);
   });
-  for (const path of ['./', './workbench/']) {
+  for (const path of [...pages.map((p) => p.path), './workbench/']) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
   }
   expect(elsewhere).toEqual([]);
-});
-
-test('the company name is set in Work Sans, served from the site', async ({ page }) => {
-  await page.goto('./');
-  await page.evaluate(() => document.fonts.ready);
-  const loaded = await page.evaluate(() =>
-    [...document.fonts].some((f) => f.family.includes('Work Sans Variable') && f.status === 'loaded'),
-  );
-  expect(loaded).toBe(true);
-  await expect(page.locator('.masthead-name')).toHaveCSS('font-family', /Work Sans Variable/);
 });
 
 test('the workbench is not indexed, and no page links to it', async ({ page }) => {
@@ -60,7 +51,7 @@ test('the workbench can show the paper alone, with no text', async ({ page }) =>
   await expect(page.locator('[data-set="a"] .name')).toBeVisible();
 });
 
-test('the two faces are preloaded, and each font file is fetched once', async ({ page }) => {
+test('the two faces are served from the site, preloaded and fetched once, and the company name is in Work Sans', async ({ page }) => {
   const fetched: string[] = [];
   page.on('request', (r) => { if (r.url().endsWith('.woff2')) fetched.push(new URL(r.url()).pathname); });
   await page.goto('./about/');
@@ -71,6 +62,7 @@ test('the two faces are preloaded, and each font file is fetched once', async ({
   expect(preloads.some((p) => p.includes('cormorant'))).toBe(true);
   for (const p of preloads) expect(fetched.filter((f) => f === p)).toHaveLength(1);
   expect(new Set(fetched).size).toBe(fetched.length);
+  await expect(page.locator('.masthead-name')).toHaveCSS('font-family', /Work Sans Variable/);
 });
 
 test('moving between pages fades, carrying the name and menu across wherever they keep their shape', async ({ page }) => {

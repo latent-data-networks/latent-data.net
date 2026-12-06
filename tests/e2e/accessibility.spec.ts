@@ -1,8 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { menu } from '../../src/site/menu';
-
-const pages = [{ label: 'home', path: './' }, ...menu.map((item) => ({ label: item.label, path: `./${item.slug}/` }))];
+import { pages } from './helpers';
 
 for (const p of pages) {
   test(`${p.label} page has no WCAG 2.2 AA failures`, async ({ page }) => {

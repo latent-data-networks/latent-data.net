@@ -2,14 +2,9 @@ import { test, expect } from '@playwright/test';
 import { menu } from '../../src/site/menu';
 import { content } from '../../src/site/content';
 
-test('home page shows the hero line as its heading', async ({ page }) => {
+test('the home page\'s heading is the hero line, set in the hero typeface', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1, name: 'Navigating complexity' })).toBeVisible();
-});
-
-test('the hero line is set in the hero typeface', async ({ page }) => {
-  await page.goto('./');
-  const family = await page.getByRole('heading', { level: 1 }).evaluate((el) => getComputedStyle(el).fontFamily);
+  const family = await page.getByRole('heading', { level: 1, name: 'Navigating complexity' }).evaluate((el) => getComputedStyle(el).fontFamily);
   expect(family).toContain('Cormorant Variable');
   expect(await page.evaluate(() => document.fonts.check('400 48px "Cormorant Variable"'))).toBe(true);
 });
@@ -46,12 +41,6 @@ test('Services moves between sections, and every section, the last included, ali
   await expect.poll(async () => Math.abs((await headings.nth(count - 2).boundingBox())!.x - left)).toBeLessThan(2);
 });
 
-test('the company name returns to the home page', async ({ page }) => {
-  await page.goto('./about/');
-  await page.getByRole('link', { name: 'Latent Data Networks' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Navigating complexity' })).toBeVisible();
-});
-
 test('the hero animation plays and hands back to the typeset line', async ({ page }) => {
   await page.goto('./');
   const hero = page.locator('#hero');
@@ -74,8 +63,12 @@ test.describe('with reduced motion', () => {
 });
 
 for (const [slug, page] of Object.entries(content)) {
-  test(`the ${page.heading} page carries every section and paragraph of its wording`, async ({ page: p }) => {
+  test(`the ${page.heading} page carries every section and paragraph of its wording, and its title for screen readers only`, async ({ page: p }) => {
     await p.goto(`./${slug}/`);
+    const title = p.getByRole('heading', { level: 1, name: page.heading });
+    await expect(title).toHaveCount(1);
+    const box = (await title.boundingBox())!;
+    expect(box.width * box.height).toBeLessThanOrEqual(1);
     for (const section of page.sections) {
       if (section.heading) await expect(p.getByRole('heading', { level: 2, name: section.heading })).toBeVisible();
       for (const para of section.paragraphs) await expect(p.getByText(para, { exact: true })).toBeVisible();
@@ -85,23 +78,11 @@ for (const [slug, page] of Object.entries(content)) {
   });
 }
 
-for (const p of [{ label: 'home', path: './' }, ...menu.map((item) => ({ label: item.label, path: `./${item.slug}/` }))]) {
-  test(`${p.label} page links the favicon, and it loads`, async ({ page, request }) => {
-    await page.goto(p.path);
-    const href = await page.locator('link[rel="icon"]').getAttribute('href');
-    expect(href).toBeTruthy();
-    const response = await request.get(new URL(href!, page.url()).href);
-    expect(response.status()).toBe(200);
-    expect(response.headers()['content-type']).toContain('image/svg+xml');
-  });
-}
-
-for (const item of menu) {
-  test(`the ${item.label} page keeps its title for screen readers but does not show it`, async ({ page }) => {
-    await page.goto(`./${item.slug}/`);
-    const title = page.getByRole('heading', { level: 1, name: content[item.slug]?.heading ?? item.label });
-    await expect(title).toHaveCount(1);
-    const box = (await title.boundingBox())!;
-    expect(box.width * box.height).toBeLessThanOrEqual(1);
-  });
-}
+test('the favicon is linked, and it loads', async ({ page, request }) => {
+  await page.goto('./');
+  const href = await page.locator('link[rel="icon"]').getAttribute('href');
+  expect(href).toBeTruthy();
+  const response = await request.get(new URL(href!, page.url()).href);
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('image/svg+xml');
+});

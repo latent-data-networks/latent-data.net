@@ -1,0 +1,158 @@
+/* The page: the sheet filling the window, the hero's place on it, the text roles, sections and links. */
+
+/* The page sheet fills the window, so the home page's hero can run to the bottom edge with no band below it. */
+body.paper > .sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  box-sizing: border-box;
+}
+
+body.paper > .sheet > main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+main > .hero {
+  flex: 1;
+  /* On the page the hero fills what the window leaves below the masthead, however short the window, so the page never scrolls. */
+  min-height: 0;
+  margin-bottom: calc(-1 * max(24px, calc(var(--margin) * 1cqw)));
+}
+
+/* How the hero (src/components/Hero.astro) sits on the sheet: out to both edges of the page, and its line in the type scale. */
+.hero {
+  margin-left: calc(-1 * max(24px, calc(var(--margin) * 1cqw)));
+  margin-right: calc(-1 * max(24px, calc(var(--margin) * 1cqw)));
+  padding-left: max(24px, calc(var(--margin) * 1cqw));
+  padding-right: max(24px, calc(var(--margin) * 1cqw));
+}
+
+main > .hero {
+  max-width: none;
+}
+
+/* Wider screens: the home page's hero spans the whole window behind the masthead, so the line is placed against the
+   window itself and stays put when the masthead wraps onto a second line. The masthead sits above it. On a short window
+   the line still clears the masthead (--masthead-end, set by Base.astro). */
+@media (min-width: 601px) {
+  .masthead-slot {
+    position: relative;
+    z-index: 1;
+  }
+
+  main > .hero {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+  }
+
+  main > .hero::before {
+    flex: 0.85;
+    min-height: calc(var(--masthead-end, 0px) + 24px);
+  }
+}
+
+.hero-line {
+  font-size: calc(var(--size-body) * var(--scale-hero));
+  letter-spacing: var(--track-hero);
+}
+
+.name {
+  font-weight: var(--weight-name);
+  font-size: calc(var(--size-body) * var(--scale-name));
+  line-height: 1.12;
+  letter-spacing: var(--track-name);
+  font-variant-caps: var(--name-caps);
+  text-transform: var(--name-transform);
+}
+
+.heading {
+  font-weight: var(--weight-heading);
+  font-size: calc(var(--size-body) * var(--scale-heading));
+  line-height: 1.25;
+  letter-spacing: var(--track-heading);
+  font-variant-caps: var(--heading-caps);
+  text-transform: var(--heading-transform);
+}
+
+.second {
+  color: var(--ink-second);
+}
+
+/* Pages: the title is set in the hero's typeface, below the company name in size and above the small-capital section headings. */
+main > h1.heading {
+  font-family: var(--font-title);
+  font-weight: var(--weight-title);
+  font-size: calc(var(--size-body) * var(--scale-title));
+  line-height: 1.1;
+  letter-spacing: 0;
+  font-variant-caps: normal;
+  text-transform: none;
+}
+
+/* Page sections; the hero, also a section, sets its own space (phones, below). */
+main > section:not(.hero) {
+  margin-top: 2.5em;
+}
+
+/* Page titles are kept for screen readers and search engines but not shown: the menu marks the current page.
+   The first block after a title then starts where the title would have. */
+.page-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+main > h1.page-title + * {
+  margin-top: 0;
+}
+
+/* A section's points: no bullets; each label on its own line above its text. */
+.points {
+  margin: 1.5em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points li + li {
+  margin-top: 1.25em;
+}
+
+.point-label {
+  display: block;
+  font-weight: var(--weight-label);
+}
+
+.paper a {
+  color: inherit;
+  text-decoration: underline 1px var(--ink-second);
+  text-underline-offset: 0.2em;
+}
+
+/* Phones: the masthead and the hero are scaled to the screen, so the whole scene, line and rooftops, fits the first view. */
+@media (max-width: 600px) {
+  main > h1.heading {
+    font-size: var(--size-title-phone);
+  }
+
+  main h2.heading {
+    font-size: var(--size-heading-phone);
+  }
+
+  .sheet > .masthead-slot + main {
+    margin-top: 16px;
+  }
+
+  .hero-line {
+    font-size: var(--size-hero-phone);
+  }
+
+  main > .hero {
+    margin-top: 2.5em;
+  }
+}

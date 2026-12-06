@@ -48,7 +48,7 @@ function roofs(c, w, h, base, top, unit, seed, colour) {
 }
 function skyline(c, w, h, u, colour) {
   c.fillStyle = colour;
-  const dx = w * 0.58, gy = h - u * 2.2;
+  const gy = h - u * 2.2;
   for (const [sx, sh] of [[0.2, 5.5], [0.34, 4.2], [0.79, 4.8], [0.9, 3.6]]) {
     const x = w * sx; c.fillRect(x - u * 0.35, gy - u * (sh - 1.5), u * 0.7, u * (sh - 1.5) + u);
     c.beginPath(); c.moveTo(x - u * 0.35, gy - u * (sh - 1.5)); c.lineTo(x, gy - u * (sh + 0.8)); c.lineTo(x + u * 0.35, gy - u * (sh - 1.5)); c.fill();

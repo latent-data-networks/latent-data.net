@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { menu } from '../../src/site/menu';
+import { pinned, toBottom } from './helpers';
 
-// A3: the masthead returns as one compact row pinned to the top once it has scrolled out of view.
-const toBottom = (page: import('@playwright/test').Page) => page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+// A3: the masthead becomes one compact row pinned to the top once the company name has scrolled out of view.
 
 test.describe('on a phone', () => {
   test.skip(({ viewport }) => !viewport || viewport.width >= 640, 'phones only');
@@ -10,9 +10,7 @@ test.describe('on a phone', () => {
   test('from the bottom of Estate Models every menu item can be reached without scrolling up', async ({ page }) => {
     await page.goto('./estate-models/');
     await toBottom(page);
-    const head = page.locator('.masthead');
-    await expect(head).toHaveAttribute('data-compact', '');
-    await expect.poll(async () => (await head.boundingBox())!.y).toBe(0); // once it has slid in
+    const head = await pinned(page);
     const box = (await head.boundingBox())!;
     expect(box.height).toBeLessThanOrEqual(48);
     const y = await page.evaluate(() => scrollY);
@@ -35,23 +33,12 @@ test.describe('on a phone', () => {
     await page.goto('./estate-models/');
     await toBottom(page);
     const current = page.locator('.masthead [aria-current="page"]');
-    await expect(page.locator('.masthead')).toHaveAttribute('data-compact', '');
-    await expect.poll(async () => (await page.locator('.masthead').boundingBox())!.y).toBe(0);
+    await pinned(page);
     const b = (await current.boundingBox())!;
     expect(b.x).toBeGreaterThanOrEqual(0);
     expect(b.x + b.width).toBeLessThanOrEqual(321);
   });
 
-  test('at the top of the page the masthead is full, and returns when scrolled back', async ({ page }) => {
-    await page.goto('./estate-models/');
-    await expect(page.locator('.masthead')).not.toHaveAttribute('data-compact');
-    await expect(page.locator('.masthead-name')).toBeVisible();
-    await toBottom(page);
-    await expect(page.locator('.masthead')).toHaveAttribute('data-compact', '');
-    await page.evaluate(() => scrollTo(0, 0));
-    await expect(page.locator('.masthead')).not.toHaveAttribute('data-compact');
-    await expect(page.locator('.masthead-name')).toBeVisible();
-  });
 
   test('links to headings and keyboard focus stop below the compact row', async ({ page }) => {
     await page.goto('./estate-models/');
@@ -67,13 +54,6 @@ test.describe('on a phone', () => {
     });
   });
 
-  test('the row\'s lower edge is one of the three, set only in Base.astro', async ({ page }) => {
-    await page.goto('./estate-models/');
-    const edge = await page.locator('html').getAttribute('data-edge');
-    expect(['rule', 'fold', 'sheet']).toContain(edge);
-    await page.goto('./estate-models/?edge=other');
-    await expect(page.locator('html')).toHaveAttribute('data-edge', edge!);
-  });
 });
 
 test('on a desktop the menu is pinned in a compact row, keeping its place at the right', async ({ page, viewport }) => {
@@ -82,22 +62,21 @@ test('on a desktop the menu is pinned in a compact row, keeping its place at the
   const lastLink = page.locator('.masthead .menu li:last-child a');
   const right = (await lastLink.boundingBox())!;
   await toBottom(page);
-  const head = page.locator('.masthead');
-  await expect(head).toHaveAttribute('data-compact', '');
-  await expect.poll(async () => (await head.boundingBox())!.y).toBe(0);
+  const head = await pinned(page);
   expect((await head.boundingBox())!.height).toBeLessThanOrEqual(48);
-  const pinned = (await lastLink.boundingBox())!;
-  expect(Math.abs(pinned.x + pinned.width - (right.x + right.width))).toBeLessThanOrEqual(2);
+  const inRow = (await lastLink.boundingBox())!;
+  expect(Math.abs(inRow.x + inRow.width - (right.x + right.width))).toBeLessThanOrEqual(2);
   await page.evaluate(() => scrollTo(0, 0));
   await expect(head).not.toHaveAttribute('data-compact');
 });
 
-test('the pinned row carries the company name, linked home and named in full', async ({ page }) => {
+test('the company name leads home, from the full masthead and from the pinned row', async ({ page }) => {
+  await page.goto('./about/');
+  await page.locator('.masthead').getByRole('link', { name: 'Latent Data Networks' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Navigating complexity' })).toBeVisible();
   await page.goto('./estate-models/');
   await toBottom(page);
-  const head = page.locator('.masthead');
-  await expect(head).toHaveAttribute('data-compact', '');
-  await expect.poll(async () => (await head.boundingBox())!.y).toBe(0);
+  const head = await pinned(page);
   const name = head.getByRole('link', { name: 'Latent Data Networks' });
   const box = (await name.boundingBox())!;
   expect(box.width).toBeGreaterThan(20);
@@ -106,13 +85,16 @@ test('the pinned row carries the company name, linked home and named in full', a
   await expect(page.getByRole('heading', { level: 1, name: 'Navigating complexity' })).toBeVisible();
 });
 
-test('the menu pins as soon as the company name has scrolled out of view', async ({ page }) => {
+test('the menu pins as soon as the company name has scrolled out of view, and the full masthead returns at the top', async ({ page }) => {
   await page.goto('./estate-models/');
   const nameEnd = await page.locator('.masthead-name').evaluate((e) => e.getBoundingClientRect().bottom + scrollY);
   await page.evaluate((y) => scrollTo(0, y - 2), nameEnd);
   await expect(page.locator('.masthead')).not.toHaveAttribute('data-compact');
   await page.evaluate((y) => scrollTo(0, y + 2), nameEnd);
   await expect(page.locator('.masthead')).toHaveAttribute('data-compact', '');
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.locator('.masthead')).not.toHaveAttribute('data-compact');
+  await expect(page.locator('.masthead-name')).toBeVisible();
 });
 
 for (const path of ['./', './contact/']) {

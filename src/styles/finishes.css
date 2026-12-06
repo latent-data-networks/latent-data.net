@@ -1,0 +1,37 @@
+/* Print finishes for the company name (DA-01 5.5). Letterpress is the default. */
+.paper[data-text-finish='flat'] {
+  text-shadow: none;
+}
+
+.paper[data-name-finish='deboss'] .name {
+  color: color-mix(in oklab, var(--stock), #000 calc(16% + 12% * var(--press-depth)));
+  text-shadow:
+    0 calc(-1px * (0.5 + 1.1 * var(--press-depth))) 0 rgb(0 0 0 / calc(0.32 + 0.38 * var(--press-depth))),
+    0 calc(1px * (0.6 + 1.6 * var(--press-depth))) 0 #fff;
+}
+
+.paper[data-name-finish='emboss'] .name {
+  color: color-mix(in oklab, var(--stock), #fff 20%);
+  text-shadow:
+    0 calc(-1px * (0.5 + 1.1 * var(--press-depth))) 0 #fff,
+    0 calc(1px * (0.6 + 1.6 * var(--press-depth))) calc(1px * var(--press-depth)) rgb(0 0 0 / calc(0.18 + 0.3 * var(--press-depth)));
+}
+
+.paper[data-name-finish='raised'] .name {
+  --wall: color-mix(in oklab, var(--ink), #000 40%);
+  text-shadow:
+    0 -0.6px 0 rgb(255 255 255 / 0.55),
+    0 0.5px 0 var(--wall),
+    0 1px 0 var(--wall),
+    0 1.5px 0 var(--wall),
+    0.8px 2.4px 2.6px rgb(0 0 0 / 0.32);
+}
+
+.paper[data-name-finish='foil'] .name {
+  color: transparent;
+  text-shadow: none;
+  background: linear-gradient(100deg, var(--foil-dark) 0%, var(--foil-body) calc(var(--foil-x) - 14%), var(--foil-light) var(--foil-x), var(--foil-body) calc(var(--foil-x) + 14%), var(--foil-dark) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 -0.6px 0 rgb(0 0 0 / 0.35)) drop-shadow(0 0.9px 0 rgb(255 255 255 / 0.7)) drop-shadow(0.6px 1.4px 1.2px rgb(0 0 0 / 0.25));
+}
