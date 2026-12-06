@@ -30,7 +30,7 @@ export const content: Record<string, PageContent> = {
         paragraphs: [
           'Latent Data Networks is a technology company focused on information engineering—how organisations organise, share, and present information internally across teams and externally to the public.',
           'Information about an organisation’s operations, assets, and upcoming changes often sits across separate spreadsheets, tools, and records rather than in one connected picture. Latent Data Networks builds lightweight browser-based views that draw on existing data and sit alongside current systems without replacing operational software or adding per-seat licences.',
-          'Alongside its internal information work, the company designs and builds digital properties for organisations that want a clear, modern public presence. Across its work, the focus is on making scattered or disconnected information easier to see and use without heavy software overhead.',
+          'Alongside its internal information work, the company designs and builds the websites through which organisations present themselves to the public. Whether the work faces inward or outward, the aim is the same: to make scattered or disconnected information easier to see and use without adding software overhead.',
         ],
       },
     ],
@@ -40,16 +40,16 @@ export const content: Record<string, PageContent> = {
     scroll: true,
     sections: [
       {
-        heading: 'Information Consultancy',
-        paragraphs: ['Assessing how information is currently held, shared, and understood across teams—identifying where figures live, how often they update, where versions diverge, and what existing tools show or miss.'],
-      },
-      {
         heading: 'Browser-Based Tools',
         paragraphs: ['Designing and building lightweight views that run in the browser from existing data sources, showing layout, current state, and changes over time without replacing existing systems or requiring per-seat licences.'],
       },
       {
+        heading: 'Information Consultancy',
+        paragraphs: ['Working with teams across an organisation to understand how its physical assets are recorded, discussed and relied on day to day. Different departments often keep their own versions of the same information in separate spreadsheets and tools; the work identifies where these diverge and how much time goes on reconciling them. The findings set out what a common reference would need to show, which questions it should answer first, and the decisions it would help most.'],
+      },
+      {
         heading: 'Websites',
-        paragraphs: ['Designing and building clear, modern websites with careful attention to structure, typography, and accessibility.'],
+        paragraphs: ['Designing and building websites that do more than present text and images. Where it serves the content, pages can carry interactive graphics, animation and three-dimensional scenes drawn directly in the browser by GPU shaders, running smoothly without plugins or large downloads. Each one is built to load quickly, work on phones and desktops alike, and meet current accessibility standards.'],
       },
     ],
   },
