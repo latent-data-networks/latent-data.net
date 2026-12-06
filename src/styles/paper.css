@@ -403,6 +403,7 @@ html {
   right: 0;
   isolation: isolate;
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   height: 48px;
   box-sizing: border-box;
@@ -423,7 +424,48 @@ html {
 }
 
 .masthead[data-compact] .masthead-name {
-  display: none;
+  font-size: calc(var(--size-body) * var(--scale-name-compact));
+  white-space: nowrap;
+}
+
+/* On phones there is room only for the monogram, as in the favicon; the link is still named in full. */
+@media (max-width: 639.98px) {
+  .masthead[data-compact] .masthead-name {
+    font-size: 0;
+  }
+
+  .masthead[data-compact] .masthead-name::before {
+    content: 'LDN' / '';
+    font-size: calc(var(--size-body) * var(--scale-name-compact));
+    letter-spacing: var(--track-name);
+  }
+
+  /* The boundary between the fixed monogram and the menu that scrolls past it: a short rule pressed into the stock,
+     as the row's lower edge (rule), stood upright. Shaded on its left, lit on its right, from the upper-left light. */
+  .masthead[data-compact] {
+    column-gap: 0.6em;
+  }
+
+  .masthead[data-compact] nav {
+    display: flex;
+    align-items: center;
+  }
+
+  .masthead[data-compact] nav::before {
+    content: '';
+    flex: none;
+    width: 2px;
+    height: 24px;
+    background: linear-gradient(to right, color-mix(in oklab, var(--stock), #000 calc(10% + 16% * var(--press-depth))) 0 1px, color-mix(in oklab, var(--stock), #fff 75%) 1px 2px);
+  }
+
+  /* The menu fades out at both ends, so no word is cut through and it shows there is more to swipe to.
+     Its padding lets the first and last items come to rest clear of the fades. */
+  .masthead[data-compact] .menu {
+    flex: 1;
+    padding: 0 1.5em;
+    mask-image: linear-gradient(to right, transparent, #000 1.5em, #000 calc(100% - 1.5em), transparent);
+  }
 }
 
 .masthead[data-compact] nav {

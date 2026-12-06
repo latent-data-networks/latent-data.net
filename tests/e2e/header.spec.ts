@@ -91,3 +91,17 @@ test('on a desktop the menu is pinned in a compact row, keeping its place at the
   await page.evaluate(() => scrollTo(0, 0));
   await expect(head).not.toHaveAttribute('data-compact');
 });
+
+test('the pinned row carries the company name, linked home and named in full', async ({ page }) => {
+  await page.goto('./estate-models/');
+  await toBottom(page);
+  const head = page.locator('.masthead');
+  await expect(head).toHaveAttribute('data-compact', '');
+  await expect.poll(async () => (await head.boundingBox())!.y).toBe(0);
+  const name = head.getByRole('link', { name: 'Latent Data Networks' });
+  const box = (await name.boundingBox())!;
+  expect(box.width).toBeGreaterThan(20);
+  expect(box.y + box.height).toBeLessThanOrEqual(48);
+  await name.click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Navigating complexity' })).toBeVisible();
+});
