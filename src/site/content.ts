@@ -30,7 +30,7 @@ export const content: Record<string, PageContent> = {
         paragraphs: [
           'Latent Data Networks is a technology company focused on information engineering—how organisations organise, share, and present information internally across teams and externally to the public.',
           'Information about an organisation’s operations, assets, and upcoming changes often sits across spreadsheets, tools, and records rather than in one connected picture. It builds lightweight browser-based views that draw on the data an organisation already holds and sit alongside current systems without replacing operational software.',
-          'Alongside its internal information work, the company designs and builds the websites through which organisations present themselves to the public, including pages that move and respond in the browser.',
+          'Alongside its internal information work, the company designs and builds websites for organisations, from the structure of their content through to animated, three-dimensional graphics.',
         ],
       },
     ],
@@ -45,11 +45,11 @@ export const content: Record<string, PageContent> = {
       },
       {
         heading: 'Information Consultancy',
-        paragraphs: ['Working with teams across an organisation to understand how its physical assets are recorded, discussed and relied on day to day. Different departments often keep their own versions of the same information; the work identifies where these diverge and how much time goes on resolving the differences. The findings shape the work that follows: a model of the core, slowest-changing data comes first, such as the physical layout of the assets, with further sources joined to it one at a time.'],
+        paragraphs: ['Working with teams across an organisation to understand how its physical assets are recorded, discussed and relied on day to day. Different departments often keep their own versions of the same information; the work identifies where these diverge and how much time goes on resolving the differences. The findings shape the work that follows: the core, slowest-changing data, such as the physical layout of the assets, is modelled first, and further sources are then integrated in a planned sequence.'],
       },
       {
         heading: 'Websites',
-        paragraphs: ['Websites that do more than present text and images. Where it serves the content, pages can carry interactive graphics, animation and three-dimensional scenes drawn directly in the browser by shaders, running smoothly without plugins or large downloads. Each site is built to load quickly, work on phones and desktops alike, and meet current accessibility standards.'],
+        paragraphs: ['Creating websites that can include interactive graphics and animation, drawn directly in the browser using shaders so that they run smoothly without plugins or large downloads. Each site is built to load quickly, work on phones and desktops, and meet current accessibility standards.'],
       },
     ],
   },
