@@ -13,6 +13,7 @@ This document lists the parts of the site and the rules, called invariants, that
 | Documents | `docs/` | The documents listed in the [index](../readme.md) |
 | Pipeline | `.github/workflows/pipeline.yml` | The checks run on every push, and the deployment from `main` |
 | Dependency updates | `.github/dependabot.yml` | Weekly proposals of new versions of packages and actions |
+| Static files | `public/` | Files served as they are, such as the favicon |
 | Layout | `src/layouts/Base.astro` | The shared page every page is built in |
 | Style | `src/styles/tokens.css`, `src/styles/paper.css` | The paper style: every value in the tokens file, applied by the paper file |
 

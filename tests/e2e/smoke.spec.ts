@@ -84,3 +84,14 @@ for (const [slug, page] of Object.entries(content)) {
     }
   });
 }
+
+for (const p of [{ label: 'home', path: './' }, ...menu.map((item) => ({ label: item.label, path: `./${item.slug}/` }))]) {
+  test(`${p.label} page links the favicon, and it loads`, async ({ page, request }) => {
+    await page.goto(p.path);
+    const href = await page.locator('link[rel="icon"]').getAttribute('href');
+    expect(href).toBeTruthy();
+    const response = await request.get(new URL(href!, page.url()).href);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('image/svg+xml');
+  });
+}
