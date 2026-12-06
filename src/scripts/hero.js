@@ -82,10 +82,11 @@ function shardLights(t) {
 function drawLayers(L, W, H, ink, stock) {
   const dpr = Math.min(2, devicePixelRatio || 1), u = Math.max(7, H / 55);
   for (const k of ['far', 'mid', 'fore']) {
-    const cv = L[k], w = W * (1 + OVER * 2);
-    cv.style.width = w + 'px'; cv.style.left = -W * OVER + 'px';
-    cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr);
-    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, H);
+    // the foreground runs below the hero's bottom edge, so its blur fades out of sight rather than showing the plane behind
+    const cv = L[k], w = W * (1 + OVER * 2), ch = k === 'fore' ? H + V.blurFore * 4 : H;
+    cv.style.width = w + 'px'; cv.style.left = -W * OVER + 'px'; cv.style.height = ch + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(ch * dpr);
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, ch);
     if (k === 'far') { const col = mix(ink, stock, V.haze), lift = u * 6.5; c.save(); c.translate(0, -lift); skyline(c, w, H, u * 1.1, col); roofs(c, w, H, u * 2, u * 3.4, u * 0.9, 11, col); c.restore(); c.fillStyle = col; c.fillRect(0, H - lift - 1, w, lift + 1); farLit = { c, dpr, lift, col }; }
     if (k === 'mid') roofs(c, w, H, u * 4, u * 7.5, u * 2.1, 23, mix(ink, stock, V.haze * 0.35));
     if (k === 'fore') {
@@ -93,7 +94,7 @@ function drawLayers(L, W, H, ink, stock) {
         // In colour, its top V.foreShow of the hero high, its lower part running below the bottom edge; centred, so phones see the middle
         const ih = H * V.foreHeight, iw = ih * (foreImg.naturalWidth / foreImg.naturalHeight);
         c.drawImage(foreImg, (w - iw) / 2, H - H * V.foreShow, iw, ih);
-      } else { const col = mix(ink, ink, 0); c.fillStyle = col; const x = w * 0.05; c.fillRect(x, H - u * 13, u * 9, u * 13); for (let p = 0; p < 4; p++) c.fillRect(x + u * 0.6 + p * u * 2.2, H - u * 15.2, u * 1.3, u * 2.4); roofs(c, w, H, u * 1.5, u * 3, u * 4, 41, col); }
+      } else { const col = mix(ink, ink, 0); c.fillStyle = col; const x = w * 0.05; c.fillRect(x, H - u * 13, u * 9, u * 13); for (let p = 0; p < 4; p++) c.fillRect(x + u * 0.6 + p * u * 2.2, H - u * 15.2, u * 1.3, u * 2.4); roofs(c, w, H, u * 1.5, u * 3, u * 4, 41, col); c.fillRect(0, H - 1, w, ch - H + 1); }
     }
   }
   shardLights(null);
