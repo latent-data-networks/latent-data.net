@@ -175,7 +175,12 @@ export function startHero(hero, line) {
   }
   let running = false, idleSince = 0, lightsOn = true, lightsStart = 0, lastLights = 0;
   function wake() { if (!running) { running = true; idleSince = 0; requestAnimationFrame(loop); } }
-  if (reduce) { hero.dataset.hero = 'still'; return; }
+  if (reduce) {
+    // no flight; the scene is still redrawn to the hero's new size on every resize, as below
+    addEventListener('resize', () => { const r = cvNear.getBoundingClientRect(); drawLayers(L, r.width, r.height, ink, stock); });
+    hero.dataset.hero = 'still';
+    return;
+  }
 
   // the lights run for as long as the page is open, and rest while the hero is off screen
   new IntersectionObserver(([e]) => { lightsOn = e.isIntersecting; if (lightsOn) wake(); }).observe(hero);

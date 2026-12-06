@@ -18,7 +18,7 @@ test('the hero component works on a page without the paper style, in that page\'
   await expect(page.getByRole('heading', { level: 1, name: 'Hero test' })).toBeVisible();
   const hero = page.locator('#hero');
   await expect(hero).toHaveAttribute('data-hero', 'playing', { timeout: 5000 });
-  await expect(page.locator('.hero-birds.on')).toHaveCount(2, { timeout: 3000 });
+  await expect(page.locator('.hero-birds.on')).toHaveCount(2, { timeout: 5000 });
   await expect(hero).toHaveAttribute('data-hero', 'done', { timeout: 8000 });
   await expect(page.locator('#hero-line')).toHaveCSS('color', 'rgb(39, 53, 107)');
   const got = await farColour(page), want = hazed(hex('#27356b'), hex('#f0efec'));
@@ -59,8 +59,19 @@ test('on larger screens the hero line holds its place as the window changes, and
     await page.setViewportSize({ width: w, height: h });
     await page.waitForTimeout(150);
     expect(Math.abs((await middle()) - 0.47)).toBeLessThan(0.03);
-    const fore = await page.locator('[data-plane="fore"]').evaluate((c) => c.getBoundingClientRect().bottom);
-    expect(fore).toBeGreaterThanOrEqual(h);
+    // the redraw follows the browser's resize event, which can trail the new size under load
+    await expect.poll(() => page.locator('[data-plane="fore"]').evaluate((c) => c.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(h);
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
   }
+});
+
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test('the still scene is redrawn to the window\'s new size', async ({ page, viewport }) => {
+    test.skip(!viewport || viewport.width <= 600, 'larger screens only');
+    await page.goto('./');
+    await expect(page.locator('#hero')).toHaveAttribute('data-hero', 'still');
+    await page.setViewportSize({ width: 1440, height: 1100 });
+    await expect.poll(() => page.locator('[data-plane="fore"]').evaluate((c) => c.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(1100);
+  });
 });

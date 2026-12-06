@@ -1,0 +1,29 @@
+/*
+  The Taylor & Byrne demo's styles. Shares no font or colour with LDN's site.
+  Holding values until C0.2 (type) and C0.3 (colour): the ground and ink are the brief's stamped paper and text,
+  and the type is the system's own sans.
+*/
+:root {
+  --tb-ground: #f0efec;
+  --tb-ink: #1b2230;
+  --tb-font: system-ui, sans-serif;
+}
+
+html {
+  background-color: var(--tb-ground);
+}
+
+body.tb {
+  margin: 0;
+  min-height: 100svh;
+  box-sizing: border-box;
+  padding: 24px max(24px, 6vw);
+  color: var(--tb-ink);
+  font-family: var(--tb-font);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.tb-holding {
+  max-width: 40rem;
+}

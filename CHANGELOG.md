@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- With reduced motion, the hero's still scene is redrawn when the window changes size, so going full screen leaves no gap.
+- A hidden demo page for a fictional firm, on its own layout and styles.
 - On larger screens the home page's hero spans the whole window: the line sits just above the middle at every size, stays put when the masthead wraps, and the rooftops always reach the bottom edge, including after resizing or going full screen.
 - The hero line is a fifth larger.
 - Pages fit the visible window: short pages no longer scroll a little on phones, and the home page no longer scrolls on larger screens.
