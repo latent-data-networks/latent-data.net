@@ -35,3 +35,15 @@ test('the T&B page fits the window, and has no WCAG 2.2 AA failures', async ({ p
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations).toEqual([]);
 });
+
+test('the type trial switches the page between the five faces, each served from the site', async ({ page }) => {
+  await page.goto(TB);
+  const family = () => page.locator('.tb-trial-hero').evaluate((e) => getComputedStyle(e).fontFamily);
+  for (const [label, face] of [['Onest', 'Onest Variable'], ['Host Grotesk', 'Host Grotesk Variable'], ['Sora', 'Sora Variable'], ['Lexend', 'Lexend Variable'], ['Inter', 'Inter Variable']]) {
+    await page.getByRole('button', { name: label }).click();
+    await expect(page.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'true');
+    expect(await family()).toContain(face);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate((f) => document.fonts.check(`400 40px "${f}"`), face)).toBe(true);
+  }
+});

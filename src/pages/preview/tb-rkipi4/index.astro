@@ -1,10 +1,47 @@
 ---
-// The Taylor & Byrne demo (Phase C). Holding page until the sections are built.
+// The Taylor & Byrne demo (Phase C). For now, the type trial (C0.2): the hero line, a partner's name and role,
+// and the footer's small print, in whichever of Nick's five shortlisted faces is chosen in the review bar.
+// The partner's name and the regulatory details are placeholders.
 import TbLayout from '../../../layouts/TbLayout.astro';
+
+const faces = [
+  { key: 'inter', label: 'Inter' },
+  { key: 'onest', label: 'Onest' },
+  { key: 'host', label: 'Host Grotesk' },
+  { key: 'sora', label: 'Sora' },
+  { key: 'lexend', label: 'Lexend' },
+];
 ---
 <TbLayout title="Taylor & Byrne">
-  <main class="tb-holding">
-    <h1>Taylor &amp; Byrne</h1>
-    <p>Holding page.</p>
+  <main class="tb-trial">
+    <p class="tb-trial-firm">Taylor &amp; Byrne</p>
+    <h1 class="tb-trial-hero">Navigating complexity</h1>
+    <div class="tb-trial-partner">
+      <p class="tb-trial-name">Partner Name</p>
+      <p class="tb-trial-role">Partner, Family Law</p>
+    </div>
+    <footer class="tb-trial-footer">
+      <p>Taylor &amp; Byrne LLP is authorised and regulated by the Solicitors Regulation Authority, SRA number [placeholder].</p>
+      <p>Registered office: [placeholder]. Complaints · Costs</p>
+    </footer>
   </main>
+  <div class="tb-review" role="group" aria-label="Type trial">
+    <span>Type trial:</span>
+    {faces.map((f) => <button type="button" data-face={f.key} aria-pressed="false">{f.label}</button>)}
+  </div>
 </TbLayout>
+
+<script>
+  // The review bar sets the face on the page and keeps it for the rest of the visit.
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.tb-review button')];
+  const choose = (key: string) => {
+    if (key === 'inter') delete document.documentElement.dataset.type;
+    else document.documentElement.dataset.type = key;
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.face === key));
+    try { sessionStorage.setItem('tb-type', key); } catch { /* without storage the choice lasts until the page closes */ }
+  };
+  let saved = 'inter';
+  try { saved = sessionStorage.getItem('tb-type') ?? 'inter'; } catch { /* default */ }
+  choose(buttons.some((b) => b.dataset.face === saved) ? saved : 'inter');
+  for (const b of buttons) b.addEventListener('click', () => choose(b.dataset.face!));
+</script>
