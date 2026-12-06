@@ -14,7 +14,7 @@ This document lists the parts of the site and the rules, called invariants, that
 | Pipeline | `.github/workflows/pipeline.yml` | The checks run on every push, and the deployment from `main` |
 | Dependency updates | `.github/dependabot.yml` | Weekly proposals of new versions of packages and actions |
 | Static files | `public/` | Files served as they are, such as the favicon |
-| Layout | `src/layouts/Base.astro` | The shared page every page is built in |
+| Layout | `src/layouts/Base.astro` | The shared page every page is built in, with the masthead that becomes a compact row pinned to the top on phones |
 | Components | `src/components/` | Parts used within pages. The hero, `src/components/Hero.astro`, takes its colours and typeface from six variables the page sets, and is tested on a blank page, `src/pages/hero-test.astro`, that is not indexed and is linked from nowhere |
 | Style | `src/styles/tokens.css`, `src/styles/paper.css` | The paper style: every value in the tokens file, applied by the paper file |
 

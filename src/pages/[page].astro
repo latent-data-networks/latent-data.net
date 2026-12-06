@@ -15,7 +15,7 @@ const page = content[slug];
 <Base title={`${label} · Latent Data Networks`}>
   {page ? (
     <>
-      <h1 class="heading">{page.heading}</h1>
+      <h1 class="heading page-title">{page.heading}</h1>
       {page.scroll ? (
         <div class="slides">
           <div class="slides-viewport" tabindex="0" role="region" aria-roledescription="carousel" aria-label={page.heading}>
@@ -34,7 +34,7 @@ const page = content[slug];
     </>
   ) : (
     <>
-      <h1 class="heading">{label}</h1>
+      <h1 class="heading page-title">{label}</h1>
       <p>Holding text for the {label} page.</p>
     </>
   )}

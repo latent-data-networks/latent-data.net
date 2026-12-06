@@ -59,3 +59,23 @@ test('the workbench can show the paper alone, with no text', async ({ page }) =>
   await page.getByRole('button', { name: 'Paper only' }).click();
   await expect(page.locator('[data-set="a"] .name')).toBeVisible();
 });
+
+test('the two faces are preloaded, and each font file is fetched once', async ({ page }) => {
+  const fetched: string[] = [];
+  page.on('request', (r) => { if (r.url().endsWith('.woff2')) fetched.push(new URL(r.url()).pathname); });
+  await page.goto('./about/');
+  await page.evaluate(() => document.fonts.ready);
+  const preloads = await page.locator('link[rel="preload"][as="font"]').evaluateAll((ls) => ls.map((l) => new URL((l as HTMLLinkElement).href).pathname));
+  expect(preloads).toHaveLength(2);
+  expect(preloads.some((p) => p.includes('work-sans'))).toBe(true);
+  expect(preloads.some((p) => p.includes('cormorant'))).toBe(true);
+  for (const p of preloads) expect(fetched.filter((f) => f === p)).toHaveLength(1);
+  expect(new Set(fetched).size).toBe(fetched.length);
+});
+
+test('moving between pages cross-fades, with the masthead held still', async ({ page }) => {
+  await page.goto('./about/');
+  const rules = await page.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules].map((r) => r.cssText)).join('\n'));
+  expect(rules).toMatch(/@view-transition\s*\{\s*navigation: auto/);
+  await expect(page.locator('.masthead')).toHaveCSS('view-transition-name', 'masthead');
+});

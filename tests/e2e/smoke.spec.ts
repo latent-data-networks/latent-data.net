@@ -95,3 +95,13 @@ for (const p of [{ label: 'home', path: './' }, ...menu.map((item) => ({ label: 
     expect(response.headers()['content-type']).toContain('image/svg+xml');
   });
 }
+
+for (const item of menu) {
+  test(`the ${item.label} page keeps its title for screen readers but does not show it`, async ({ page }) => {
+    await page.goto(`./${item.slug}/`);
+    const title = page.getByRole('heading', { level: 1, name: content[item.slug]?.heading ?? item.label });
+    await expect(title).toHaveCount(1);
+    const box = (await title.boundingBox())!;
+    expect(box.width * box.height).toBeLessThanOrEqual(1);
+  });
+}

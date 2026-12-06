@@ -3,6 +3,10 @@
 import '@fontsource-variable/work-sans';
 import '@fontsource-variable/outfit';
 import '@fontsource-variable/cormorant';
+// The two faces every page draws with, preloaded so they are ready before the page is first painted and no text
+// changes face as a page opens. They are the same files the font styles above load, so nothing is fetched twice.
+import workSansFile from '@fontsource-variable/work-sans/files/work-sans-latin-wght-normal.woff2?url';
+import cormorantFile from '@fontsource-variable/cormorant/files/cormorant-latin-wght-normal.woff2?url';
 import '../styles/tokens.css';
 import '../styles/paper.css';
 import { menu } from '../site/menu';
@@ -18,12 +22,16 @@ interface Props {
 const { title, description, noindex = false, bare = false } = Astro.props;
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const here = Astro.url.pathname.replace(/\/$/, '');
+// How the compact masthead's lower edge is drawn on phones (paper.css, A3): 'rule', 'fold' or 'sheet'.
+const edge: 'rule' | 'fold' | 'sheet' = 'rule';
 ---
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-edge={edge}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={workSansFile} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={cormorantFile} as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     {description && <meta name="description" content={description} />}
@@ -34,6 +42,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
   ) : (
     <body class="paper">
       <div class="sheet">
+        <div class="masthead-slot">
         <header class="masthead">
           <a class="masthead-name" href={base}>Latent Data Networks</a>
           <nav aria-label="Main">
@@ -49,6 +58,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
             </ul>
           </nav>
         </header>
+        </div>
         <main>
           <slot />
         </main>
@@ -56,3 +66,36 @@ const here = Astro.url.pathname.replace(/\/$/, '');
     </body>
   )}
 </html>
+
+<script>
+  // Phones: once the masthead has scrolled out of view, it returns as one compact row pinned to the top (A3).
+  // While it is compact, its slot keeps the masthead's full height in the page, so nothing below it moves.
+  const slot = document.querySelector<HTMLElement>('.masthead-slot');
+  const head = slot?.querySelector<HTMLElement>('.masthead');
+  const menuRow = head?.querySelector<HTMLElement>('.menu');
+  if (slot && head && menuRow) {
+    const phone = matchMedia('(max-width: 639.98px)');
+    let full = 0;
+    const measure = () => {
+      head.removeAttribute('data-compact');
+      slot.style.height = '';
+      full = head.getBoundingClientRect().height;
+      update();
+    };
+    const update = () => {
+      const compact = phone.matches && scrollY > slot.offsetTop + full;
+      if (compact === head.hasAttribute('data-compact')) return;
+      slot.style.height = compact ? `${full}px` : '';
+      head.toggleAttribute('data-compact', compact);
+      if (compact) {
+        // keep the current page's link in view in the row
+        const current = menuRow.querySelector<HTMLElement>('[aria-current="page"]');
+        if (current) menuRow.scrollLeft = current.offsetLeft - menuRow.offsetLeft - (menuRow.clientWidth - current.offsetWidth) / 2;
+      }
+    };
+    addEventListener('scroll', update, { passive: true });
+    phone.addEventListener('change', measure);
+    document.fonts.ready.then(measure);
+    measure();
+  }
+</script>
