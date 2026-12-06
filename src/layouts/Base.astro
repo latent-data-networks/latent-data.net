@@ -82,6 +82,8 @@ const edge: 'rule' | 'fold' | 'sheet' = 'rule';
       slot.style.height = '';
       full = head.getBoundingClientRect().height;
       nameEnd = name ? name.getBoundingClientRect().bottom - head.getBoundingClientRect().top : full;
+      // where the full masthead ends on the page, so the home page's hero line can keep clear of it
+      document.documentElement.style.setProperty('--masthead-end', `${slot.offsetTop + full}px`);
       update();
     };
     const update = () => {

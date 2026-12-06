@@ -49,3 +49,18 @@ test('a resize that changes only the height leaves the flight running', async ({
   await expect(hero).toHaveAttribute('data-hero', 'playing');
   await expect(hero).toHaveAttribute('data-hero', 'done', { timeout: 8000 });
 });
+
+test('on larger screens the hero line holds its place as the window changes, and the scene reaches the bottom', async ({ page, viewport }) => {
+  test.skip(!viewport || viewport.width <= 600, 'larger screens only');
+  await page.goto('./');
+  await page.evaluate(() => document.fonts.ready);
+  const middle = () => page.evaluate(() => { const l = document.getElementById('hero-line')!.getBoundingClientRect(); return (l.top + l.bottom) / 2 / innerHeight; });
+  for (const [w, h] of [[1440, 900], [1200, 900], [1000, 900], [1440, 1100], [1280, 720]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(150);
+    expect(Math.abs((await middle()) - 0.47)).toBeLessThan(0.03);
+    const fore = await page.locator('[data-plane="fore"]').evaluate((c) => c.getBoundingClientRect().bottom);
+    expect(fore).toBeGreaterThanOrEqual(h);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+  }
+});

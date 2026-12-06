@@ -299,8 +299,12 @@ export function startHero(hero, line) {
     requestAnimationFrame(loop);
   }
   if (!done) hero.dataset.hero = 'playing'; else hero.dataset.hero = 'done';
-  // a resize that changes only the height (a phone's address bar showing or hiding) leaves the flight and the scene as they are
+  // a resize that changes only the height (a phone's address bar showing or hiding, or a window going full screen) leaves the flight running
   let lastWidth = innerWidth;
-  addEventListener('resize', () => { if (innerWidth === lastWidth) return; lastWidth = innerWidth; if (!done) { done = true; line.classList.remove('hero-line-away'); RF && RF.clear(); RN && RN.clear(); hero.dataset.hero = 'done'; } const r = cvNear.getBoundingClientRect(); drawLayers(L, r.width, r.height, ink, stock); });
+  // every resize redraws the scene to the hero's new size; only a change of width ends a flight in progress
+  addEventListener('resize', () => {
+    if (innerWidth !== lastWidth) { lastWidth = innerWidth; if (!done) { done = true; line.classList.remove('hero-line-away'); RF && RF.clear(); RN && RN.clear(); hero.dataset.hero = 'done'; } }
+    const r = cvNear.getBoundingClientRect(); drawLayers(L, r.width, r.height, ink, stock);
+  });
   wake();
 }

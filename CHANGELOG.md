@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- On wide screens the hero's foreground rooftop starts at the left edge, under the line, rather than floating in the middle.
+- On larger screens the home page's hero spans the whole window: the line sits just above the middle at every size, stays put when the masthead wraps, and the rooftops always reach the bottom edge, including after resizing or going full screen.
 - The hero line is a fifth larger.
 - Pages fit the visible window: short pages no longer scroll a little on phones, and the home page no longer scrolls on larger screens.
 - The menu pins to the top as soon as the company name has scrolled out of view, so shorter pages pin it too.

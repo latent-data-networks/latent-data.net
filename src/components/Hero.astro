@@ -41,12 +41,27 @@ const { line } = Astro.props;
   .hero {
     position: relative;
     display: flex;
+    flex-direction: column;
     align-items: flex-start;
-    /* The minimum height includes the space above the line, so the hero never pushes the page past the window. */
     box-sizing: border-box;
     min-height: clamp(360px, 60vh, 680px);
-    padding-top: clamp(40px, 12vh, 140px);
     overflow: clip;
+  }
+
+  /* The line sits near the middle of the window and clear above the rooftops, wherever the hero's height ends up: two
+     springs above and below it, the lower one larger because the masthead is above and the rooftops take the lower part.
+     It moves smoothly as the window changes. */
+  .hero::before,
+  .hero::after {
+    content: '';
+  }
+
+  .hero::before {
+    flex: 0.15;
+  }
+
+  .hero::after {
+    flex: 1;
   }
 
   .hero-layer {
@@ -82,6 +97,11 @@ const { line } = Astro.props;
     .hero {
       min-height: 0;
       padding-top: 6svh;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: none;
     }
   }
 </style>

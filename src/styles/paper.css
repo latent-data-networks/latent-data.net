@@ -229,6 +229,27 @@ main > .hero {
   max-width: none;
 }
 
+/* Wider screens: the home page's hero spans the whole window behind the masthead, so the line is placed against the
+   window itself and stays put when the masthead wraps onto a second line. The masthead sits above it. On a short window
+   the line still clears the masthead (--masthead-end, set by Base.astro). */
+@media (min-width: 601px) {
+  .masthead-slot {
+    position: relative;
+    z-index: 1;
+  }
+
+  main > .hero {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+  }
+
+  main > .hero::before {
+    flex: 0.85;
+    min-height: calc(var(--masthead-end, 0px) + 24px);
+  }
+}
+
 .hero-line {
   font-size: calc(var(--size-body) * var(--scale-hero));
   letter-spacing: var(--track-hero);
