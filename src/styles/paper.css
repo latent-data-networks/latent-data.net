@@ -125,14 +125,8 @@ main > .hero {
   margin-bottom: calc(-1 * max(24px, calc(var(--margin) * 1cqw)));
 }
 
-/* The hero: the line, three rooftop planes at their own depths, and the birds' two canvases between them. */
+/* How the hero (src/components/Hero.astro) sits on the sheet: out to both edges of the page, and its line in the type scale. */
 .hero {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  min-height: clamp(360px, 60vh, 680px);
-  padding-top: clamp(40px, 12vh, 140px);
-  overflow: clip;
   margin-left: calc(-1 * max(24px, calc(var(--margin) * 1cqw)));
   margin-right: calc(-1 * max(24px, calc(var(--margin) * 1cqw)));
   padding-left: max(24px, calc(var(--margin) * 1cqw));
@@ -143,36 +137,8 @@ main > .hero {
   max-width: none;
 }
 
-.hero-layer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.hero-birds {
-  opacity: 0;
-}
-
-.hero-birds.on {
-  opacity: 1;
-}
-
 .hero-line {
-  position: relative;
-}
-
-.hero-line-away {
-  opacity: 0;
-}
-
-.hero-line {
-  font-family: var(--font-hero);
-  font-weight: var(--weight-hero);
   font-size: calc(var(--size-body) * var(--scale-hero));
-  line-height: 1.05;
   letter-spacing: var(--track-hero);
 }
 
@@ -370,11 +336,6 @@ main > .slides {
 
   .sheet > .masthead + main {
     margin-top: 16px;
-  }
-
-  .hero {
-    min-height: 0;
-    padding-top: 6svh;
   }
 
   .hero-line {

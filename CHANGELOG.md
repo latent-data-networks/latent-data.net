@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The hero is one component, themed by the page it is on, so other pages can use it in their own colours. The home page is unchanged.
 - Every page has a favicon: the LDN monogram in Work Sans, as the company name, ink on paper.
 - Base repository: Astro 7.4.13 on Node.js 26, with a holding page showing the company name.
 - The site's address and base path are set from the build's settings.

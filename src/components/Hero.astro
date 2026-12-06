@@ -1,0 +1,85 @@
+---
+// The hero as one component: the line, three rooftop planes and the birds' two canvases, started by hero.js.
+// Themed by the page through six variables, set on the page or any ancestor of the hero:
+// --ink, --stock, --foil-body, --foil-light, --font-hero and --weight-hero.
+// The page decides how the hero sits in it (its width, the line's size); everything else is here,
+// so a page without the paper style still gets a working hero.
+interface Props {
+  // The hero text, which is also the page's heading.
+  line: string;
+}
+const { line } = Astro.props;
+---
+<section class="hero" id="hero">
+  <canvas class="hero-layer" data-plane="far" aria-hidden="true"></canvas>
+  <canvas class="hero-layer hero-birds" data-birds="far" aria-hidden="true"></canvas>
+  <canvas class="hero-layer" data-plane="mid" aria-hidden="true"></canvas>
+  <h1 class="hero-line" id="hero-line">{line}</h1>
+  <canvas class="hero-layer hero-birds" data-birds="near" aria-hidden="true"></canvas>
+  <canvas class="hero-layer" data-plane="fore" aria-hidden="true"></canvas>
+</section>
+
+<script>
+  import { startHero } from '../scripts/hero.js';
+
+  const hero = document.getElementById('hero');
+  const line = document.getElementById('hero-line');
+  if (hero && line) {
+    const style = getComputedStyle(line);
+    document.fonts
+      .load(`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`)
+      .then(() => document.fonts.ready)
+      .then(() => startHero(hero, line))
+      .catch(() => {
+        // Any failure leaves the typeset line in place.
+      });
+  }
+</script>
+
+<style is:global>
+  /* The hero: the line, three rooftop planes at their own depths, and the birds' two canvases between them. */
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    min-height: clamp(360px, 60vh, 680px);
+    padding-top: clamp(40px, 12vh, 140px);
+    overflow: clip;
+  }
+
+  .hero-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .hero-birds {
+    opacity: 0;
+  }
+
+  .hero-birds.on {
+    opacity: 1;
+  }
+
+  .hero-line {
+    position: relative;
+    font-family: var(--font-hero);
+    font-weight: var(--weight-hero);
+    line-height: 1.05;
+  }
+
+  .hero-line-away {
+    opacity: 0;
+  }
+
+  /* Phones: the hero is fitted to the screen, so the whole scene, line and rooftops, fits the first view. */
+  @media (max-width: 600px) {
+    .hero {
+      min-height: 0;
+      padding-top: 6svh;
+    }
+  }
+</style>

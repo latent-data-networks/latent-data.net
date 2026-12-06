@@ -1,0 +1,45 @@
+---
+// A blank page with the hero component and a different set of its six variables, to show the hero is themed by
+// the page and works without the paper style. Not indexed and linked from nowhere; used by the browser tests.
+import Hero from '../components/Hero.astro';
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <title>Hero test</title>
+    <style is:global>
+      :root {
+        --ink: #27356b;
+        --stock: #f0efec;
+        --foil-body: #b8893f;
+        --foil-light: #e8c27a;
+        --font-hero: Georgia, serif;
+        --weight-hero: 400;
+      }
+      body {
+        margin: 0;
+        background: var(--stock);
+        color: var(--ink);
+      }
+      .hero {
+        min-height: 100svh;
+        box-sizing: border-box;
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+      .hero-line {
+        font-size: 64px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <Hero line="Hero test" />
+    </main>
+  </body>
+</html>
