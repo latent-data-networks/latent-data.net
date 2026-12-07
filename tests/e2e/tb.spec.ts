@@ -91,7 +91,7 @@ test('the blue and theme switches recolour the page, and every blue passes WCAG 
   // in the light theme the headline, partner name and role take the blue; the small print does not
   await setTheme(page, 'Light');
   await page.getByRole('button', { name: 'Oxford', exact: true }).click();
-  const colour = (sel: string) => page.locator(sel).evaluate((e) => getComputedStyle(e).color);
+  const colour = (sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).color);
   for (const sel of ['.tb-firm', '.tb-trial-hero', '.tb-trial-name', '.tb-trial-role']) expect(await colour(sel)).toBe('rgb(0, 33, 71)');
   expect(await colour('.tb-footer')).not.toBe('rgb(0, 33, 71)');
   await setTheme(page, 'Light');
@@ -108,7 +108,7 @@ test('each preset sets its family of blues in their roles, passing WCAG 2.2 AA i
     ['Royal trio', 'rgb(9, 21, 46)', 'rgb(29, 60, 120)', 'rgb(35, 67, 154)'],
     ['Firm pair', 'rgb(27, 42, 74)', 'rgb(27, 42, 74)', 'rgb(39, 53, 107)'],
   ];
-  const colour = (sel: string) => page.locator(sel).evaluate((e) => getComputedStyle(e).color);
+  const colour = (sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).color);
   const ground = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
   for (const [name, dark, head, accent] of presets) {
     await page.getByRole('button', { name, exact: true }).click();
@@ -180,7 +180,7 @@ test('the name and menu treatments switch; the menu keeps its contrast in gold a
 test('the firm name grows at each size, stays clear of the partner name, and never wraps, in the widest face', async ({ page }) => {
   await openPage(page);
   await page.getByRole('button', { name: 'Lexend', exact: true }).click();
-  const size = (sel: string) => page.locator(sel).evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  const size = (sel: string) => page.locator(sel).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     let last = 0;
@@ -359,7 +359,13 @@ test('the network takes its colours from the theme and the blue, lets vertical s
 test('the network stops drawing while the hero is out of view', async ({ page }) => {
   await page.goto(TB);
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-  await page.waitForTimeout(300);
+  // the observer reports the hero out of view a frame or more after the scroll, later on a loaded machine: wait until
+  // two snapshots match, then check it stays still
+  await expect.poll(async () => {
+    const before = await snapshot(page);
+    await page.waitForTimeout(150);
+    return (await snapshot(page)) === before;
+  }, { timeout: 5000 }).toBe(true);
   const a = await snapshot(page);
   await page.waitForTimeout(500);
   expect(await snapshot(page)).toBe(a);
@@ -446,6 +452,36 @@ test('the footer carries the regulatory details, each marked as a placeholder, a
   for (const theme of ['Light', 'Dark']) {
     await setTheme(page, theme);
     const results = await new AxeBuilder({ page }).include('.tb-footer').withRules(['color-contrast']).analyze();
+    expect(results.violations, theme).toEqual([]);
+  }
+});
+
+test('the partners are a grid of placeholder cards: one column on phones, several across on wider screens, every frame the same shape', async ({ page }) => {
+  await openPage(page);
+  const cards = page.locator('.tb-partner');
+  await expect(cards).toHaveCount(4);
+  for (let n = 1; n <= 4; n++) await expect(cards.nth(n - 1).getByText(`[Partner ${n}]`)).toBeVisible();
+  await expect(cards.first().getByText('[Role]')).toBeVisible();
+  await expect(cards.first().getByText('[Photograph]')).toBeVisible();
+  const layout = () => page.evaluate(() => {
+    const boxes = [...document.querySelectorAll('.tb-partner-photo')].map((f) => f.getBoundingClientRect());
+    return {
+      columns: new Set(boxes.map((b) => Math.round(b.left))).size,
+      ratios: boxes.map((b) => b.width / b.height),
+      overflow: document.documentElement.scrollWidth > innerWidth,
+    };
+  });
+  for (const [width, columns] of [[390, 1], [320, 1], [768, 3], [1440, 4]] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(100);
+    const l = await layout();
+    expect(l.columns, `${width}`).toBe(columns);
+    for (const r of l.ratios) expect(r, `${width}`).toBeCloseTo(0.8, 1);
+    expect(l.overflow, `${width}`).toBe(false);
+  }
+  for (const theme of ['Light', 'Dark']) {
+    await setTheme(page, theme);
+    const results = await new AxeBuilder({ page }).include('.tb-partners').withRules(['color-contrast']).analyze();
     expect(results.violations, theme).toEqual([]);
   }
 });

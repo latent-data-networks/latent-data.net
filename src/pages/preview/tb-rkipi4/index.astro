@@ -1,7 +1,7 @@
 ---
 // The Taylor & Byrne demo (Phase C): a place to try styles. For now the firm name, the hero line, a partner's
 // name and role, and the footer's small print, with switches for the face (C0.2) and the blue (C0.3); the theme has its own switch in the header (C1.3).
-// The hero is the network (C2.1). The body sentence, the partner's name and the four sections are placeholders; the footer is in the layout.
+// The hero is the network (C2.1). The body sentence, the partners and the four sections are placeholders; the footer is in the layout.
 import TbLayout from '../../../layouts/TbLayout.astro';
 
 // Each switch sets one data attribute on <html>; the first option of each is the default.
@@ -27,6 +27,10 @@ const switches = [
   { name: 'menu', label: 'Menu', options: [['plain', 'Plain'], ['gold', 'Gold']] },
   { name: 'press', label: 'Menu press', options: [['flat', 'Flat menu'], ['deboss', 'Debossed menu'], ['blind', 'Blind menu']] },
 ];
+
+// The partners (C3.1): placeholders until the LDN owner gives the characters' names, roles and photographs (G-8).
+// A photograph is a path under public/; without one the frame keeps its shape and says it is waiting for one.
+const partners: { name: string; role: string; photo?: string }[] = [1, 2, 3, 4].map((n) => ({ name: `[Partner ${n}]`, role: '[Role]' }));
 ---
 <TbLayout title="Taylor & Byrne">
   <main class="tb-trial">
@@ -38,10 +42,22 @@ const switches = [
       </div>
       <button type="button" class="tb-net-pause" aria-pressed="false">Pause</button>
     </section>
-    <div class="tb-trial-partner">
-      <p class="tb-trial-name">Partner Name</p>
-      <p class="tb-trial-role">Partner, Family Law</p>
-    </div>
+    <section class="tb-partners" aria-labelledby="tb-partners-h">
+      <h2 id="tb-partners-h">Partners</h2>
+      <ul>
+        {partners.map((p) => (
+          <li class="tb-partner">
+            <div class="tb-partner-photo">
+              {p.photo ? <img src={p.photo} alt={p.name} loading="lazy" /> : <span class="tb-ph">[Photograph]</span>}
+            </div>
+            <div>
+              <p class="tb-trial-name"><span class="tb-ph">{p.name}</span></p>
+              <p class="tb-trial-role"><span class="tb-ph">{p.role}</span></p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
     {['The Firm', 'Services', 'Contact Us', 'Find Us'].map((h) => (
       <section class="tb-trial-section">
         <h2>{h}</h2>

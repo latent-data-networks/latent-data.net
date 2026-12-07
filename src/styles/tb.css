@@ -552,8 +552,61 @@ html[data-theme='dark'] .tb-theme-sun {
   margin: 0;
 }
 
-.tb-trial-partner {
+/* The partners (C3.1): a grid of cards, as many across as fit at 13rem or more. On phones one column, each card a row:
+   the photograph's frame at the left, name and role beside it, so four partners do not take four screens. The frame
+   keeps a 4:5 portrait shape with or without a photograph. */
+.tb-partners {
   margin-top: 2.5rem;
+}
+
+.tb-partners h2 {
+  margin: 0 0 1rem;
+  color: var(--tb-heading);
+  font-size: var(--tb-size-name);
+  font-weight: 600;
+}
+
+.tb-partners ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 2rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tb-partner {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.tb-partner-photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px dashed var(--tb-small);
+  border-radius: 4px;
+  color: var(--tb-small);
+  font-size: var(--tb-size-small);
+}
+
+.tb-partner-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tb-partner:has(img) .tb-partner-photo {
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  .tb-partner {
+    grid-template-columns: 6.5rem 1fr;
+    align-items: center;
+    gap: 1rem;
+  }
 }
 
 .tb-trial-name {
