@@ -30,9 +30,13 @@ test('the T&B page loads nothing from other sites, and nothing of LDN\'s styles 
 
 test('the T&B page scrolls only as far as its content, and has no WCAG 2.2 AA failures', async ({ page }) => {
   await page.goto(TB);
-  const overflow = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-  const content = await page.evaluate(() => { const m = document.querySelector('.tb-trial')!; return m.scrollHeight - m.clientHeight; });
-  expect(overflow).toBeLessThanOrEqual(Math.max(0, content));
+  // where the page scrolls, the main column holds no slack: its last element ends at its bottom padding
+  const { overflow, slack } = await page.evaluate(() => {
+    const m = document.querySelector<HTMLElement>('.tb-trial')!, last = m.lastElementChild!;
+    const pad = parseFloat(getComputedStyle(m).paddingBottom), lastMargin = parseFloat(getComputedStyle(last).marginBottom);
+    return { overflow: document.documentElement.scrollHeight - innerHeight, slack: m.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom - lastMargin - pad };
+  });
+  if (overflow > 0) expect(slack).toBeLessThanOrEqual(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations).toEqual([]);
@@ -101,4 +105,23 @@ test('each preset sets its family of blues in their roles, passing WCAG 2.2 AA i
   await page.getByRole('button', { name: 'Cobalt', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Single blue', exact: true })).toHaveAttribute('aria-pressed', 'true');
   expect(await ground()).toBe('rgb(35, 67, 154)');
+});
+
+test('the type scale steps clearly from role to role at 390 px and 1440 px, the same in every face', async ({ page }) => {
+  await page.goto(TB);
+  const roles = ['.tb-trial-hero', '.tb-trial-name', '.tb-trial-firm', '.tb-trial-body', '.tb-trial-role', '.tb-trial-footer'];
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const face of ['Inter', 'Onest', 'Host Grotesk', 'Sora', 'Lexend']) {
+      await page.getByRole('button', { name: face, exact: true }).click();
+      const looks = await page.evaluate((sels) => sels.map((s) => {
+        const c = getComputedStyle(document.querySelector(s)!);
+        return { size: parseFloat(c.fontSize), adjust: c.fontSizeAdjust };
+      }), roles);
+      for (const l of looks) expect(l.adjust).toContain('0.55');
+      // each role at least 15% larger than the next, but for small print, which is smaller and in sentence case under capitals
+      for (let i = 0; i < 4; i++) expect(looks[i].size / looks[i + 1].size, `${face} ${width}: ${roles[i]}`).toBeGreaterThanOrEqual(1.15);
+      expect(looks[4].size).toBeGreaterThan(looks[5].size);
+    }
+  }
 });

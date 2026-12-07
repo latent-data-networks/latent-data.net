@@ -24,6 +24,19 @@
   --tb-footer-ground: transparent;
   --tb-footer-pad: 1rem 0 0;
   --tb-font: 'Inter Variable', system-ui, sans-serif;
+
+  /* The type scale (C0.4), from 390 px wide to 1440 px, straight between. Order and steps at 390 px:
+     hero 44 > partner name 24 (1.83) > firm name 20, spaced capitals (1.20) > body 17 (1.18)
+     > menu and role 14, spaced capitals (1.21) > small print 13, sentence case. */
+  --tb-size-hero: clamp(44px, 27.66px + 4.19vw, 88px);
+  --tb-size-name: clamp(24px, 21.77px + 0.571vw, 30px);
+  --tb-size-firm: clamp(20px, 18.51px + 0.381vw, 24px);
+  --tb-size-body: clamp(17px, 16.26px + 0.19vw, 19px);
+  --tb-size-label: clamp(14px, 13.63px + 0.095vw, 15px);
+  --tb-size-small: clamp(13px, 12.63px + 0.095vw, 14px);
+  /* The five faces' x-heights run from 0.50 (Host Grotesk) to 0.55 (Inter) of their size; every face is set
+     to Inter's, so the scale reads the same in each. */
+  --tb-x-height: 0.55;
 }
 
 /* The blues: the brief's three (stamped firm blue; the Design Concept's navy and dark ground), then six more. */
@@ -70,7 +83,8 @@ body.tb {
   padding: 24px max(24px, 6vw) 0;
   color: var(--tb-ink);
   font-family: var(--tb-font);
-  font-size: 18px;
+  font-size: var(--tb-size-body);
+  font-size-adjust: ex-height var(--tb-x-height);
   line-height: 1.5;
 }
 
@@ -78,7 +92,7 @@ body.tb {
   max-width: 40rem;
 }
 
-/* The trial: the same four pieces of text in whichever face is chosen. */
+/* The trial: the same pieces of text in whichever face and colours are chosen. */
 .tb-trial {
   flex: 1;
   max-width: 60rem;
@@ -88,7 +102,7 @@ body.tb {
 .tb-trial-firm {
   margin: 0;
   color: var(--tb-accent);
-  font-size: 26px;
+  font-size: var(--tb-size-firm);
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -96,11 +110,16 @@ body.tb {
 
 .tb-trial-hero {
   color: var(--tb-heading);
-  margin: 0.5em 0 0.75em;
-  font-size: clamp(40px, 8vw, 88px);
+  margin: 0.5em 0 0.4em;
+  font-size: var(--tb-size-hero);
   font-weight: 400;
   line-height: 1.05;
   letter-spacing: -0.01em;
+}
+
+.tb-trial-body {
+  max-width: 34em;
+  margin: 0;
 }
 
 .tb-trial-partner {
@@ -110,14 +129,15 @@ body.tb {
 .tb-trial-name {
   color: var(--tb-heading);
   margin: 0;
-  font-size: 24px;
+  font-size: var(--tb-size-name);
   font-weight: 600;
+  line-height: 1.2;
 }
 
 .tb-trial-role {
   color: var(--tb-heading);
-  margin: 0.25em 0 0;
-  font-size: 15px;
+  margin: 0.4em 0 0;
+  font-size: var(--tb-size-label);
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -129,11 +149,15 @@ body.tb {
   border-top: 1px solid var(--tb-accent);
   background-color: var(--tb-footer-ground);
   color: var(--tb-small);
-  font-size: 14px;
+  font-size: var(--tb-size-small);
 }
 
 .tb-trial-footer p {
   margin: 0.25em 0;
+}
+
+.tb-trial-footer p:last-child {
+  margin-bottom: 0;
 }
 
 /* The switches, along the foot of the page. */
