@@ -224,12 +224,14 @@ html:not([data-pin='off']) {
   height: 100%;
 }
 
+/* The name in the row, as on LDN's site: in full at 1.3 times the body size on wider screens; on phones, where
+   there is room only for a short form, T&B (or T & B, or the full name, by the switch). */
 .tb-pin-name {
   flex: none;
   margin: 0;
   color: var(--tb-accent);
-  font-size: var(--tb-size-label);
-  font-weight: 600;
+  font-size: calc(var(--tb-size-body) * 1.3);
+  font-weight: 500;
   letter-spacing: 0.12em;
   white-space: nowrap;
   text-transform: uppercase;
@@ -240,16 +242,48 @@ html:not([data-pin='off']) {
   margin: 0 0.04em;
 }
 
-.tb-pin-spaced,
-.tb-pin-full,
-html[data-short='spaced'] .tb-pin-short,
-html[data-short='full'] .tb-pin-short {
+.tb-pin-short,
+.tb-pin-spaced {
   display: none;
 }
 
-html[data-short='spaced'] .tb-pin-spaced,
-html[data-short='full'] .tb-pin-full {
-  display: inline;
+@media (max-width: 639.98px) {
+  .tb-pin-full {
+    display: none;
+  }
+
+  .tb-pin-short {
+    display: inline;
+  }
+
+  html[data-short='spaced'] .tb-pin-short,
+  html[data-short='full'] .tb-pin-short {
+    display: none;
+  }
+
+  html[data-short='spaced'] .tb-pin-spaced,
+  html[data-short='full'] .tb-pin-full {
+    display: inline;
+  }
+
+  /* The boundary between the fixed name and the menu that scrolls past it, as on LDN's site: a short rule pressed
+     into the ground, stood upright, shaded on its left and lit on its right. */
+  .tb-pin-inner {
+    gap: 14px;
+  }
+
+  .tb-pin-inner::after {
+    content: '';
+    order: 1;
+    flex: none;
+    width: 2px;
+    height: 24px;
+    background: linear-gradient(to right, color-mix(in oklab, var(--tb-ground), #000 22%) 0 1px, color-mix(in oklab, var(--tb-ground), #fff 60%) 1px 2px);
+  }
+
+  .tb-pin-menu {
+    order: 2;
+  }
 }
 
 .tb-pin-menu {

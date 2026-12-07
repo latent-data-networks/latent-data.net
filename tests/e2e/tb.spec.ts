@@ -206,15 +206,23 @@ test('the header pins once the firm name leaves view, without moving the page, a
   expect(await pinned()).toBe(false);
 });
 
-test('the pinned row shows T&B, T & B or the full name, and never runs off the side', async ({ page }) => {
+test('the pinned row shows the full name on wider screens, and on phones T&B, T & B or the full name, never running off the side', async ({ page }) => {
   await openPage(page);
   await page.evaluate(() => scrollTo(0, 400));
   const shown = () => page.locator('.tb-pin-name').evaluate((e) => (e as HTMLElement).innerText.trim());
   for (const [button, text] of [['T&B', 'T&B'], ['T & B', 'T & B'], ['Full name', 'TAYLOR & BYRNE']]) {
     await page.getByRole('button', { name: button, exact: true }).click();
-    expect(await shown()).toBe(text);
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: 800 });
+      expect(await shown(), `${button} at ${width}`).toBe(width < 640 ? text : 'TAYLOR & BYRNE');
+      // the name in the row stands clearly above the menu: at least 1.25 times its size, and visibly larger in height
+      const sizes = await page.locator('.tb-pin').evaluate((e) => {
+        const name = e.querySelector('.tb-pin-name')!, item = e.querySelector('.tb-menu li')!;
+        const vis = [...name.querySelectorAll(':scope > span')].find((x) => getComputedStyle(x).display !== 'none')!;
+        return { name: parseFloat(getComputedStyle(name).fontSize), menu: parseFloat(getComputedStyle(item).fontSize), nameH: vis.getBoundingClientRect().height, menuH: item.getBoundingClientRect().height };
+      });
+      expect(sizes.name / sizes.menu, `${button} at ${width}`).toBeGreaterThanOrEqual(1.25);
+      expect(sizes.nameH, `${button} at ${width}`).toBeGreaterThan(sizes.menuH);
       // let the resize settle: layout, then the observer that marks the menu's faded ends
       await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       const r = await page.locator('.tb-pin').evaluate((e) => ({ right: e.getBoundingClientRect().right, name: e.querySelector('.tb-pin-name')!.getBoundingClientRect().right, menu: e.querySelector('.tb-pin-menu')!.getBoundingClientRect() }));
