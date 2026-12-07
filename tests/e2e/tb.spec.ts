@@ -141,26 +141,24 @@ test('the header carries the firm name and the menu; the switches start closed o
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test('the gold foil menu passes contrast in both themes, on every blue, lit from either side', async ({ page }) => {
+test('the name and menu treatments switch; the menu keeps its contrast in gold and debossed, in both themes', async ({ page }) => {
   await openPage(page);
-  await page.getByRole('button', { name: 'Gold foil', exact: true }).click();
-  const base = () => page.locator('.tb-menu li').first().evaluate((e) => getComputedStyle(e).backgroundImage);
-  for (const side of ['Upper left', 'Upper right']) {
-    await page.getByRole('button', { name: side, exact: true }).click();
-    expect(await base()).toContain(side === 'Upper left' ? '135deg' : '225deg');
-    for (const theme of ['Light', 'Dark']) {
-      await page.getByRole('button', { name: theme, exact: true }).click();
-      for (const blue of ['Firm blue', 'Cobalt', 'Deep navy']) {
-        await page.getByRole('button', { name: blue, exact: true }).click();
-        // the flat base under the foil, which a browser without background-clip shows
-        const flat = await page.locator('.tb-menu').evaluate((e) => getComputedStyle(e).color);
-        const ground = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
-        const ratio = await page.evaluate(([a, b]) => {
-          const lum = (c: string) => { const v = c.match(/\d+/g)!.slice(0, 3).map((n) => { const x = +n / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
-          const [l1, l2] = [lum(a), lum(b)].sort((x, y) => y - x); return (l1 + 0.05) / (l2 + 0.05);
-        }, [flat, ground]);
-        expect(ratio, `${side}, ${theme}, ${blue}`).toBeGreaterThanOrEqual(4.5);
-      }
+  const shadow = (sel: string) => page.locator(sel).evaluate((e) => getComputedStyle(e).textShadow);
+  for (const [button, sel] of [['Debossed name', '.tb-firm'], ['Blind name', '.tb-firm'], ['Debossed menu', '.tb-menu'], ['Blind menu', '.tb-menu']]) {
+    await page.getByRole('button', { name: button, exact: true }).click();
+    expect(await shadow(sel), button).toContain('-1px');
+  }
+  await page.getByRole('button', { name: 'Flat name', exact: true }).click();
+  expect(await shadow('.tb-firm')).toBe('none');
+  // gold and inked deboss are text that passes; the name is a logotype, with no contrast minimum
+  await page.getByRole('button', { name: 'Gold', exact: true }).click();
+  await page.getByRole('button', { name: 'Debossed menu', exact: true }).click();
+  for (const theme of ['Light', 'Dark']) {
+    await page.getByRole('button', { name: theme, exact: true }).click();
+    for (const blue of ['Firm blue', 'Cobalt', 'Deep navy']) {
+      await page.getByRole('button', { name: blue, exact: true }).click();
+      const results = await new AxeBuilder({ page }).withRules(['color-contrast']).exclude('.tb-firm').analyze();
+      expect(results.violations, `${theme}, ${blue}`).toEqual([]);
     }
   }
 });
