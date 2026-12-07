@@ -1,7 +1,7 @@
 ---
 // The Taylor & Byrne demo (Phase C): a place to try styles. For now the firm name, the hero line, a partner's
 // name and role, and the footer's small print, with switches for the face (C0.2) and the blue (C0.3); the theme has its own switch in the header (C1.3).
-// The hero is the network (C2.1). The body sentence, the partner's name, the four sections and the regulatory details are placeholders.
+// The hero is the network (C2.1). The body sentence, the partner's name and the four sections are placeholders; the footer is in the layout.
 import TbLayout from '../../../layouts/TbLayout.astro';
 
 // Each switch sets one data attribute on <html>; the first option of each is the default.
@@ -48,12 +48,8 @@ const switches = [
         <p>[Placeholder section, so the page is long enough to scroll and the header can pin.]</p>
       </section>
     ))}
-    <footer class="tb-trial-footer">
-      <p>Taylor &amp; Byrne LLP is authorised and regulated by the Solicitors Regulation Authority, SRA number [placeholder].</p>
-      <p>Registered office: [placeholder]. Complaints · Costs</p>
-    </footer>
   </main>
-  <details class="tb-review">
+  <details class="tb-review" slot="tools">
     <summary>Style switches</summary>
     {switches.map((s) => (
       <div class="tb-review-row" role="group" aria-label={s.label}>

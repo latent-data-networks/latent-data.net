@@ -11,6 +11,16 @@ export function startPin(): void {
   );
   observer.observe(name);
 
+  // where the header ends on the page, so the hero, which runs behind the header on wider screens, keeps its line
+  // clear of it (C2.2; as LDN's masthead sets --masthead-end)
+  const header = document.querySelector<HTMLElement>('.tb-header');
+  if (header) {
+    const measure = () => document.documentElement.style.setProperty('--tb-header-end', `${header.offsetTop + header.offsetHeight}px`);
+    new ResizeObserver(measure).observe(header);
+    document.fonts.ready.then(measure);
+    measure();
+  }
+
   // the menu in the row fades at whichever end has more of it out of view
   const menu = row.querySelector<HTMLElement>('.tb-pin-menu');
   if (!menu) return;

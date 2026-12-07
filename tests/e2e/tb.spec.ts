@@ -93,7 +93,7 @@ test('the blue and theme switches recolour the page, and every blue passes WCAG 
   await page.getByRole('button', { name: 'Oxford', exact: true }).click();
   const colour = (sel: string) => page.locator(sel).evaluate((e) => getComputedStyle(e).color);
   for (const sel of ['.tb-firm', '.tb-trial-hero', '.tb-trial-name', '.tb-trial-role']) expect(await colour(sel)).toBe('rgb(0, 33, 71)');
-  expect(await colour('.tb-trial-footer')).not.toBe('rgb(0, 33, 71)');
+  expect(await colour('.tb-footer')).not.toBe('rgb(0, 33, 71)');
   await setTheme(page, 'Light');
   expect(await ground()).toBe('rgb(240, 239, 236)');
 });
@@ -128,7 +128,7 @@ test('each preset sets its family of blues in their roles, passing WCAG 2.2 AA i
 
 test('the type scale steps clearly from role to role at 390 px and 1440 px, the same in every face', async ({ page }) => {
   await openPage(page);
-  const roles = ['.tb-trial-hero', '.tb-trial-name', '.tb-firm', '.tb-trial-body', '.tb-trial-role', '.tb-trial-footer'];
+  const roles = ['.tb-trial-hero', '.tb-trial-name', '.tb-firm', '.tb-trial-body', '.tb-trial-role', '.tb-footer'];
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const face of ['Inter', 'Onest', 'Host Grotesk', 'Sora', 'Lexend']) {
@@ -401,4 +401,46 @@ test('open on a phone, the switches take no more than half the window, and the h
   expect(h).toBeLessThanOrEqual(844 * 0.5);
   await setTheme(page, 'Dark');
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
+});
+
+test('on wider screens the hero runs up behind the header, its line held steady as the header wraps; on phones it sits below', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(TB);
+  const at = () => page.evaluate(() => ({
+    hero: document.querySelector('.tb-hero')!.getBoundingClientRect().top + scrollY,
+    line: document.querySelector('.tb-trial-hero')!.getBoundingClientRect().top + scrollY,
+    headerEnd: document.querySelector('.tb-header')!.getBoundingClientRect().bottom + scrollY,
+  }));
+  const wide = await at();
+  expect(wide.hero).toBeLessThanOrEqual(1);
+  expect(wide.line).toBeGreaterThan(wide.headerEnd);
+  // the largest name makes the header taller at 760 px; the line keeps its place
+  for (const width of [1440, 1200, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    const a = await at();
+    await page.evaluate(() => { document.documentElement.dataset.namesize = 'largest'; });
+    await page.waitForTimeout(100);
+    const b = await at();
+    expect(Math.abs(b.line - a.line), `${width}`).toBeLessThanOrEqual(1);
+    expect(b.line, `${width}`).toBeGreaterThan(b.headerEnd);
+    await page.evaluate(() => { delete document.documentElement.dataset.namesize; });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(100);
+  const phone = await at();
+  expect(phone.hero).toBeGreaterThanOrEqual(phone.headerEnd - 1);
+});
+
+test('the footer carries the regulatory details, each marked as a placeholder, and keeps its contrast in both themes', async ({ page }) => {
+  await openPage(page);
+  const footer = page.locator('.tb-footer');
+  for (const text of ['SRA number', 'registration number', 'registered office', 'Complaints procedure', 'Prices and services', 'SRA digital badge']) {
+    await expect(footer.getByText(`[${text}]`)).toBeVisible();
+  }
+  expect(await footer.locator('a').count()).toBe(0);
+  for (const theme of ['Light', 'Dark']) {
+    await setTheme(page, theme);
+    const results = await new AxeBuilder({ page }).include('.tb-footer').withRules(['color-contrast']).analyze();
+    expect(results.violations, theme).toEqual([]);
+  }
 });

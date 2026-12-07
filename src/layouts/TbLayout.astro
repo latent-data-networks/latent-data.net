@@ -3,6 +3,7 @@
 // except the hero component. Not indexed, and linked from nowhere.
 // The header (C1.1): the firm's name and the menu, as plain labels (the plan's G-9) until there are pages to link to.
 // The pinned row (C1.2): the short name and the menu, shown once the name has scrolled out of view.
+// The footer (C4.1): the SRA's required details and the firm's registration, all placeholders until known.
 // The light and dark switch (C1.3): a small icon at the end of the menu, in the header and in the pinned row on wider
 // screens; the theme is set in the head, before first paint.
 // The five shortlisted faces, all kept and switchable (C0.2).
@@ -73,6 +74,22 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       </div>
     </div>
     <slot />
+    <footer class="tb-footer">
+      <div>
+        <p class="tb-footer-firm">Taylor &amp; Byrne LLP</p>
+        <p>Authorised and regulated by the Solicitors Regulation Authority, SRA number <span class="tb-ph">[SRA number]</span>.</p>
+        <p>A limited liability partnership registered in England and Wales, number <span class="tb-ph">[registration number]</span>. Registered office: <span class="tb-ph">[registered office]</span>.</p>
+        <ul aria-label="Policies">
+          <li class="tb-ph">[Complaints procedure]</li>
+          <li class="tb-ph">[Prices and services]</li>
+          <li class="tb-ph">[Privacy notice]</li>
+          <li class="tb-ph">[Cookies]</li>
+          <li class="tb-ph">[Accessibility statement]</li>
+        </ul>
+      </div>
+      <div class="tb-badge">[SRA digital badge]</div>
+    </footer>
+    <slot name="tools" />
     <script>
       import { startPin } from '../scripts/tb-pin';
       import { startTheme } from '../scripts/tb-theme';

@@ -481,6 +481,38 @@ html[data-theme='dark'] .tb-theme-sun {
   pointer-events: none;
 }
 
+/* Wider screens (C2.2, as on LDN's home page): the hero runs up behind the header to the top of the window, so the
+   line is placed against the window and stays put when the header wraps. The header sits above it. Springs above
+   and below the line set its place, 0.85 to 1, as on LDN's site; on a short window the line still clears the header
+   (--tb-header-end, set by the pinned-row script). */
+@media (min-width: 601px) {
+  .tb-header {
+    position: relative;
+    z-index: 1;
+  }
+
+  .tb-hero {
+    justify-content: flex-start;
+    min-height: clamp(480px, 78svh, 820px);
+    margin-top: calc(-1 * var(--tb-header-end, 0px));
+    padding-top: 0;
+  }
+
+  .tb-hero::before,
+  .tb-hero::after {
+    content: '';
+  }
+
+  .tb-hero::before {
+    flex: 0.85;
+    min-height: calc(var(--tb-header-end, 0px) + 24px);
+  }
+
+  .tb-hero::after {
+    flex: 1;
+  }
+}
+
 /* The pause control (WCAG 2.2.2), small, at the hero's lower right. */
 .tb-net-pause {
   position: absolute;
@@ -543,7 +575,14 @@ html[data-theme='dark'] .tb-theme-sun {
   text-transform: uppercase;
 }
 
-.tb-trial-footer {
+/* The footer (C4.1): the regulatory details the SRA Transparency Rules require on a law firm's site (the SRA number
+   and digital badge, prominently; the complaints procedure; prices where they apply), with the firm's registration
+   and the usual policies. Every detail is a placeholder until the firm's own are known, and says so. */
+.tb-footer {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem 2.5rem;
+  max-width: 60rem;
   margin-top: 3rem;
   padding: var(--tb-footer-pad);
   border-top: 1px solid var(--tb-accent);
@@ -552,12 +591,45 @@ html[data-theme='dark'] .tb-theme-sun {
   font-size: var(--tb-size-small);
 }
 
-.tb-trial-footer p {
-  margin: 0.25em 0;
+@media (min-width: 768px) {
+  .tb-footer {
+    grid-template-columns: 1fr auto;
+  }
 }
 
-.tb-trial-footer p:last-child {
-  margin-bottom: 0;
+.tb-footer p {
+  margin: 0 0 0.4em;
+}
+
+.tb-footer-firm {
+  color: var(--tb-heading);
+  font-weight: 600;
+}
+
+.tb-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 1.2em;
+  margin: 0.6em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A placeholder reads as one: in brackets, with a dashed underline, never a working link. */
+.tb-ph {
+  text-decoration: underline dashed;
+  text-underline-offset: 0.2em;
+}
+
+.tb-badge {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 160px;
+  height: 80px;
+  border: 1px dashed currentColor;
+  border-radius: 4px;
+  text-align: center;
 }
 
 /* The switches, along the foot of the page. */
