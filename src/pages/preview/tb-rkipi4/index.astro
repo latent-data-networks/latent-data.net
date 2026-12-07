@@ -13,6 +13,9 @@ const switches = [
     ['firm', 'Firm blue'], ['brief', 'Brief navy'], ['deep', 'Deep navy'], ['oxford', 'Oxford'], ['prussian', 'Prussian'],
     ['ink', 'Ink blue'], ['steel', 'Steel navy'], ['royal', 'Royal'], ['cobalt', 'Cobalt'],
   ] },
+  { name: 'preset', label: 'Preset', options: [
+    ['single', 'Single blue'], ['oxford', 'Oxford pair'], ['slate', 'Slate pair'], ['royal', 'Royal trio'], ['firm', 'Firm pair'],
+  ] },
   { name: 'theme', label: 'Theme', options: [['light', 'Light'], ['dark', 'Dark']] },
 ];
 ---
@@ -58,6 +61,12 @@ const switches = [
     let saved: string | null = null;
     try { saved = sessionStorage.getItem(`tb-${name}`); } catch { /* default */ }
     choose(name, buttons.some((b) => b.dataset.value === saved) ? saved! : buttons[0].dataset.value!);
-    for (const b of buttons) b.addEventListener('click', () => choose(name, b.dataset.value!));
+    for (const b of buttons) b.addEventListener('click', () => {
+      choose(name, b.dataset.value!);
+      // a single blue and a preset replace each other
+      if (name === 'blue') choose('preset', 'single');
+      if (name === 'preset' && b.dataset.value !== 'single') for (const o of groups.get('blue')!) o.setAttribute('aria-pressed', 'false');
+    });
   }
+  if (root.dataset.preset) for (const o of groups.get('blue')!) o.setAttribute('aria-pressed', 'false');
 </script>

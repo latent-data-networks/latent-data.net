@@ -4,7 +4,10 @@
   data-type, the face (C0.2), default Inter; data-blue, the blue (C0.3), default the firm blue #27356B;
   data-theme, light (paper ground; the blue for headings, labels and rules, as in the brief's stamped look; ink for body text)
   or dark (the blue as ground; paper for headings and text; light gold for the firm name and rules).
-  Every text pair passes WCAG 2.2 AA (4.5:1) with every blue in both themes; the lowest is cobalt's light gold, 5.31:1.
+  data-preset, a family of blues in four roles, overriding the single blue: the dark ground, light-theme headings,
+  the light-theme accent (firm name, rules) and dark-theme surfaces (the footer band). Default: one blue in every role.
+  Every text pair passes WCAG 2.2 AA (4.5:1) with every blue and preset in both themes; the lowest is cobalt's
+  light gold, 5.31:1.
 */
 :root {
   --tb-blue: #27356b;
@@ -12,8 +15,14 @@
   --tb-ground: var(--tb-paper);
   --tb-ink: #1b2230;
   --tb-small: #4a453f;
-  --tb-accent: var(--tb-blue);
-  --tb-heading: var(--tb-blue);
+  --tb-b-ground: var(--tb-blue);
+  --tb-b-head: var(--tb-blue);
+  --tb-b-accent: var(--tb-blue);
+  --tb-b-surface: var(--tb-blue);
+  --tb-accent: var(--tb-b-accent);
+  --tb-heading: var(--tb-b-head);
+  --tb-footer-ground: transparent;
+  --tb-footer-pad: 1rem 0 0;
   --tb-font: 'Inter Variable', system-ui, sans-serif;
 }
 
@@ -27,8 +36,16 @@ html[data-blue='steel'] { --tb-blue: #2b4162; }
 html[data-blue='royal'] { --tb-blue: #1d3c78; }
 html[data-blue='cobalt'] { --tb-blue: #23439a; }
 
+/* The presets: families of blues sharing a hue and saturation, differing in depth. */
+html[data-preset='oxford'] { --tb-b-ground: #002147; --tb-b-head: #002147; --tb-b-accent: #003153; --tb-b-surface: #003153; }
+html[data-preset='slate'] { --tb-b-ground: #1e2d44; --tb-b-head: #1e2d44; --tb-b-accent: #2b4162; --tb-b-surface: #2b4162; }
+html[data-preset='royal'] { --tb-b-ground: #09152e; --tb-b-head: #1d3c78; --tb-b-accent: #23439a; --tb-b-surface: #1d3c78; }
+html[data-preset='firm'] { --tb-b-ground: #1b2a4a; --tb-b-head: #1b2a4a; --tb-b-accent: #27356b; --tb-b-surface: #27356b; }
+
 html[data-theme='dark'] {
-  --tb-ground: var(--tb-blue);
+  --tb-ground: var(--tb-b-ground);
+  --tb-footer-ground: var(--tb-b-surface);
+  --tb-footer-pad: 1rem 1.25rem;
   --tb-ink: var(--tb-paper);
   --tb-small: #c9ccd6;
   --tb-accent: #e8c27a;
@@ -108,8 +125,9 @@ body.tb {
 
 .tb-trial-footer {
   margin-top: 3rem;
-  padding-top: 1rem;
+  padding: var(--tb-footer-pad);
   border-top: 1px solid var(--tb-accent);
+  background-color: var(--tb-footer-ground);
   color: var(--tb-small);
   font-size: 14px;
 }

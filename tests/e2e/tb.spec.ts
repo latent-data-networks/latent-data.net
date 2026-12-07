@@ -75,3 +75,30 @@ test('the blue and theme switches recolour the page, and every blue passes WCAG 
   await page.getByRole('button', { name: 'Light', exact: true }).click();
   expect(await ground()).toBe('rgb(240, 239, 236)');
 });
+
+test('each preset sets its family of blues in their roles, passing WCAG 2.2 AA in both themes', async ({ page }) => {
+  await page.goto(TB);
+  const presets: [string, string, string, string][] = [
+    // name, dark ground, light headings, light accent
+    ['Oxford pair', 'rgb(0, 33, 71)', 'rgb(0, 33, 71)', 'rgb(0, 49, 83)'],
+    ['Slate pair', 'rgb(30, 45, 68)', 'rgb(30, 45, 68)', 'rgb(43, 65, 98)'],
+    ['Royal trio', 'rgb(9, 21, 46)', 'rgb(29, 60, 120)', 'rgb(35, 67, 154)'],
+    ['Firm pair', 'rgb(27, 42, 74)', 'rgb(27, 42, 74)', 'rgb(39, 53, 107)'],
+  ];
+  const colour = (sel: string) => page.locator(sel).evaluate((e) => getComputedStyle(e).color);
+  const ground = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  for (const [name, dark, head, accent] of presets) {
+    await page.getByRole('button', { name, exact: true }).click();
+    await page.getByRole('button', { name: 'Light', exact: true }).click();
+    expect(await colour('.tb-trial-hero')).toBe(head);
+    expect(await colour('.tb-trial-firm')).toBe(accent);
+    expect((await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()).violations, `${name}, light`).toEqual([]);
+    await page.getByRole('button', { name: 'Dark', exact: true }).click();
+    expect(await ground()).toBe(dark);
+    expect((await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()).violations, `${name}, dark`).toEqual([]);
+  }
+  // picking a single blue puts the preset back to one blue in every role
+  await page.getByRole('button', { name: 'Cobalt', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Single blue', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect(await ground()).toBe('rgb(35, 67, 154)');
+});
