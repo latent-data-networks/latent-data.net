@@ -261,13 +261,16 @@ test('the theme follows the device until chosen, is set before the page paints, 
   await expect(page.getByRole('button', { name: 'Dark theme' }).first()).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('on wider screens the switch also works from the pinned row, out of the tab order while the row is hidden; on phones the row keeps its room for the menu', async ({ page }) => {
+test('the switch also works from the pinned row, at its end on phones too, and is out of the tab order while the row is hidden', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(TB);
   await page.evaluate(() => scrollTo(0, 600));
   await expect.poll(() => page.locator('.tb-pin').evaluate((e) => getComputedStyle(e).visibility)).toBe('visible');
-  expect(await page.locator('.tb-pin .tb-theme').evaluate((e) => getComputedStyle(e).display)).toBe('none');
-  await page.setViewportSize({ width: 1280, height: 800 });
+  const ends = await page.locator('.tb-pin').evaluate((e) => {
+    const t = e.querySelector('.tb-theme')!.getBoundingClientRect(), m = e.querySelector('.tb-pin-menu')!.getBoundingClientRect();
+    return { visible: t.width > 0, after: t.left >= m.right - 1, inside: t.right <= innerWidth };
+  });
+  expect(ends).toEqual({ visible: true, after: true, inside: true });
   await page.goto(TB);
   const pinToggle = page.locator('.tb-pin .tb-theme');
   expect(await pinToggle.evaluate((e) => getComputedStyle(e).visibility)).toBe('hidden');
@@ -280,7 +283,7 @@ test('on wider screens the switch also works from the pinned row, out of the tab
   expect(results.violations).toEqual([]);
 });
 
-test('the switch sits at the top right, level with the name; the menu ends beside it on wider screens and wraps under the name from the left, the header no taller', async ({ page }) => {
+test('the switch sits at the end of the menu, level with it, wrapping with it under the name, and the header no taller', async ({ page }) => {
   for (const width of [320, 390, 700, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(TB);
@@ -290,12 +293,13 @@ test('the switch sits at the top right, level with the name; the menu ends besid
     });
     const wraps = r.menu.top > r.firm.bottom - 1;
     if (wraps) expect(Math.round(r.menu.left), `${width}`).toBe(Math.round(r.header.left));
-    else expect(r.menu.right, `${width}`).toBeLessThanOrEqual(r.toggle.left);
-    // the switch: at the header's right edge, centred on the name's line, and small
-    expect(Math.round(r.toggle.right), `${width}`).toBe(Math.round(r.header.right));
-    expect(Math.abs((r.toggle.top + r.toggle.bottom) / 2 - (r.firm.top + r.firm.bottom) / 2), `${width}`).toBeLessThanOrEqual(2);
+    // the switch: after the menu, at the header's right edge, centred on the menu's lines, and small
+    expect(r.toggle.left, `${width}`).toBeGreaterThanOrEqual(r.menu.right);
+    expect(r.toggle.left - r.menu.right, `${width}`).toBeLessThanOrEqual(14);
+    expect(r.toggle.right, `${width}`).toBeLessThanOrEqual(r.header.right + 1);
+    expect(Math.abs((r.toggle.top + r.toggle.bottom) / 2 - (r.menu.top + r.menu.bottom) / 2), `${width}`).toBeLessThanOrEqual(2);
     expect(r.toggle.width, `${width}`).toBeLessThanOrEqual(32);
-    // the name's line is the name's own height: the switch adds nothing to it
-    expect(Math.round(r.firm.top), `${width}`).toBe(Math.round(r.header.top));
+    // the header ends with its name and menu: the switch adds no height
+    expect(r.header.bottom - Math.max(r.firm.bottom, r.menu.bottom), `${width}`).toBeLessThanOrEqual(1);
   }
 });

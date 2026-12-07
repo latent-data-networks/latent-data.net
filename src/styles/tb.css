@@ -41,9 +41,9 @@
   --tb-size-hero: clamp(44px, 27.66px + 4.19vw, 88px);
   --tb-size-name: clamp(24px, 21.77px + 0.571vw, 30px);
   --tb-size-firm: clamp(20px, 18.51px + 0.381vw, 24px);
-  /* The firm's name at its larger sizes is also held to the width left of the theme switch, so it never wraps:
+  /* The firm's name at its larger sizes is also held to the width of a phone, so it never wraps:
      the widest face, Lexend, sets it about 10.8 em long. */
-  --tb-firm-fit: calc((100vw - 84px) / 10.9);
+  --tb-firm-fit: calc((100vw - 48px) / 10.9);
   --tb-size-body: clamp(17px, 16.26px + 0.19vw, 19px);
   --tb-size-label: clamp(14px, 13.63px + 0.095vw, 15px);
   --tb-size-small: clamp(13px, 12.63px + 0.095vw, 14px);
@@ -355,9 +355,9 @@ html:not([data-pin='off']) {
   min-height: 30svh;
 }
 
-/* The light and dark switch: a small moon or sun at the top right, as on most sites, with no frame. Its target is
-   32 px, above WCAG 2.2's 24 px minimum. In the header it is placed at the right edge in the name's line, outside the
-   flow, so the header keeps its height and the menu wraps as it did; the header keeps room for it on the right. */
+/* The light and dark switch: a small moon or sun at the end of the menu, as on most sites, with no frame. Its target
+   is 32 px, above WCAG 2.2's 24 px minimum. In the header and the pinned row it follows the menu's last item, and
+   wraps with the menu under the name. Its margins keep the header no taller for it. */
 .tb-theme {
   flex: none;
   display: inline-grid;
@@ -393,21 +393,22 @@ html[data-theme='dark'] .tb-theme-sun {
   display: block;
 }
 
-.tb-header {
-  position: relative;
-  padding-right: 36px;
+.tb-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .tb-header .tb-theme {
-  position: absolute;
-  top: calc(var(--tb-size-firm) * 0.75 - 16px);
-  right: 0;
+  margin-block: -8px;
 }
 
-/* On phones the pinned row keeps its room for the menu, and the switch is the one beside the name in the header. */
+/* Once the menu wraps under the name, it runs from the left with the switch straight after it, as on one line. */
+
+/* On phones the switch ends the pinned row too, after the menu that scrolls beside it. */
 @media (max-width: 639.98px) {
   .tb-pin .tb-theme {
-    display: none;
+    order: 3;
   }
 }
 
