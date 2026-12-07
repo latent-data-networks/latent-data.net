@@ -104,6 +104,13 @@ html[data-type='host'] { --tb-font: 'Host Grotesk Variable', system-ui, sans-ser
 html[data-type='sora'] { --tb-font: 'Sora Variable', system-ui, sans-serif; }
 html[data-type='lexend'] { --tb-font: 'Lexend Variable', system-ui, sans-serif; }
 
+/* The hero line's face: as the type switch, or a serif against the sans name and menu. The serifs are matched to one
+   x-height, a little below the sans's 0.55, as a serif at the same x-height reads larger. LDN's Cormorant is left out,
+   so the two sites share no face. */
+html[data-hero='garamond'] { --tb-hero-font: 'EB Garamond Variable', Georgia, serif; }
+html[data-hero='newsreader'] { --tb-hero-font: 'Newsreader Variable', Georgia, serif; }
+html[data-hero='fraunces'] { --tb-hero-font: 'Fraunces Variable', Georgia, serif; }
+
 html {
   background-color: var(--tb-ground);
   /* Chrome on Android can darken sites itself; the page declares each theme, so a visitor's choice stands. */
@@ -541,10 +548,16 @@ html[data-theme='dark'] .tb-theme-sun {
 .tb-trial-hero {
   color: var(--tb-heading);
   margin: 0.45em 0 0.4em;
+  font-family: var(--tb-hero-font, var(--tb-font));
   font-size: var(--tb-size-hero);
   font-weight: 400;
   line-height: 1.05;
   letter-spacing: -0.01em;
+}
+
+html[data-hero]:not([data-hero='sans']) .tb-trial-hero {
+  font-size-adjust: ex-height 0.48;
+  letter-spacing: 0;
 }
 
 .tb-trial-body {

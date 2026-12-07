@@ -499,3 +499,22 @@ test('resizing the window keeps the network\'s shape, stretched to the new size,
   await page.waitForTimeout(200);
   expect(await shape()).toBe('1');
 });
+
+test('the hero line switches between the type and three serifs, each served from the site, fitting the width, the name and menu unchanged', async ({ page }) => {
+  await openPage(page);
+  const face = () => page.locator('.tb-trial-hero').evaluate((e) => getComputedStyle(e).fontFamily);
+  const menu = () => page.locator('.tb-firm').evaluate((e) => getComputedStyle(e).fontFamily);
+  expect(await face()).toBe(await menu());
+  for (const [label, family] of [['EB Garamond', 'EB Garamond Variable'], ['Newsreader', 'Newsreader Variable'], ['Fraunces', 'Fraunces Variable']]) {
+    await page.locator('[data-switch="hero"]', { hasText: label }).click();
+    expect(await face()).toContain(family);
+    expect(await menu()).toContain('Inter');
+    await expect.poll(() => page.evaluate((f) => document.fonts.check(`40px "${f}"`), family)).toBe(true);
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.waitForTimeout(50);
+      const fits = await page.locator('.tb-trial-hero').evaluate((e) => e.scrollWidth <= e.clientWidth && document.documentElement.scrollWidth <= innerWidth);
+      expect(fits, `${label} at ${width}`).toBe(true);
+    }
+  }
+});
