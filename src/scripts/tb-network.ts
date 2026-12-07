@@ -12,7 +12,11 @@
 const TAU = Math.PI * 2;
 const PERIOD = 3.5; // seconds per glow
 const SYNC = 25; // seconds for the coupling to reach full strength
-const STRENGTH = 0.2; // glow strength, as agreed
+// The page's visual switches: glow strength, how many points, and how clear the lines are. The first of each is the
+// agreed look.
+const GLOW: Record<string, number> = { subtle: 0.2, medium: 0.4, strong: 0.7, off: 0 };
+const POINTS: Record<string, number> = { standard: 1, fewer: 0.6, more: 1.3 };
+const LINES: Record<string, number> = { faint: 0.13, clearer: 0.24, none: 0 };
 const MAX_POINTS = 260;
 const REACH = 280; // at 1280 px wide
 const BANDS = 6;
@@ -96,7 +100,8 @@ export function startNetwork(): void {
   // a new shape: a few clusters of random size and stretch, joined by a thin scatter
   function reshape() {
     const area = (W * H) / (1280 * 760);
-    const n = Math.min(MAX_POINTS, Math.round(MAX_POINTS * Math.max(0.45, area)));
+    const share = POINTS[root.dataset.points ?? ''] ?? 1;
+    const n = Math.round(Math.min(MAX_POINTS, MAX_POINTS * Math.max(0.45, area)) * share);
     const k = Math.floor(rnd(2, 6));
     const cl = Array.from({ length: k }, () => ({
       x: rnd(0.1, 0.95) * W, y: rnd(0.1, 0.9) * H, sx: rnd(0.06, 0.22) * W, sy: rnd(0.06, 0.22) * H, rot: rnd(0, Math.PI), w: rnd(0.5, 1.5),
@@ -151,14 +156,16 @@ export function startNetwork(): void {
     ctx.clearRect(0, 0, W, H);
     const paths = Array.from({ length: BANDS }, () => new Path2D());
     link(paths);
+    const strength = GLOW[root.dataset.glow ?? ''] ?? GLOW.subtle;
+    const lines = LINES[root.dataset.lines ?? ''] ?? LINES.faint;
     ctx.lineWidth = 1;
-    for (let k = 0; k < BANDS; k++) {
+    for (let k = 0; lines > 0 && k < BANDS; k++) {
       const f = (k + 0.5) / BANDS;
-      ctx.strokeStyle = rgba(colours.line, 0.13 * f * f);
+      ctx.strokeStyle = rgba(colours.line, lines * f * f);
       ctx.stroke(paths[k]);
     }
     for (const p of points) {
-      const g = still ? 0 : glowAt(p.th) * STRENGTH;
+      const g = still ? 0 : glowAt(p.th) * strength;
       if (g > 0.005 && halo) {
         const R = 10 + 4 * g;
         ctx.globalAlpha = 0.3 * g;
@@ -233,7 +240,7 @@ export function startNetwork(): void {
       p.hx += dx * w; p.hy += dy * w; p.x += dx * w; p.y += dy * w;
     }
     ptr.x = x; ptr.y = y;
-    if (reduced || paused) draw(true); else { resting = false; run(); }
+    if (reduced) draw(true); else if (paused) draw(false); else { resting = false; run(); }
   });
   const release = () => {
     if (ptr.down && ptr.moved < 6 && !reduced) {
@@ -258,14 +265,17 @@ export function startNetwork(): void {
 
   new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; run(); }).observe(hero);
   document.addEventListener('visibilitychange', run);
-  new MutationObserver(() => { readColours(); if (!running) draw(reduced || paused); })
-    .observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-blue', 'data-preset'] });
+  new MutationObserver((changes) => {
+    if (changes.some((c) => c.attributeName === 'data-points')) reshape();
+    readColours();
+    if (!running) draw(reduced);
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-blue', 'data-preset', 'data-glow', 'data-points', 'data-lines'] });
 
   let lastW = 0;
   new ResizeObserver(() => {
     size();
     if (Math.abs(W - lastW) > 40 || !points.length) { reshape(); lastW = W; }
-    draw(reduced || paused);
+    draw(reduced);
     run();
   }).observe(hero);
 

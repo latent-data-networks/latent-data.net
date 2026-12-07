@@ -12,10 +12,14 @@ async function setTheme(page: Page, theme: string) {
   if (dark !== (theme === 'Dark')) await toggle.click();
 }
 
-// The page with its switches open, as on a wider screen
+// The page with its switches open, as on a wider screen, and the hero's network paused, so the tests of the switches
+// do not share the processor with it
 async function openPage(page: Page) {
   await page.goto(TB);
   await page.evaluate(() => { document.querySelector<HTMLDetailsElement>('.tb-review')!.open = true; });
+  // pressed in place, so the page does not scroll to it under the open switches
+  await page.locator('.tb-net-pause').evaluate((b: HTMLButtonElement) => b.click());
+  await expect(page.locator('.tb-net-pause')).toHaveAttribute('aria-pressed', 'true');
 }
 
 test('the T&B page is not indexed, and no LDN page links to it', async ({ page }) => {
@@ -68,6 +72,7 @@ test('the type trial switches the page between the five faces, each served from 
 });
 
 test('the blue and theme switches recolour the page, and every blue passes WCAG 2.2 AA in both themes', async ({ page }) => {
+  test.setTimeout(90_000);
   await openPage(page);
   const ground = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
   const blues = ['Firm blue', 'Brief navy', 'Deep navy', 'Oxford', 'Prussian', 'Ink blue', 'Steel navy', 'Royal', 'Cobalt'];
@@ -94,6 +99,7 @@ test('the blue and theme switches recolour the page, and every blue passes WCAG 
 });
 
 test('each preset sets its family of blues in their roles, passing WCAG 2.2 AA in both themes', async ({ page }) => {
+  test.setTimeout(90_000);
   await openPage(page);
   const presets: [string, string, string, string][] = [
     // name, dark ground, light headings, light accent
@@ -149,6 +155,7 @@ test('the header carries the firm name and the menu; the switches start closed o
 });
 
 test('the name and menu treatments switch; the menu keeps its contrast in gold and debossed, in both themes', async ({ page }) => {
+  test.setTimeout(90_000);
   await openPage(page);
   const shadow = (sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).textShadow);
   for (const [button, sel] of [['Debossed name', '.tb-firm'], ['Blind name', '.tb-firm'], ['Debossed menu', 'header .tb-menu'], ['Blind menu', 'header .tb-menu']]) {
@@ -372,4 +379,26 @@ test('the network spans the full width of the window, with the text column uncha
     expect(Math.round(r.copyLeft), `${width}`).toBe(Math.round(r.headerLeft));
     expect(r.over, `${width}`).toBeLessThanOrEqual(0);
   }
+});
+
+test('the glow, points and lines switches change the network', async ({ page }) => {
+  await openPage(page);
+  const shot = () => snapshot(page);
+  let last = await shot();
+  for (const [button, check] of [['Fewer', 'points'], ['No lines', 'lines'], ['Strong', 'glow']]) {
+    await page.getByRole('button', { name: button, exact: true }).click();
+    await expect(page.getByRole('button', { name: button, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    const now = await shot();
+    expect(now, `${button} (${check})`).not.toBe(last);
+    last = now;
+  }
+});
+
+test('open on a phone, the switches take no more than half the window, and the header stays in reach', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openPage(page);
+  const h = await page.locator('.tb-review').evaluate((e) => e.getBoundingClientRect().height);
+  expect(h).toBeLessThanOrEqual(844 * 0.5);
+  await setTheme(page, 'Dark');
+  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
 });

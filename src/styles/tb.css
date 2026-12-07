@@ -574,6 +574,13 @@ html[data-theme='dark'] .tb-theme-sun {
   font: 500 14px/1.3 system-ui, sans-serif;
 }
 
+/* Open, the switches take at most part of the window and scroll within it, so the page and its header stay in reach. */
+.tb-review[open] {
+  max-height: 45svh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .tb-review summary {
   cursor: pointer;
   padding: 2px 0;
