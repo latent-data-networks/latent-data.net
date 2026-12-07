@@ -67,7 +67,7 @@ export function startNetwork(): void {
   let colours = { point: [0, 0, 0] as Rgb, line: [0, 0, 0] as Rgb, glow: [0, 0, 0] as Rgb };
   let halo: HTMLCanvasElement | null = null;
   let start = performance.now(), last = performance.now(), clock = 0;
-  let inView = true, paused = false, resting = false, running = false, raf = 0;
+  let inView = true, paused = false, resting = false, running = false;
   const ptr = { down: false, x: 0, y: 0, moved: 0, id: -1 };
 
   // colours come from the page's variables, so they follow the theme, blue and preset switches
@@ -208,14 +208,14 @@ export function startNetwork(): void {
     if (paused || resting || !inView || document.hidden) return;
     step(now);
     running = true;
-    raf = requestAnimationFrame(frame);
+    requestAnimationFrame(frame);
   }
 
   function run() {
     if (running || reduced || paused || resting || !inView || document.hidden) return;
     last = performance.now();
     running = true;
-    raf = requestAnimationFrame(frame);
+    requestAnimationFrame(frame);
   }
 
   function showPause() {
