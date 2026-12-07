@@ -5,7 +5,7 @@
   data-theme, light (paper ground; the blue for headings, labels and rules, as in the brief's stamped look; ink for body text)
   or dark (the blue as ground; paper for headings and text; light gold for the firm name and rules).
   data-menu, the menu's colour, plain or gold (C1.1); data-press, the menu flat, debossed or blind debossed;
-  data-name, the firm's name flat, debossed or blind debossed.
+  data-name, the firm's name flat, debossed or blind debossed; data-namesize, its size, standard, large or largest.
   data-preset, a family of blues in four roles, overriding the single blue: the dark ground, light-theme headings,
   the light-theme accent (firm name, rules) and dark-theme surfaces (the footer band). Default: one blue in every role.
   Every text pair passes WCAG 2.2 AA (4.5:1) with every blue and preset in both themes; the lowest is cobalt's
@@ -36,6 +36,9 @@
   --tb-size-hero: clamp(44px, 27.66px + 4.19vw, 88px);
   --tb-size-name: clamp(24px, 21.77px + 0.571vw, 30px);
   --tb-size-firm: clamp(20px, 18.51px + 0.381vw, 24px);
+  /* The firm's name at its larger sizes is also held to the width of a phone, so it never wraps: the widest face,
+     Lexend, sets it about 10.8 em long. */
+  --tb-firm-fit: calc((100vw - 48px) / 11);
   --tb-size-body: clamp(17px, 16.26px + 0.19vw, 19px);
   --tb-size-label: clamp(14px, 13.63px + 0.095vw, 15px);
   --tb-size-small: clamp(13px, 12.63px + 0.095vw, 14px);
@@ -59,6 +62,10 @@ html[data-preset='oxford'] { --tb-b-ground: #002147; --tb-b-head: #002147; --tb-
 html[data-preset='slate'] { --tb-b-ground: #1e2d44; --tb-b-head: #1e2d44; --tb-b-accent: #2b4162; --tb-b-surface: #2b4162; }
 html[data-preset='royal'] { --tb-b-ground: #09152e; --tb-b-head: #1d3c78; --tb-b-accent: #23439a; --tb-b-surface: #1d3c78; }
 html[data-preset='firm'] { --tb-b-ground: #1b2a4a; --tb-b-head: #1b2a4a; --tb-b-accent: #27356b; --tb-b-surface: #27356b; }
+
+/* The firm's name, larger: 28 to 36 px, or 32 to 48 px, from 390 to 1440 px wide. */
+html[data-namesize='large'] { --tb-size-firm: min(clamp(28px, 24.29px + 0.952vw, 36px), var(--tb-firm-fit)); }
+html[data-namesize='largest'] { --tb-size-firm: min(clamp(32px, 26.06px + 1.524vw, 48px), var(--tb-firm-fit)); }
 
 html[data-theme='dark'] {
   /* Gold on the blues: the brief's light gold, at least 5.31:1 on every blue. */

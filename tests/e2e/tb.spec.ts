@@ -162,3 +162,24 @@ test('the name and menu treatments switch; the menu keeps its contrast in gold a
     }
   }
 });
+
+test('the firm name grows at each size, stays clear of the partner name, and never wraps, in the widest face', async ({ page }) => {
+  await openPage(page);
+  await page.getByRole('button', { name: 'Lexend', exact: true }).click();
+  const size = (sel: string) => page.locator(sel).evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    let last = 0;
+    for (const s of ['Standard', 'Large', 'Largest']) {
+      await page.getByRole('button', { name: s, exact: true }).click();
+      await page.evaluate(() => document.fonts.ready);
+      const firm = await size('.tb-firm');
+      expect(firm, `${s} at ${width}`).toBeGreaterThanOrEqual(last);
+      last = firm;
+      // one line: the name's box is no taller than one line of it
+      const h = await page.locator('.tb-firm').evaluate((e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).fontSize));
+      expect(h, `${s} at ${width}`).toBeLessThan(2);
+      if (s !== 'Standard' && width !== 320) expect(firm / (await size('.tb-trial-name')), `${s} at ${width}`).toBeGreaterThanOrEqual(1.15);
+    }
+  }
+});
