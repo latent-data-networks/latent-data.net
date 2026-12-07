@@ -303,3 +303,73 @@ test('the switch sits at the end of the menu, level with it, wrapping with it un
     expect(r.header.bottom - Math.max(r.firm.bottom, r.menu.bottom), `${width}`).toBeLessThanOrEqual(1);
   }
 });
+
+// The network hero (C2.1)
+const snapshot = (page: Page) => page.locator('.tb-net').evaluate((c: HTMLCanvasElement) => c.toDataURL());
+
+test('the network hero draws and moves behind the hero line, and the pause control stops it', async ({ page }) => {
+  await page.goto(TB);
+  await expect(page.locator('.tb-hero .tb-trial-hero')).toHaveText('Navigating complexity');
+  const blank = await page.evaluate(() => { const c = document.createElement('canvas'); const n = document.querySelector<HTMLCanvasElement>('.tb-net')!; c.width = n.width; c.height = n.height; return c.toDataURL(); });
+  const a = await snapshot(page);
+  expect(a).not.toBe(blank);
+  await page.waitForTimeout(500);
+  expect(await snapshot(page)).not.toBe(a);
+  const pause = page.locator('.tb-net-pause');
+  await pause.click();
+  await expect(pause).toHaveAttribute('aria-pressed', 'true');
+  await expect(pause).toHaveAccessibleName('Play the background motion');
+  const held = await snapshot(page);
+  await page.waitForTimeout(500);
+  expect(await snapshot(page)).toBe(held);
+  await pause.click();
+  await expect(pause).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('with reduced motion the network is drawn once, still, with no pause control', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(TB);
+  await page.waitForTimeout(200);
+  const a = await snapshot(page);
+  await page.waitForTimeout(500);
+  expect(await snapshot(page)).toBe(a);
+  await expect(page.locator('.tb-net-pause')).toBeHidden();
+});
+
+test('the network takes its colours from the theme and the blue, lets vertical swipes scroll, and the page declares each theme to the browser', async ({ page }) => {
+  await page.goto(TB);
+  const vars = () => page.locator('.tb-hero').evaluate((e) => { const s = getComputedStyle(e); return [s.getPropertyValue('--tb-net-point').trim(), s.getPropertyValue('--tb-net-glow').trim()]; });
+  const light = await vars();
+  await setTheme(page, 'Dark');
+  const dark = await vars();
+  expect(dark).not.toEqual(light);
+  expect(await page.locator('.tb-hero').evaluate((e) => getComputedStyle(e).touchAction)).toBe('pan-y');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('dark');
+  await setTheme(page, 'Light');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toMatch(/only/);
+});
+
+test('the network stops drawing while the hero is out of view', async ({ page }) => {
+  await page.goto(TB);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(300);
+  const a = await snapshot(page);
+  await page.waitForTimeout(500);
+  expect(await snapshot(page)).toBe(a);
+});
+
+test('the network spans the full width of the window, with the text column unchanged', async ({ page }) => {
+  for (const width of [390, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(TB);
+    const r = await page.evaluate(() => {
+      const net = document.querySelector('.tb-net')!.getBoundingClientRect(), copy = document.querySelector('.tb-hero-copy')!.getBoundingClientRect();
+      const header = document.querySelector('.tb-header')!.getBoundingClientRect();
+      return { left: net.left, right: net.right, page: document.documentElement.clientWidth, copyLeft: copy.left, headerLeft: header.left, over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    });
+    expect(Math.round(r.left), `${width}`).toBe(0);
+    expect(Math.round(r.right), `${width}`).toBe(r.page);
+    expect(Math.round(r.copyLeft), `${width}`).toBe(Math.round(r.headerLeft));
+    expect(r.over, `${width}`).toBeLessThanOrEqual(0);
+  }
+});
