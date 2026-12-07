@@ -28,6 +28,10 @@
   --tb-footer-pad: 1rem 0 0;
   --tb-font: 'Inter Variable', system-ui, sans-serif;
 
+  /* The pressed divider's shade and lift, on the paper. */
+  --tb-press-shade: 22%;
+  --tb-press-lift: 75%;
+
   /* Gold, as a flat colour: on the paper a deep gold, 6.47:1. */
   --tb-gold: #6e5018;
 
@@ -69,6 +73,10 @@ html[data-namesize='large'] { --tb-size-firm: min(clamp(28px, 24.29px + 0.952vw,
 html[data-namesize='largest'] { --tb-size-firm: min(clamp(32px, 26.06px + 1.524vw, 48px), var(--tb-firm-fit)); }
 
 html[data-theme='dark'] {
+  /* The pressed divider on the blues: a deeper shade and only a faint lift. */
+  --tb-press-shade: 45%;
+  --tb-press-lift: 12%;
+
   /* Gold on the blues: the brief's light gold, at least 5.31:1 on every blue. */
   --tb-gold: #e8c27a;
   --tb-ground: var(--tb-b-ground);
@@ -267,7 +275,8 @@ html:not([data-pin='off']) {
   }
 
   /* The boundary between the fixed name and the menu that scrolls past it, as on LDN's site: a short rule pressed
-     into the ground, stood upright, shaded on its left and lit on its right. */
+     into the ground, stood upright, shaded on its left and lit on its right, at the same strengths as the debossed
+     name, so on the blues the lit edge stays a faint sheen, not a white line. */
   .tb-pin-inner {
     gap: 14px;
   }
@@ -278,7 +287,7 @@ html:not([data-pin='off']) {
     flex: none;
     width: 2px;
     height: 24px;
-    background: linear-gradient(to right, color-mix(in oklab, var(--tb-ground), #000 22%) 0 1px, color-mix(in oklab, var(--tb-ground), #fff 60%) 1px 2px);
+    background: linear-gradient(to right, color-mix(in oklab, var(--tb-ground), #000 var(--tb-press-shade)) 0 1px, color-mix(in oklab, var(--tb-ground), #fff var(--tb-press-lift)) 1px 2px);
   }
 
   .tb-pin-menu {
