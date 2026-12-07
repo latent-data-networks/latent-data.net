@@ -66,6 +66,12 @@ test('the blue and theme switches recolour the page, and every blue passes WCAG 
     }
   }
   expect(seen.size).toBe(blues.length);
+  // in the light theme the headline, partner name and role take the blue; the small print does not
+  await page.getByRole('button', { name: 'Light', exact: true }).click();
+  await page.getByRole('button', { name: 'Oxford', exact: true }).click();
+  const colour = (sel: string) => page.locator(sel).evaluate((e) => getComputedStyle(e).color);
+  for (const sel of ['.tb-trial-firm', '.tb-trial-hero', '.tb-trial-name', '.tb-trial-role']) expect(await colour(sel)).toBe('rgb(0, 33, 71)');
+  expect(await colour('.tb-trial-footer')).not.toBe('rgb(0, 33, 71)');
   await page.getByRole('button', { name: 'Light', exact: true }).click();
   expect(await ground()).toBe('rgb(240, 239, 236)');
 });

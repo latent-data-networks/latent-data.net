@@ -2,7 +2,8 @@
   The Taylor & Byrne demo's styles. Shares no font or colour with LDN's site.
   Every value is a variable, chosen by switches on <html>:
   data-type, the face (C0.2), default Inter; data-blue, the blue (C0.3), default the firm blue #27356B;
-  data-theme, light (paper ground, the blue as accent) or dark (the blue as ground, light gold as accent).
+  data-theme, light (paper ground; the blue for headings, labels and rules, as in the brief's stamped look; ink for body text)
+  or dark (the blue as ground; paper for headings and text; light gold for the firm name and rules).
   Every text pair passes WCAG 2.2 AA (4.5:1) with every blue in both themes; the lowest is cobalt's light gold, 5.31:1.
 */
 :root {
@@ -12,6 +13,7 @@
   --tb-ink: #1b2230;
   --tb-small: #4a453f;
   --tb-accent: var(--tb-blue);
+  --tb-heading: var(--tb-blue);
   --tb-font: 'Inter Variable', system-ui, sans-serif;
 }
 
@@ -30,6 +32,7 @@ html[data-theme='dark'] {
   --tb-ink: var(--tb-paper);
   --tb-small: #c9ccd6;
   --tb-accent: #e8c27a;
+  --tb-heading: var(--tb-ink);
 }
 
 html[data-type='onest'] { --tb-font: 'Onest Variable', system-ui, sans-serif; }
@@ -75,6 +78,7 @@ body.tb {
 }
 
 .tb-trial-hero {
+  color: var(--tb-heading);
   margin: 0.5em 0 0.75em;
   font-size: clamp(40px, 8vw, 88px);
   font-weight: 400;
@@ -87,12 +91,14 @@ body.tb {
 }
 
 .tb-trial-name {
+  color: var(--tb-heading);
   margin: 0;
   font-size: 24px;
   font-weight: 600;
 }
 
 .tb-trial-role {
+  color: var(--tb-heading);
   margin: 0.25em 0 0;
   font-size: 15px;
   font-weight: 500;
