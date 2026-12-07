@@ -1,13 +1,35 @@
 /*
   The Taylor & Byrne demo's styles. Shares no font or colour with LDN's site.
-  Holding colours until C0.3: the ground and ink are the brief's stamped paper and text.
-  Type: in trial (C0.2) between five shortlisted faces, chosen by data-type on <html>; the default is Inter.
+  Every value is a variable, chosen by switches on <html>:
+  data-type, the face (C0.2), default Inter; data-blue, the blue (C0.3), default the firm blue #27356B;
+  data-theme, light (paper ground, the blue as accent) or dark (the blue as ground, light gold as accent).
+  Every text pair passes WCAG 2.2 AA (4.5:1) with every blue in both themes; the lowest is cobalt's light gold, 5.31:1.
 */
 :root {
-  --tb-ground: #f0efec;
+  --tb-blue: #27356b;
+  --tb-paper: #f0efec;
+  --tb-ground: var(--tb-paper);
   --tb-ink: #1b2230;
   --tb-small: #4a453f;
+  --tb-accent: var(--tb-blue);
   --tb-font: 'Inter Variable', system-ui, sans-serif;
+}
+
+/* The blues: the brief's three (stamped firm blue; the Design Concept's navy and dark ground), then six more. */
+html[data-blue='brief'] { --tb-blue: #1e2d44; }
+html[data-blue='deep'] { --tb-blue: #09152e; }
+html[data-blue='oxford'] { --tb-blue: #002147; }
+html[data-blue='prussian'] { --tb-blue: #003153; }
+html[data-blue='ink'] { --tb-blue: #1b2a4a; }
+html[data-blue='steel'] { --tb-blue: #2b4162; }
+html[data-blue='royal'] { --tb-blue: #1d3c78; }
+html[data-blue='cobalt'] { --tb-blue: #23439a; }
+
+html[data-theme='dark'] {
+  --tb-ground: var(--tb-blue);
+  --tb-ink: var(--tb-paper);
+  --tb-small: #c9ccd6;
+  --tb-accent: #e8c27a;
 }
 
 html[data-type='onest'] { --tb-font: 'Onest Variable', system-ui, sans-serif; }
@@ -20,10 +42,12 @@ html {
 }
 
 body.tb {
+  display: flex;
+  flex-direction: column;
   margin: 0;
   min-height: 100svh;
   box-sizing: border-box;
-  padding: 24px max(24px, 6vw);
+  padding: 24px max(24px, 6vw) 0;
   color: var(--tb-ink);
   font-family: var(--tb-font);
   font-size: 18px;
@@ -36,12 +60,14 @@ body.tb {
 
 /* The trial: the same four pieces of text in whichever face is chosen. */
 .tb-trial {
+  flex: 1;
   max-width: 60rem;
-  padding-bottom: 96px;
+  padding-bottom: 32px;
 }
 
 .tb-trial-firm {
   margin: 0;
+  color: var(--tb-accent);
   font-size: 26px;
   font-weight: 500;
   letter-spacing: 0.12em;
@@ -77,7 +103,7 @@ body.tb {
 .tb-trial-footer {
   margin-top: 3rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--tb-small);
+  border-top: 1px solid var(--tb-accent);
   color: var(--tb-small);
   font-size: 14px;
 }
@@ -86,25 +112,34 @@ body.tb {
   margin: 0.25em 0;
 }
 
-/* The review bar, on the page only while the face is being chosen. */
+/* The switches, along the foot of the page. */
 .tb-review {
-  position: fixed;
-  left: 0;
-  right: 0;
+  position: sticky;
   bottom: 0;
+  margin: 0 calc(-1 * max(24px, 6vw));
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
+  flex-direction: column;
+  gap: 6px;
   padding: 10px max(24px, 6vw);
   background: var(--tb-ink);
   color: var(--tb-ground);
   font: 500 14px/1.3 system-ui, sans-serif;
 }
 
+.tb-review-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.tb-review-row > span {
+  min-width: 3.5em;
+}
+
 .tb-review button {
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: 32px;
+  padding: 0 10px;
   border: 1px solid var(--tb-ground);
   border-radius: 4px;
   background: none;

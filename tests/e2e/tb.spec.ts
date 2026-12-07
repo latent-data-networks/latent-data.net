@@ -28,9 +28,11 @@ test('the T&B page loads nothing from other sites, and nothing of LDN\'s styles 
   expect(look.ink).not.toBe('rgb(22, 20, 18)');
 });
 
-test('the T&B page fits the window, and has no WCAG 2.2 AA failures', async ({ page }) => {
+test('the T&B page scrolls only as far as its content, and has no WCAG 2.2 AA failures', async ({ page }) => {
   await page.goto(TB);
-  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+  const overflow = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  const content = await page.evaluate(() => { const m = document.querySelector('.tb-trial')!; return m.scrollHeight - m.clientHeight; });
+  expect(overflow).toBeLessThanOrEqual(Math.max(0, content));
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations).toEqual([]);
@@ -46,4 +48,24 @@ test('the type trial switches the page between the five faces, each served from 
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate((f) => document.fonts.check(`400 40px "${f}"`), face)).toBe(true);
   }
+});
+
+test('the blue and theme switches recolour the page, and every blue passes WCAG 2.2 AA in both themes', async ({ page }) => {
+  await page.goto(TB);
+  const ground = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  const blues = ['Firm blue', 'Brief navy', 'Deep navy', 'Oxford', 'Prussian', 'Ink blue', 'Steel navy', 'Royal', 'Cobalt'];
+  const seen = new Set<string>();
+  for (const theme of ['Light', 'Dark']) {
+    await page.getByRole('button', { name: theme, exact: true }).click();
+    for (const blue of blues) {
+      await page.getByRole('button', { name: blue, exact: true }).click();
+      await expect(page.getByRole('button', { name: blue, exact: true })).toHaveAttribute('aria-pressed', 'true');
+      if (theme === 'Dark') seen.add(await ground());
+      const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+      expect(results.violations, `${theme}, ${blue}`).toEqual([]);
+    }
+  }
+  expect(seen.size).toBe(blues.length);
+  await page.getByRole('button', { name: 'Light', exact: true }).click();
+  expect(await ground()).toBe('rgb(240, 239, 236)');
 });

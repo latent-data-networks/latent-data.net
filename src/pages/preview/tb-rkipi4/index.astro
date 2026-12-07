@@ -1,15 +1,19 @@
 ---
-// The Taylor & Byrne demo (Phase C). For now, the type trial (C0.2): the hero line, a partner's name and role,
-// and the footer's small print, in whichever of Nick's five shortlisted faces is chosen in the review bar.
+// The Taylor & Byrne demo (Phase C): a place to try styles. For now the firm name, the hero line, a partner's
+// name and role, and the footer's small print, with switches for the face (C0.2), the blue (C0.3) and the theme.
 // The partner's name and the regulatory details are placeholders.
 import TbLayout from '../../../layouts/TbLayout.astro';
 
-const faces = [
-  { key: 'inter', label: 'Inter' },
-  { key: 'onest', label: 'Onest' },
-  { key: 'host', label: 'Host Grotesk' },
-  { key: 'sora', label: 'Sora' },
-  { key: 'lexend', label: 'Lexend' },
+// Each switch sets one data attribute on <html>; the first option of each is the default.
+const switches = [
+  { name: 'type', label: 'Type', options: [
+    ['inter', 'Inter'], ['onest', 'Onest'], ['host', 'Host Grotesk'], ['sora', 'Sora'], ['lexend', 'Lexend'],
+  ] },
+  { name: 'blue', label: 'Blue', options: [
+    ['firm', 'Firm blue'], ['brief', 'Brief navy'], ['deep', 'Deep navy'], ['oxford', 'Oxford'], ['prussian', 'Prussian'],
+    ['ink', 'Ink blue'], ['steel', 'Steel navy'], ['royal', 'Royal'], ['cobalt', 'Cobalt'],
+  ] },
+  { name: 'theme', label: 'Theme', options: [['light', 'Light'], ['dark', 'Dark']] },
 ];
 ---
 <TbLayout title="Taylor & Byrne">
@@ -25,23 +29,35 @@ const faces = [
       <p>Registered office: [placeholder]. Complaints · Costs</p>
     </footer>
   </main>
-  <div class="tb-review" role="group" aria-label="Type trial">
-    <span>Type trial:</span>
-    {faces.map((f) => <button type="button" data-face={f.key} aria-pressed="false">{f.label}</button>)}
+  <div class="tb-review" aria-label="Style switches" role="region">
+    {switches.map((s) => (
+      <div class="tb-review-row" role="group" aria-label={s.label}>
+        <span>{s.label}:</span>
+        {s.options.map(([key, text]) => <button type="button" data-switch={s.name} data-value={key} aria-pressed="false">{text}</button>)}
+      </div>
+    ))}
   </div>
 </TbLayout>
 
 <script>
-  // The review bar sets the face on the page and keeps it for the rest of the visit.
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.tb-review button')];
-  const choose = (key: string) => {
-    if (key === 'inter') delete document.documentElement.dataset.type;
-    else document.documentElement.dataset.type = key;
-    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.face === key));
-    try { sessionStorage.setItem('tb-type', key); } catch { /* without storage the choice lasts until the page closes */ }
+  // Each switch sets its attribute on <html> and keeps the choice for the rest of the visit.
+  const root = document.documentElement;
+  const groups = new Map<string, HTMLButtonElement[]>();
+  for (const b of document.querySelectorAll<HTMLButtonElement>('.tb-review button')) {
+    const name = b.dataset.switch!;
+    groups.set(name, [...(groups.get(name) ?? []), b]);
+  }
+  const choose = (name: string, value: string) => {
+    const buttons = groups.get(name)!;
+    if (value === buttons[0].dataset.value) delete root.dataset[name];
+    else root.dataset[name] = value;
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.value === value));
+    try { sessionStorage.setItem(`tb-${name}`, value); } catch { /* without storage the choice lasts until the page closes */ }
   };
-  let saved = 'inter';
-  try { saved = sessionStorage.getItem('tb-type') ?? 'inter'; } catch { /* default */ }
-  choose(buttons.some((b) => b.dataset.face === saved) ? saved : 'inter');
-  for (const b of buttons) b.addEventListener('click', () => choose(b.dataset.face!));
+  for (const [name, buttons] of groups) {
+    let saved: string | null = null;
+    try { saved = sessionStorage.getItem(`tb-${name}`); } catch { /* default */ }
+    choose(name, buttons.some((b) => b.dataset.value === saved) ? saved! : buttons[0].dataset.value!);
+    for (const b of buttons) b.addEventListener('click', () => choose(name, b.dataset.value!));
+  }
 </script>
