@@ -1,6 +1,6 @@
 ---
 // The Taylor & Byrne demo (Phase C): a place to try styles. For now the firm name, the hero line, a partner's
-// name and role, and the footer's small print, with switches for the face (C0.2), the blue (C0.3) and the theme.
+// name and role, and the footer's small print, with switches for the face (C0.2) and the blue (C0.3); the theme has its own switch in the header (C1.3).
 // The body sentence, the partner's name, the four sections and the regulatory details are placeholders.
 import TbLayout from '../../../layouts/TbLayout.astro';
 
@@ -16,7 +16,6 @@ const switches = [
   { name: 'preset', label: 'Preset', options: [
     ['single', 'Single blue'], ['oxford', 'Oxford pair'], ['slate', 'Slate pair'], ['royal', 'Royal trio'], ['firm', 'Firm pair'],
   ] },
-  { name: 'theme', label: 'Theme', options: [['light', 'Light'], ['dark', 'Dark']] },
   { name: 'name', label: 'Name', options: [['flat', 'Flat name'], ['deboss', 'Debossed name'], ['blind', 'Blind name']] },
   { name: 'namesize', label: 'Name size', options: [['standard', 'Standard'], ['large', 'Large'], ['largest', 'Largest']] },
   { name: 'pin', label: 'Pinned row', options: [['on', 'Pins'], ['off', 'No pin']] },

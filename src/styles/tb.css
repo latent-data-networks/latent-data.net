@@ -2,7 +2,7 @@
   The Taylor & Byrne demo's styles. Shares no font or colour with LDN's site.
   Every value is a variable, chosen by switches on <html>:
   data-type, the face (C0.2), default Inter; data-blue, the blue (C0.3), default the firm blue #27356B;
-  data-theme, light (paper ground; the blue for headings, labels and rules, as in the stamped look; ink for body text)
+  data-theme (set by the header's switch, C1.3), light (paper ground; the blue for headings, labels and rules, as in the stamped look; ink for body text)
   or dark (the blue as ground; paper for headings and text; light gold for the firm name and rules).
   data-menu, the menu's colour, plain or gold (C1.1); data-press, the menu flat, debossed or blind debossed;
   data-name, the firm's name flat, debossed or blind debossed; data-namesize, its size, standard, large or largest.
@@ -115,9 +115,9 @@ body.tb {
 .tb-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px 40px;
+  gap: 10px 28px;
   max-width: 60rem;
 }
 
@@ -274,6 +274,11 @@ html:not([data-pin='off']) {
     display: inline;
   }
 
+  /* The full name, with the menu and the switch beside it, is held to what a small phone's row can take. */
+  html[data-short='full'] .tb-pin-name {
+    font-size: min(calc(var(--tb-size-body) * 1.3), calc((100vw - 140px) / 10.8));
+  }
+
   /* The boundary between the fixed name and the menu that scrolls past it, as on LDN's site: a short rule pressed
      into the ground, stood upright, shaded on its left and lit on its right, at the same strengths as the debossed
      name, so on the blues the lit edge stays a faint sheen, not a white line. */
@@ -292,6 +297,10 @@ html:not([data-pin='off']) {
 
   .tb-pin-menu {
     order: 2;
+  }
+
+  .tb-pin .tb-theme {
+    order: 3;
   }
 }
 
@@ -348,6 +357,64 @@ html:not([data-pin='off']) {
 .tb-trial-section p {
   margin: 0;
   min-height: 30svh;
+}
+
+/* The light and dark switch: a small round button with a moon in the light theme and a sun in the dark. */
+.tb-theme {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--tb-heading) 45%, transparent);
+  border-radius: 50%;
+  background: none;
+  color: var(--tb-heading);
+  cursor: pointer;
+}
+
+.tb-theme:hover {
+  border-color: var(--tb-heading);
+}
+
+.tb-theme:focus-visible {
+  outline: 2px solid var(--tb-accent);
+  outline-offset: 2px;
+}
+
+.tb-theme-sun,
+html[data-theme='dark'] .tb-theme-moon {
+  display: none;
+}
+
+html[data-theme='dark'] .tb-theme-sun {
+  display: block;
+}
+
+/* In the header: the menu runs up to the switch on wider screens; on phones the switch sits beside the name and the
+   menu takes the line below. */
+.tb-header .tb-menu-clip {
+  margin-left: auto;
+}
+
+@media (max-width: 639.98px) {
+  .tb-header .tb-theme {
+    order: 1;
+    margin-left: auto;
+  }
+
+  .tb-header .tb-menu-clip {
+    order: 2;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+
+.tb-pin .tb-theme {
+  width: 32px;
+  height: 32px;
 }
 
 .tb-holding {

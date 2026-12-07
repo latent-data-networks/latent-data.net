@@ -11,7 +11,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check",
+    "check": "astro check && node tools/check-names.mjs",
     "test:e2e": "playwright test",
     "verify": "npm run check && npm run build && npm run test:e2e",
     "check:docs": "node tools/check_docs.mjs"

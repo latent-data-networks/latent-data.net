@@ -3,6 +3,7 @@
 // except the hero component. Not indexed, and linked from nowhere.
 // The header (C1.1): the firm's name and the menu, as plain labels (the plan's G-9) until there are pages to link to.
 // The pinned row (C1.2): the short name and the menu, shown once the name has scrolled out of view.
+// The light and dark switch (C1.3), in the header and the pinned row; the theme is set in the head, before first paint.
 // The five shortlisted faces, all kept and switchable (C0.2).
 import '@fontsource-variable/inter';
 import '@fontsource-variable/onest';
@@ -27,6 +28,15 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/svg+xml" href={`${base}preview/tb-rkipi4/favicon.svg`} />
     <title>{title}</title>
+    <script is:inline>
+      // The theme before first paint: the visitor's saved choice, or their device's setting.
+      (function () {
+        var theme = null;
+        try { theme = localStorage.getItem('tb-theme'); } catch (e) { /* none */ }
+        if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (theme === 'dark') document.documentElement.dataset.theme = 'dark';
+      })();
+    </script>
   </head>
   <body class="tb">
     <header class="tb-header">
@@ -36,25 +46,35 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
           {menu.map((m) => <li>{m}</li>)}
         </ul>
       </div>
+      <button type="button" class="tb-theme" aria-pressed="false" aria-label="Dark theme">
+        <svg class="tb-theme-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <svg class="tb-theme-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
     </header>
-    <div class="tb-pin" aria-hidden="true">
+    <div class="tb-pin">
       <div class="tb-pin-inner">
-      <p class="tb-pin-name">
+      <p class="tb-pin-name" aria-hidden="true">
         <span class="tb-pin-short">T<span class="tb-amp">&amp;</span>B</span>
         <span class="tb-pin-spaced">T &amp; B</span>
         <span class="tb-pin-full">Taylor &amp; Byrne</span>
       </p>
-      <div class="tb-menu-clip tb-pin-menu">
+      <div class="tb-menu-clip tb-pin-menu" aria-hidden="true">
         <ul class="tb-menu">
           {menu.map((m) => <li>{m}</li>)}
         </ul>
       </div>
+      <button type="button" class="tb-theme" aria-pressed="false" aria-label="Dark theme">
+          <svg class="tb-theme-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <svg class="tb-theme-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
       </div>
     </div>
     <slot />
     <script>
       import { startPin } from '../scripts/tb-pin';
+      import { startTheme } from '../scripts/tb-theme';
       startPin();
+      startTheme();
     </script>
   </body>
 </html>
