@@ -485,3 +485,17 @@ test('the partners are a grid of placeholder cards: one column on phones, severa
     expect(results.violations, theme).toEqual([]);
   }
 });
+
+test('resizing the window keeps the network\'s shape, stretched to the new size, rather than making a new one', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(TB);
+  const shape = () => page.locator('.tb-net').getAttribute('data-shape');
+  await expect.poll(shape).toBe('1');
+  for (let width = 1400; width >= 700; width -= 50) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(30);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(200);
+  expect(await shape()).toBe('1');
+});

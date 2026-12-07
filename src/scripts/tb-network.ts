@@ -123,6 +123,11 @@ export function startNetwork(): void {
     start = performance.now();
     clock = 0;
     resting = false;
+    canvas!.dataset.shape = String(Number(canvas!.dataset.shape ?? 0) + 1);
+  }
+
+  function rescale(fx: number, fy: number) {
+    for (const p of points) { p.hx *= fx; p.x *= fx; p.vx *= fx; p.hy *= fy; p.y *= fy; p.vy *= fy; }
   }
 
   // neighbours within reach, through a grid of cells one reach wide
@@ -271,10 +276,13 @@ export function startNetwork(): void {
     if (!running) draw(reduced);
   }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-blue', 'data-preset', 'data-glow', 'data-points', 'data-lines'] });
 
-  let lastW = 0;
+  // the shape is made once a visit; a resize stretches the same points to the new size, so the network follows the
+  // window's edge rather than jumping to a new shape at each step
   new ResizeObserver(() => {
+    const oldW = W, oldH = H;
     size();
-    if (Math.abs(W - lastW) > 40 || !points.length) { reshape(); lastW = W; }
+    if (!points.length) reshape();
+    else if (oldW && oldH) rescale(W / oldW, H / oldH);
     draw(reduced);
     run();
   }).observe(hero);
