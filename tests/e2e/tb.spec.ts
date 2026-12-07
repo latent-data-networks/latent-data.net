@@ -403,7 +403,7 @@ test('open on a phone, the switches take no more than half the window, and the h
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
 });
 
-test('on wider screens the hero runs up behind the header, its line held steady as the header wraps; on phones it sits below', async ({ page }) => {
+test('on every screen the hero runs up behind the header, its line held steady as the header wraps', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(TB);
   const at = () => page.evaluate(() => ({
@@ -427,8 +427,13 @@ test('on wider screens the hero runs up behind the header, its line held steady 
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(100);
-  const phone = await at();
-  expect(phone.hero).toBeGreaterThanOrEqual(phone.headerEnd - 1);
+  for (const [width, height] of [[390, 844], [320, 568], [600, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(100);
+    const phone = await at();
+    expect(phone.hero, `${width}`).toBeLessThanOrEqual(1);
+    expect(phone.line, `${width}`).toBeGreaterThan(phone.headerEnd);
+  }
 });
 
 test('the footer carries the regulatory details, each marked as a placeholder, and keeps its contrast in both themes', async ({ page }) => {

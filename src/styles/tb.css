@@ -481,36 +481,34 @@ html[data-theme='dark'] .tb-theme-sun {
   pointer-events: none;
 }
 
-/* Wider screens (C2.2, as on LDN's home page): the hero runs up behind the header to the top of the window, so the
-   line is placed against the window and stays put when the header wraps. The header sits above it. Springs above
+/* C2.2, as on LDN's home page but on every screen: the hero runs up behind the header to the top of the window, so
+   the line is placed against the window and stays put when the header wraps. The header sits above it. Springs above
    and below the line set its place, 0.85 to 1, as on LDN's site; on a short window the line still clears the header
    (--tb-header-end, set by the pinned-row script). */
-@media (min-width: 601px) {
-  .tb-header {
-    position: relative;
-    z-index: 1;
-  }
+.tb-header {
+  position: relative;
+  z-index: 1;
+}
 
-  .tb-hero {
-    justify-content: flex-start;
-    min-height: clamp(480px, 78svh, 820px);
-    margin-top: calc(-1 * var(--tb-header-end, 0px));
-    padding-top: 0;
-  }
+.tb-trial > .tb-hero {
+  justify-content: flex-start;
+  min-height: clamp(480px, 78svh, 820px);
+  margin-top: calc(-1 * var(--tb-header-end, 0px));
+  padding-top: 0;
+}
 
-  .tb-hero::before,
-  .tb-hero::after {
-    content: '';
-  }
+.tb-hero::before,
+.tb-hero::after {
+  content: '';
+}
 
-  .tb-hero::before {
-    flex: 0.85;
-    min-height: calc(var(--tb-header-end, 0px) + 24px);
-  }
+.tb-hero::before {
+  flex: 0.85;
+  min-height: calc(var(--tb-header-end, 0px) + 24px);
+}
 
-  .tb-hero::after {
-    flex: 1;
-  }
+.tb-hero::after {
+  flex: 1;
 }
 
 /* The pause control (WCAG 2.2.2), small, at the hero's lower right. */
