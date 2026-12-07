@@ -261,7 +261,13 @@ test('the theme follows the device until chosen, is set before the page paints, 
   await expect(page.getByRole('button', { name: 'Dark theme' }).first()).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('the switch works from the pinned row, and is out of the tab order while the row is hidden', async ({ page }) => {
+test('on wider screens the switch also works from the pinned row, out of the tab order while the row is hidden; on phones the row keeps its room for the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(TB);
+  await page.evaluate(() => scrollTo(0, 600));
+  await expect.poll(() => page.locator('.tb-pin').evaluate((e) => getComputedStyle(e).visibility)).toBe('visible');
+  expect(await page.locator('.tb-pin .tb-theme').evaluate((e) => getComputedStyle(e).display)).toBe('none');
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(TB);
   const pinToggle = page.locator('.tb-pin .tb-theme');
   expect(await pinToggle.evaluate((e) => getComputedStyle(e).visibility)).toBe('hidden');
@@ -272,4 +278,20 @@ test('the switch works from the pinned row, and is out of the tab order while th
   await expect(page.locator('header .tb-theme')).toHaveAttribute('aria-pressed', 'true');
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations).toEqual([]);
+});
+
+test('the switch leaves the menu where it was: at the end of the line on wider screens, under the name from the left when it wraps, and the header no taller', async ({ page }) => {
+  for (const width of [320, 390, 700, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(TB);
+    const r = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      return { header: box('.tb-header'), firm: box('header .tb-firm'), menu: box('header .tb-menu-clip') };
+    });
+    const wraps = r.menu.top > r.firm.bottom - 1;
+    if (wraps) expect(Math.round(r.menu.left), `${width}`).toBe(Math.round(r.header.left));
+    else expect(Math.round(r.menu.right), `${width}`).toBe(Math.round(r.header.right));
+    // the name's line is the name's own height: the switch adds nothing to it
+    expect(Math.round(r.firm.top), `${width}`).toBe(Math.round(r.header.top));
+  }
 });
