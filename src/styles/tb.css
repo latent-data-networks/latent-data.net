@@ -41,9 +41,9 @@
   --tb-size-hero: clamp(44px, 27.66px + 4.19vw, 88px);
   --tb-size-name: clamp(24px, 21.77px + 0.571vw, 30px);
   --tb-size-firm: clamp(20px, 18.51px + 0.381vw, 24px);
-  /* The firm's name at its larger sizes is also held to the width left beside the theme switch, so it never wraps:
+  /* The firm's name at its larger sizes is also held to the width left of the theme switch, so it never wraps:
      the widest face, Lexend, sets it about 10.8 em long. */
-  --tb-firm-fit: calc((100vw - 98px) / 10.9);
+  --tb-firm-fit: calc((100vw - 84px) / 10.9);
   --tb-size-body: clamp(17px, 16.26px + 0.19vw, 19px);
   --tb-size-label: clamp(14px, 13.63px + 0.095vw, 15px);
   --tb-size-small: clamp(13px, 12.63px + 0.095vw, 14px);
@@ -355,27 +355,31 @@ html:not([data-pin='off']) {
   min-height: 30svh;
 }
 
-/* The light and dark switch: a small round button with a moon in the light theme and a sun in the dark. */
+/* The light and dark switch: a small moon or sun at the top right, as on most sites, with no frame. Its target is
+   32 px, above WCAG 2.2's 24 px minimum. In the header it is placed at the right edge in the name's line, outside the
+   flow, so the header keeps its height and the menu wraps as it did; the header keeps room for it on the right. */
 .tb-theme {
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   margin: 0;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--tb-heading) 45%, transparent);
-  border-radius: 50%;
+  border: 0;
+  border-radius: 4px;
   background: none;
   color: var(--tb-heading);
+  opacity: 0.8;
   cursor: pointer;
 }
 
 .tb-theme:hover {
-  border-color: var(--tb-heading);
+  opacity: 1;
 }
 
 .tb-theme:focus-visible {
+  opacity: 1;
   outline: 2px solid var(--tb-accent);
   outline-offset: 2px;
 }
@@ -389,37 +393,15 @@ html[data-theme='dark'] .tb-theme-sun {
   display: block;
 }
 
-/* In the header the switch sits beside the name, so the menu keeps its place: at the end of the line on wider
-   screens, and under the name, from the left, when it wraps. The switch's margins hold it within the name's line, so
-   the header is no taller for it. */
-.tb-brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+.tb-header {
+  position: relative;
+  padding-right: 36px;
 }
 
 .tb-header .tb-theme {
-  margin-block: -8px;
-}
-
-@media (max-width: 639.98px) {
-  :root {
-    --tb-firm-fit: calc((100vw - 88px) / 10.9);
-  }
-
-  .tb-brand {
-    gap: 10px;
-  }
-
-  .tb-header .tb-theme {
-    width: 30px;
-    height: 30px;
-  }
-}
-
-.tb-pin .tb-theme {
-  width: 32px;
-  height: 32px;
+  position: absolute;
+  top: calc(var(--tb-size-firm) * 0.75 - 16px);
+  right: 0;
 }
 
 /* On phones the pinned row keeps its room for the menu, and the switch is the one beside the name in the header. */

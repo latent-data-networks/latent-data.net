@@ -280,17 +280,21 @@ test('on wider screens the switch also works from the pinned row, out of the tab
   expect(results.violations).toEqual([]);
 });
 
-test('the switch leaves the menu where it was: at the end of the line on wider screens, under the name from the left when it wraps, and the header no taller', async ({ page }) => {
+test('the switch sits at the top right, level with the name; the menu ends beside it on wider screens and wraps under the name from the left, the header no taller', async ({ page }) => {
   for (const width of [320, 390, 700, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(TB);
     const r = await page.evaluate(() => {
       const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
-      return { header: box('.tb-header'), firm: box('header .tb-firm'), menu: box('header .tb-menu-clip') };
+      return { header: box('.tb-header'), firm: box('header .tb-firm'), menu: box('header .tb-menu-clip'), toggle: box('header .tb-theme') };
     });
     const wraps = r.menu.top > r.firm.bottom - 1;
     if (wraps) expect(Math.round(r.menu.left), `${width}`).toBe(Math.round(r.header.left));
-    else expect(Math.round(r.menu.right), `${width}`).toBe(Math.round(r.header.right));
+    else expect(r.menu.right, `${width}`).toBeLessThanOrEqual(r.toggle.left);
+    // the switch: at the header's right edge, centred on the name's line, and small
+    expect(Math.round(r.toggle.right), `${width}`).toBe(Math.round(r.header.right));
+    expect(Math.abs((r.toggle.top + r.toggle.bottom) / 2 - (r.firm.top + r.firm.bottom) / 2), `${width}`).toBeLessThanOrEqual(2);
+    expect(r.toggle.width, `${width}`).toBeLessThanOrEqual(32);
     // the name's line is the name's own height: the switch adds nothing to it
     expect(Math.round(r.firm.top), `${width}`).toBe(Math.round(r.header.top));
   }
