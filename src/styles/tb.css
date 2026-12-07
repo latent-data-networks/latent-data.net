@@ -4,6 +4,7 @@
   data-type, the face (C0.2), default Inter; data-blue, the blue (C0.3), default the firm blue #27356B;
   data-theme, light (paper ground; the blue for headings, labels and rules, as in the brief's stamped look; ink for body text)
   or dark (the blue as ground; paper for headings and text; light gold for the firm name and rules).
+  data-menu, the menu plain or in gold foil (C1.1); data-light, the side the light falls from (G-6), for the foil.
   data-preset, a family of blues in four roles, overriding the single blue: the dark ground, light-theme headings,
   the light-theme accent (firm name, rules) and dark-theme surfaces (the footer band). Default: one blue in every role.
   Every text pair passes WCAG 2.2 AA (4.5:1) with every blue and preset in both themes; the lowest is cobalt's
@@ -24,6 +25,14 @@
   --tb-footer-ground: transparent;
   --tb-footer-pad: 1rem 0 0;
   --tb-font: 'Inter Variable', system-ui, sans-serif;
+
+  /* Gold foil, light theme: a darker gold, every stop at least 4.65:1 on the paper. */
+  --tb-foil-base: #6e5018;
+  --tb-foil-light: #8a6420;
+  --tb-foil-lift: rgb(255 255 255 / 0.3);
+  --tb-foil-shade: rgb(60 40 10 / 0.35);
+  --tb-light-angle: 135deg;
+  --tb-light-x: -1;
 
   /* The type scale (C0.4), from 390 px wide to 1440 px, straight between. Order and steps at 390 px:
      hero 44 > partner name 24 (1.83) > firm name 20, spaced capitals (1.20) > body 17 (1.18)
@@ -55,7 +64,17 @@ html[data-preset='slate'] { --tb-b-ground: #1e2d44; --tb-b-head: #1e2d44; --tb-b
 html[data-preset='royal'] { --tb-b-ground: #09152e; --tb-b-head: #1d3c78; --tb-b-accent: #23439a; --tb-b-surface: #1d3c78; }
 html[data-preset='firm'] { --tb-b-ground: #1b2a4a; --tb-b-head: #1b2a4a; --tb-b-accent: #27356b; --tb-b-surface: #27356b; }
 
+html[data-light='right'] {
+  --tb-light-angle: 225deg;
+  --tb-light-x: 1;
+}
+
 html[data-theme='dark'] {
+  /* Gold foil, dark theme: the brief's light gold, every stop at least 5.31:1 on every blue. */
+  --tb-foil-base: #e8c27a;
+  --tb-foil-light: #f3d99b;
+  --tb-foil-lift: rgb(255 255 255 / 0.2);
+  --tb-foil-shade: rgb(0 0 0 / 0.5);
   --tb-ground: var(--tb-b-ground);
   --tb-footer-ground: var(--tb-b-surface);
   --tb-footer-pad: 1rem 1.25rem;
@@ -88,6 +107,67 @@ body.tb {
   line-height: 1.5;
 }
 
+/* The header: the firm's name, and the menu, the brief's spaced capitals with centred dots between items. */
+.tb-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 40px;
+  max-width: 60rem;
+}
+
+/* Every item carries its dot before it; the list is drawn a dot's width to the left inside a clipping box, so the
+   dot that would start each line is hidden, whether the menu runs on one line or wraps. */
+.tb-menu-clip {
+  overflow: hidden;
+  padding: 2px 2px 2px 0;
+  font-size: var(--tb-size-label);
+}
+
+.tb-menu {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 0 -1.4em;
+  padding: 0;
+  list-style: none;
+  color: var(--tb-heading);
+  font-size: var(--tb-size-label);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tb-menu li::before {
+  content: '·';
+  display: inline-block;
+  width: 1.4em;
+  text-align: center;
+}
+
+/* Gold foil: a metallic sweep lit from the chosen side, with a fine lifted edge towards the light and a shade
+   away from it. The flat base colour stays underneath for browsers without background-clip: text. */
+html[data-menu='foil'] .tb-menu {
+  color: var(--tb-foil-base);
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  html[data-menu='foil'] .tb-menu li {
+    background: linear-gradient(var(--tb-light-angle), var(--tb-foil-base) 0%, var(--tb-foil-light) 45%, var(--tb-foil-base) 60%, var(--tb-foil-light) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    /* drop-shadow follows the foil's own shape, where text-shadow would show through the transparent fill */
+    filter:
+      drop-shadow(calc(var(--tb-light-x) * 0.5px) -0.5px 0 var(--tb-foil-lift))
+      drop-shadow(calc(var(--tb-light-x) * -0.6px) 0.8px 0 var(--tb-foil-shade));
+  }
+
+  html[data-menu='foil'] .tb-menu li::before {
+    -webkit-text-fill-color: var(--tb-foil-base);
+  }
+}
+
 .tb-holding {
   max-width: 40rem;
 }
@@ -99,7 +179,7 @@ body.tb {
   padding-bottom: 32px;
 }
 
-.tb-trial-firm {
+.tb-firm {
   margin: 0;
   color: var(--tb-accent);
   font-size: var(--tb-size-firm);
@@ -110,7 +190,7 @@ body.tb {
 
 .tb-trial-hero {
   color: var(--tb-heading);
-  margin: 0.5em 0 0.4em;
+  margin: 0.45em 0 0.4em;
   font-size: var(--tb-size-hero);
   font-weight: 400;
   line-height: 1.05;
@@ -172,6 +252,15 @@ body.tb {
   background: var(--tb-ink);
   color: var(--tb-ground);
   font: 500 14px/1.3 system-ui, sans-serif;
+}
+
+.tb-review summary {
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+.tb-review[open] summary {
+  margin-bottom: 4px;
 }
 
 .tb-review-row {

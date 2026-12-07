@@ -1,9 +1,15 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { pages } from './helpers';
 
 // The Taylor & Byrne demo: its own page, hidden, sharing nothing visual with LDN's site.
 const TB = './preview/tb-rkipi4/';
+
+// The page with its switches open, as on a wider screen
+async function openPage(page: Page) {
+  await page.goto(TB);
+  await page.evaluate(() => { document.querySelector<HTMLDetailsElement>('.tb-review')!.open = true; });
+}
 
 test('the T&B page is not indexed, and no LDN page links to it', async ({ page }) => {
   await page.goto(TB);
@@ -43,7 +49,7 @@ test('the T&B page scrolls only as far as its content, and has no WCAG 2.2 AA fa
 });
 
 test('the type trial switches the page between the five faces, each served from the site', async ({ page }) => {
-  await page.goto(TB);
+  await openPage(page);
   const family = () => page.locator('.tb-trial-hero').evaluate((e) => getComputedStyle(e).fontFamily);
   for (const [label, face] of [['Onest', 'Onest Variable'], ['Host Grotesk', 'Host Grotesk Variable'], ['Sora', 'Sora Variable'], ['Lexend', 'Lexend Variable'], ['Inter', 'Inter Variable']]) {
     await page.getByRole('button', { name: label }).click();
@@ -55,7 +61,7 @@ test('the type trial switches the page between the five faces, each served from 
 });
 
 test('the blue and theme switches recolour the page, and every blue passes WCAG 2.2 AA in both themes', async ({ page }) => {
-  await page.goto(TB);
+  await openPage(page);
   const ground = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
   const blues = ['Firm blue', 'Brief navy', 'Deep navy', 'Oxford', 'Prussian', 'Ink blue', 'Steel navy', 'Royal', 'Cobalt'];
   const seen = new Set<string>();
@@ -74,14 +80,14 @@ test('the blue and theme switches recolour the page, and every blue passes WCAG 
   await page.getByRole('button', { name: 'Light', exact: true }).click();
   await page.getByRole('button', { name: 'Oxford', exact: true }).click();
   const colour = (sel: string) => page.locator(sel).evaluate((e) => getComputedStyle(e).color);
-  for (const sel of ['.tb-trial-firm', '.tb-trial-hero', '.tb-trial-name', '.tb-trial-role']) expect(await colour(sel)).toBe('rgb(0, 33, 71)');
+  for (const sel of ['.tb-firm', '.tb-trial-hero', '.tb-trial-name', '.tb-trial-role']) expect(await colour(sel)).toBe('rgb(0, 33, 71)');
   expect(await colour('.tb-trial-footer')).not.toBe('rgb(0, 33, 71)');
   await page.getByRole('button', { name: 'Light', exact: true }).click();
   expect(await ground()).toBe('rgb(240, 239, 236)');
 });
 
 test('each preset sets its family of blues in their roles, passing WCAG 2.2 AA in both themes', async ({ page }) => {
-  await page.goto(TB);
+  await openPage(page);
   const presets: [string, string, string, string][] = [
     // name, dark ground, light headings, light accent
     ['Oxford pair', 'rgb(0, 33, 71)', 'rgb(0, 33, 71)', 'rgb(0, 49, 83)'],
@@ -95,7 +101,7 @@ test('each preset sets its family of blues in their roles, passing WCAG 2.2 AA i
     await page.getByRole('button', { name, exact: true }).click();
     await page.getByRole('button', { name: 'Light', exact: true }).click();
     expect(await colour('.tb-trial-hero')).toBe(head);
-    expect(await colour('.tb-trial-firm')).toBe(accent);
+    expect(await colour('.tb-firm')).toBe(accent);
     expect((await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()).violations, `${name}, light`).toEqual([]);
     await page.getByRole('button', { name: 'Dark', exact: true }).click();
     expect(await ground()).toBe(dark);
@@ -108,8 +114,8 @@ test('each preset sets its family of blues in their roles, passing WCAG 2.2 AA i
 });
 
 test('the type scale steps clearly from role to role at 390 px and 1440 px, the same in every face', async ({ page }) => {
-  await page.goto(TB);
-  const roles = ['.tb-trial-hero', '.tb-trial-name', '.tb-trial-firm', '.tb-trial-body', '.tb-trial-role', '.tb-trial-footer'];
+  await openPage(page);
+  const roles = ['.tb-trial-hero', '.tb-trial-name', '.tb-firm', '.tb-trial-body', '.tb-trial-role', '.tb-trial-footer'];
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const face of ['Inter', 'Onest', 'Host Grotesk', 'Sora', 'Lexend']) {
@@ -122,6 +128,39 @@ test('the type scale steps clearly from role to role at 390 px and 1440 px, the 
       // each role at least 15% larger than the next, but for small print, which is smaller and in sentence case under capitals
       for (let i = 0; i < 4; i++) expect(looks[i].size / looks[i + 1].size, `${face} ${width}: ${roles[i]}`).toBeGreaterThanOrEqual(1.15);
       expect(looks[4].size).toBeGreaterThan(looks[5].size);
+    }
+  }
+});
+
+test('the header carries the firm name and the menu; the switches start closed on phones and open on wider screens', async ({ page, isMobile }) => {
+  await page.goto(TB);
+  await expect(page.locator('header .tb-firm')).toHaveText('Taylor & Byrne');
+  await expect(page.locator('.tb-menu li')).toHaveText(['Expertise', 'People', 'Insights', 'Contact']);
+  expect(await page.locator('.tb-review').evaluate((d: HTMLDetailsElement) => d.open)).toBe(!isMobile);
+  // on a phone the header fits the width, with nothing running off the side
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('the gold foil menu passes contrast in both themes, on every blue, lit from either side', async ({ page }) => {
+  await openPage(page);
+  await page.getByRole('button', { name: 'Gold foil', exact: true }).click();
+  const base = () => page.locator('.tb-menu li').first().evaluate((e) => getComputedStyle(e).backgroundImage);
+  for (const side of ['Upper left', 'Upper right']) {
+    await page.getByRole('button', { name: side, exact: true }).click();
+    expect(await base()).toContain(side === 'Upper left' ? '135deg' : '225deg');
+    for (const theme of ['Light', 'Dark']) {
+      await page.getByRole('button', { name: theme, exact: true }).click();
+      for (const blue of ['Firm blue', 'Cobalt', 'Deep navy']) {
+        await page.getByRole('button', { name: blue, exact: true }).click();
+        // the flat base under the foil, which a browser without background-clip shows
+        const flat = await page.locator('.tb-menu').evaluate((e) => getComputedStyle(e).color);
+        const ground = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+        const ratio = await page.evaluate(([a, b]) => {
+          const lum = (c: string) => { const v = c.match(/\d+/g)!.slice(0, 3).map((n) => { const x = +n / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+          const [l1, l2] = [lum(a), lum(b)].sort((x, y) => y - x); return (l1 + 0.05) / (l2 + 0.05);
+        }, [flat, ground]);
+        expect(ratio, `${side}, ${theme}, ${blue}`).toBeGreaterThanOrEqual(4.5);
+      }
     }
   }
 });

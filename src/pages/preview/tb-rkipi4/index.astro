@@ -17,11 +17,12 @@ const switches = [
     ['single', 'Single blue'], ['oxford', 'Oxford pair'], ['slate', 'Slate pair'], ['royal', 'Royal trio'], ['firm', 'Firm pair'],
   ] },
   { name: 'theme', label: 'Theme', options: [['light', 'Light'], ['dark', 'Dark']] },
+  { name: 'menu', label: 'Menu', options: [['plain', 'Plain'], ['foil', 'Gold foil']] },
+  { name: 'light', label: 'Light from', options: [['left', 'Upper left'], ['right', 'Upper right']] },
 ];
 ---
 <TbLayout title="Taylor & Byrne">
   <main class="tb-trial">
-    <p class="tb-trial-firm">Taylor &amp; Byrne</p>
     <h1 class="tb-trial-hero">Navigating complexity</h1>
     <p class="tb-trial-body">A London firm advising families, owners and businesses through the moments that matter most.</p>
     <div class="tb-trial-partner">
@@ -33,14 +34,15 @@ const switches = [
       <p>Registered office: [placeholder]. Complaints · Costs</p>
     </footer>
   </main>
-  <div class="tb-review" aria-label="Style switches" role="region">
+  <details class="tb-review">
+    <summary>Style switches</summary>
     {switches.map((s) => (
       <div class="tb-review-row" role="group" aria-label={s.label}>
         <span>{s.label}:</span>
         {s.options.map(([key, text]) => <button type="button" data-switch={s.name} data-value={key} aria-pressed="false">{text}</button>)}
       </div>
     ))}
-  </div>
+  </details>
 </TbLayout>
 
 <script>
@@ -70,4 +72,12 @@ const switches = [
     });
   }
   if (root.dataset.preset) for (const o of groups.get('blue')!) o.setAttribute('aria-pressed', 'false');
+
+  // The switches start open on wider screens and closed on phones, where they would cover much of the page;
+  // once opened or closed, they stay that way for the visit.
+  const panel = document.querySelector<HTMLDetailsElement>('.tb-review')!;
+  let open: string | null = null;
+  try { open = sessionStorage.getItem('tb-switches'); } catch { /* default */ }
+  panel.open = open ? open === 'open' : matchMedia('(min-width: 768px)').matches;
+  panel.addEventListener('toggle', () => { try { sessionStorage.setItem('tb-switches', panel.open ? 'open' : 'closed'); } catch { /* the visit only */ } });
 </script>
