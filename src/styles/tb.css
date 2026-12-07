@@ -2,10 +2,11 @@
   The Taylor & Byrne demo's styles. Shares no font or colour with LDN's site.
   Every value is a variable, chosen by switches on <html>:
   data-type, the face (C0.2), default Inter; data-blue, the blue (C0.3), default the firm blue #27356B;
-  data-theme, light (paper ground; the blue for headings, labels and rules, as in the brief's stamped look; ink for body text)
+  data-theme, light (paper ground; the blue for headings, labels and rules, as in the stamped look; ink for body text)
   or dark (the blue as ground; paper for headings and text; light gold for the firm name and rules).
   data-menu, the menu's colour, plain or gold (C1.1); data-press, the menu flat, debossed or blind debossed;
   data-name, the firm's name flat, debossed or blind debossed; data-namesize, its size, standard, large or largest.
+  data-pin, whether the compact row pins (C1.2); data-short, its name: T&B, T & B or the full name.
   data-preset, a family of blues in four roles, overriding the single blue: the dark ground, light-theme headings,
   the light-theme accent (firm name, rules) and dark-theme surfaces (the footer band). Default: one blue in every role.
   Every text pair passes WCAG 2.2 AA (4.5:1) with every blue and preset in both themes; the lowest is cobalt's
@@ -47,7 +48,7 @@
   --tb-x-height: 0.55;
 }
 
-/* The blues: the brief's three (stamped firm blue; the Design Concept's navy and dark ground), then six more. */
+/* The blues: three from the design brief (the stamped firm blue; a navy and a dark ground), then six more. */
 html[data-blue='brief'] { --tb-blue: #1e2d44; }
 html[data-blue='deep'] { --tb-blue: #09152e; }
 html[data-blue='oxford'] { --tb-blue: #002147; }
@@ -102,7 +103,7 @@ body.tb {
   line-height: 1.5;
 }
 
-/* The header: the firm's name, and the menu, the brief's spaced capitals with centred dots between items. */
+/* The header: the firm's name, and the menu in spaced capitals with centred dots between items. */
 .tb-header {
   display: flex;
   flex-wrap: wrap;
@@ -151,25 +152,159 @@ html[data-menu='gold'] .tb-menu {
    The name is a logotype, so WCAG sets it no contrast minimum; the menu is text, so blind deboss there falls below
    it, and is offered to compare only. */
 html[data-name='deboss'] .tb-firm,
+html[data-name='deboss'] .tb-pin-name,
 html[data-press='deboss'] .tb-menu {
   text-shadow: 0 -1px 0 rgb(0 0 0 / 0.28), 0 1px 0 rgb(255 255 255 / 0.75);
 }
 
 html[data-name='blind'] .tb-firm,
+html[data-name='blind'] .tb-pin-name,
 html[data-press='blind'] .tb-menu {
   color: color-mix(in srgb, var(--tb-ground) 88%, black);
   text-shadow: 0 -1px 0 rgb(0 0 0 / 0.22), 0 1px 0 rgb(255 255 255 / 0.85);
 }
 
 html[data-theme='dark'][data-name='deboss'] .tb-firm,
+html[data-theme='dark'][data-name='deboss'] .tb-pin-name,
 html[data-theme='dark'][data-press='deboss'] .tb-menu {
   text-shadow: 0 -1px 0 rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 255 255 / 0.14);
 }
 
 html[data-theme='dark'][data-name='blind'] .tb-firm,
+html[data-theme='dark'][data-name='blind'] .tb-pin-name,
 html[data-theme='dark'][data-press='blind'] .tb-menu {
   color: color-mix(in srgb, var(--tb-ground) 82%, black);
   text-shadow: 0 -1px 0 rgb(0 0 0 / 0.55), 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+/* The pinned row: fixed to the top, opaque, with a solid rule beneath. It fades in once the name has left view;
+   links and focus stop below it (scroll-padding-top). On narrow screens the menu scrolls sideways within the row,
+   faded at the ends, taking whatever width the name leaves. */
+.tb-pin {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 52px;
+  box-sizing: border-box;
+  padding: 0 max(24px, 6vw);
+  background-color: var(--tb-ground);
+  border-bottom: 1px solid var(--tb-accent);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+html.tb-pinned:not([data-pin='off']) .tb-pin {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+}
+
+html:not([data-pin='off']) {
+  scroll-padding-top: 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-pin,
+  html.tb-pinned:not([data-pin='off']) .tb-pin {
+    transform: none;
+    transition: none;
+  }
+}
+
+.tb-pin-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: 60rem;
+  height: 100%;
+}
+
+.tb-pin-name {
+  flex: none;
+  margin: 0;
+  color: var(--tb-accent);
+  font-size: var(--tb-size-label);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+/* The ampersand in T&B takes a hair more room than the letters either side. */
+.tb-amp {
+  margin: 0 0.04em;
+}
+
+.tb-pin-spaced,
+.tb-pin-full,
+html[data-short='spaced'] .tb-pin-short,
+html[data-short='full'] .tb-pin-short {
+  display: none;
+}
+
+html[data-short='spaced'] .tb-pin-spaced,
+html[data-short='full'] .tb-pin-full {
+  display: inline;
+}
+
+.tb-pin-menu {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* A fade at whichever end has more menu beyond it. */
+.tb-pin-menu.more-before {
+  mask-image: linear-gradient(to right, transparent 0, black 16px);
+}
+
+.tb-pin-menu.more-after {
+  mask-image: linear-gradient(to left, transparent 0, black 20px);
+}
+
+.tb-pin-menu.more-before.more-after {
+  mask-image: linear-gradient(to right, transparent 0, black 16px, black calc(100% - 20px), transparent);
+}
+
+.tb-pin-menu::-webkit-scrollbar {
+  display: none;
+}
+
+/* One line here: the menu sits at the right while it fits and scrolls from its start when it does not, and the
+   first item's dot is dropped. */
+.tb-pin-menu .tb-menu {
+  flex-wrap: nowrap;
+  width: max-content;
+  margin: 0 0 0 auto;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+
+.tb-pin-menu li:first-child::before {
+  display: none;
+}
+
+/* The placeholder sections, so the page scrolls. */
+.tb-trial-section {
+  margin-top: 3rem;
+}
+
+.tb-trial-section h2 {
+  margin: 0 0 0.3em;
+  color: var(--tb-heading);
+  font-size: var(--tb-size-name);
+  font-weight: 600;
+}
+
+.tb-trial-section p {
+  margin: 0;
+  min-height: 30svh;
 }
 
 .tb-holding {

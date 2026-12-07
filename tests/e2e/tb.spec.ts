@@ -135,7 +135,7 @@ test('the type scale steps clearly from role to role at 390 px and 1440 px, the 
 test('the header carries the firm name and the menu; the switches start closed on phones and open on wider screens', async ({ page, isMobile }) => {
   await page.goto(TB);
   await expect(page.locator('header .tb-firm')).toHaveText('Taylor & Byrne');
-  await expect(page.locator('.tb-menu li')).toHaveText(['Expertise', 'People', 'Insights', 'Contact']);
+  await expect(page.locator('header .tb-menu li')).toHaveText(['Home', 'The Firm', 'Services', 'Contact Us', 'Find Us']);
   expect(await page.locator('.tb-review').evaluate((d: HTMLDetailsElement) => d.open)).toBe(!isMobile);
   // on a phone the header fits the width, with nothing running off the side
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -143,8 +143,8 @@ test('the header carries the firm name and the menu; the switches start closed o
 
 test('the name and menu treatments switch; the menu keeps its contrast in gold and debossed, in both themes', async ({ page }) => {
   await openPage(page);
-  const shadow = (sel: string) => page.locator(sel).evaluate((e) => getComputedStyle(e).textShadow);
-  for (const [button, sel] of [['Debossed name', '.tb-firm'], ['Blind name', '.tb-firm'], ['Debossed menu', '.tb-menu'], ['Blind menu', '.tb-menu']]) {
+  const shadow = (sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).textShadow);
+  for (const [button, sel] of [['Debossed name', '.tb-firm'], ['Blind name', '.tb-firm'], ['Debossed menu', 'header .tb-menu'], ['Blind menu', 'header .tb-menu']]) {
     await page.getByRole('button', { name: button, exact: true }).click();
     expect(await shadow(sel), button).toContain('-1px');
   }
@@ -181,5 +181,50 @@ test('the firm name grows at each size, stays clear of the partner name, and nev
       expect(h, `${s} at ${width}`).toBeLessThan(2);
       if (s !== 'Standard' && width !== 320) expect(firm / (await size('.tb-trial-name')), `${s} at ${width}`).toBeGreaterThanOrEqual(1.15);
     }
+  }
+});
+
+test('the header pins once the firm name leaves view, without moving the page, and fits the width', async ({ page }) => {
+  await openPage(page);
+  const pinned = () => page.evaluate(() => getComputedStyle(document.querySelector('.tb-pin')!).visibility === 'visible');
+  expect(await pinned()).toBe(false);
+  const top = await page.locator('.tb-trial-hero').evaluate((e) => e.getBoundingClientRect().top + scrollY);
+  await page.evaluate(() => scrollTo(0, 400));
+  await expect.poll(pinned).toBe(true);
+  // nothing below moved when the row appeared
+  expect(await page.locator('.tb-trial-hero').evaluate((e) => e.getBoundingClientRect().top + scrollY)).toBe(top);
+  // the row is opaque, with links and focus stopping below it
+  expect(await page.locator('.tb-pin').evaluate((e) => getComputedStyle(e).backgroundColor)).not.toContain('0)');
+  expect(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop))).toBeGreaterThanOrEqual(await page.locator('.tb-pin').evaluate((e) => e.getBoundingClientRect().height));
+  // back at the top, the row goes
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect.poll(pinned).toBe(false);
+  // switched off, it never shows
+  await page.getByRole('button', { name: 'No pin', exact: true }).click();
+  await page.evaluate(() => scrollTo(0, 400));
+  await page.waitForTimeout(400);
+  expect(await pinned()).toBe(false);
+});
+
+test('the pinned row shows T&B, T & B or the full name, and never runs off the side', async ({ page }) => {
+  await openPage(page);
+  await page.evaluate(() => scrollTo(0, 400));
+  const shown = () => page.locator('.tb-pin-name').evaluate((e) => (e as HTMLElement).innerText.trim());
+  for (const [button, text] of [['T&B', 'T&B'], ['T & B', 'T & B'], ['Full name', 'TAYLOR & BYRNE']]) {
+    await page.getByRole('button', { name: button, exact: true }).click();
+    expect(await shown()).toBe(text);
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      // let the resize settle: layout, then the observer that marks the menu's faded ends
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      const r = await page.locator('.tb-pin').evaluate((e) => ({ right: e.getBoundingClientRect().right, name: e.querySelector('.tb-pin-name')!.getBoundingClientRect().right, menu: e.querySelector('.tb-pin-menu')!.getBoundingClientRect() }));
+      expect(r.right, `${button} at ${width}`).toBeLessThanOrEqual(width);
+      expect(r.menu.left, `${button} at ${width}`).toBeGreaterThanOrEqual(r.name);
+      expect(r.menu.right, `${button} at ${width}`).toBeLessThanOrEqual(width);
+      // at rest the menu's start is unfaded; where it runs on, its far end fades
+      await expect.poll(() => page.locator('.tb-pin-menu').evaluate((e) => e.classList.contains('more-before')), `${button} at ${width}`).toBe(false);
+      await expect.poll(() => page.locator('.tb-pin-menu').evaluate((e) => e.classList.contains('more-after') === e.scrollWidth > e.clientWidth + 1), `${button} at ${width}`).toBe(true);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
   }
 });

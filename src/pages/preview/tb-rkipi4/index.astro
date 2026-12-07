@@ -1,7 +1,7 @@
 ---
 // The Taylor & Byrne demo (Phase C): a place to try styles. For now the firm name, the hero line, a partner's
 // name and role, and the footer's small print, with switches for the face (C0.2), the blue (C0.3) and the theme.
-// The body sentence, the partner's name and the regulatory details are placeholders.
+// The body sentence, the partner's name, the four sections and the regulatory details are placeholders.
 import TbLayout from '../../../layouts/TbLayout.astro';
 
 // Each switch sets one data attribute on <html>; the first option of each is the default.
@@ -19,6 +19,8 @@ const switches = [
   { name: 'theme', label: 'Theme', options: [['light', 'Light'], ['dark', 'Dark']] },
   { name: 'name', label: 'Name', options: [['flat', 'Flat name'], ['deboss', 'Debossed name'], ['blind', 'Blind name']] },
   { name: 'namesize', label: 'Name size', options: [['standard', 'Standard'], ['large', 'Large'], ['largest', 'Largest']] },
+  { name: 'pin', label: 'Pinned row', options: [['on', 'Pins'], ['off', 'No pin']] },
+  { name: 'short', label: 'Short name', options: [['closed', 'T&B'], ['spaced', 'T & B'], ['full', 'Full name']] },
   { name: 'menu', label: 'Menu', options: [['plain', 'Plain'], ['gold', 'Gold']] },
   { name: 'press', label: 'Menu press', options: [['flat', 'Flat menu'], ['deboss', 'Debossed menu'], ['blind', 'Blind menu']] },
 ];
@@ -31,6 +33,12 @@ const switches = [
       <p class="tb-trial-name">Partner Name</p>
       <p class="tb-trial-role">Partner, Family Law</p>
     </div>
+    {['The Firm', 'Services', 'Contact Us', 'Find Us'].map((h) => (
+      <section class="tb-trial-section">
+        <h2>{h}</h2>
+        <p>[Placeholder section, so the page is long enough to scroll and the header can pin.]</p>
+      </section>
+    ))}
     <footer class="tb-trial-footer">
       <p>Taylor &amp; Byrne LLP is authorised and regulated by the Solicitors Regulation Authority, SRA number [placeholder].</p>
       <p>Registered office: [placeholder]. Complaints · Costs</p>
