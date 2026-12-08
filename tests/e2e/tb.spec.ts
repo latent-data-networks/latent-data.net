@@ -14,6 +14,13 @@ async function setTheme(page: Page, theme: string) {
 
 // The page with its switches open, as on a wider screen, and the hero's network paused, so the tests of the switches
 // do not share the processor with it
+// The page opens on the LDN owner's starting values; the tests below start from each switch's base (its first option)
+// unless they set their own, and one test checks the starting values themselves.
+const BASES = { type: 'inter', hero: 'sans', blue: 'firm', preset: 'single', name: 'flat', namesize: 'standard', glow: 'subtle', points: 'standard', lines: 'faint', motion: 'moving', pin: 'on', short: 'closed', menu: 'plain', press: 'flat' };
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript((b) => { for (const [k, v] of Object.entries(b)) if (!sessionStorage.getItem(`tb-${k}`)) sessionStorage.setItem(`tb-${k}`, v); }, BASES);
+});
+
 async function openPage(page: Page) {
   await page.goto(TB);
   await page.evaluate(() => { document.querySelector<HTMLDetailsElement>('.tb-review')!.open = true; });
@@ -88,11 +95,12 @@ test('the blue and theme switches recolour the page, and every blue passes WCAG 
     }
   }
   expect(seen.size).toBe(blues.length);
-  // in the light theme the headline, partner name and role take the blue; the small print does not
+  // in the light theme the name, partner name and role take the blue; the hero line is in ink; the small print is neither
   await setTheme(page, 'Light');
   await page.getByRole('button', { name: 'Oxford', exact: true }).click();
   const colour = (sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).color);
-  for (const sel of ['.tb-firm', '.tb-trial-hero', '.tb-trial-name', '.tb-trial-role']) expect(await colour(sel)).toBe('rgb(0, 33, 71)');
+  for (const sel of ['.tb-firm', '.tb-trial-name', '.tb-trial-role']) expect(await colour(sel)).toBe('rgb(0, 33, 71)');
+  expect(await colour('.tb-trial-hero')).toBe('rgb(27, 34, 48)');
   expect(await colour('.tb-footer')).not.toBe('rgb(0, 33, 71)');
   await setTheme(page, 'Light');
   expect(await ground()).toBe('rgb(240, 239, 236)');
@@ -113,7 +121,7 @@ test('each preset sets its family of blues in their roles, passing WCAG 2.2 AA i
   for (const [name, dark, head, accent] of presets) {
     await page.getByRole('button', { name, exact: true }).click();
     await setTheme(page, 'Light');
-    expect(await colour('.tb-trial-hero')).toBe(head);
+    expect(await colour('.tb-trial-section h2')).toBe(head);
     expect(await colour('.tb-firm')).toBe(accent);
     expect((await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()).violations, `${name}, light`).toEqual([]);
     await setTheme(page, 'Dark');
@@ -358,6 +366,8 @@ test('the network takes its colours from the theme and the blue, lets vertical s
 
 test('the network stops drawing while the hero is out of view', async ({ page }) => {
   await page.goto(TB);
+  // the page settles (fonts in, starting values applied) before it is scrolled
+  await page.evaluate(async () => { await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   // the observer reports the hero out of view a frame or more after the scroll, later on a loaded machine: wait until
   // two snapshots match, then check it stays still
@@ -365,7 +375,7 @@ test('the network stops drawing while the hero is out of view', async ({ page })
     const before = await snapshot(page);
     await page.waitForTimeout(150);
     return (await snapshot(page)) === before;
-  }, { timeout: 5000 }).toBe(true);
+  }, { timeout: 10_000 }).toBe(true);
   const a = await snapshot(page);
   await page.waitForTimeout(500);
   expect(await snapshot(page)).toBe(a);
@@ -456,13 +466,22 @@ test('the footer carries the regulatory details, each marked as a placeholder, a
   }
 });
 
-test('the partners are a grid of placeholder cards: one column on phones, several across on wider screens, every frame the same shape', async ({ page }) => {
+test('the partners are a grid of cards: one column on phones, several across on wider screens, every frame the same shape', async ({ page }) => {
   await openPage(page);
   const cards = page.locator('.tb-partner');
-  await expect(cards).toHaveCount(4);
-  for (let n = 1; n <= 4; n++) await expect(cards.nth(n - 1).getByText(`[Partner ${n}]`)).toBeVisible();
-  await expect(cards.first().getByText('[Role]')).toBeVisible();
-  await expect(cards.first().getByText('[Photograph]')).toBeVisible();
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(0).getByText('Serena Byrne', { exact: true })).toBeVisible();
+  await expect(cards.nth(1).getByText('Nicholas Taylor', { exact: true })).toBeVisible();
+  await expect(cards.nth(2).getByText('Michael Stefanou', { exact: true })).toBeVisible();
+  for (const n of [0, 1]) await expect(cards.nth(n).getByText('Founding Partner', { exact: true })).toBeVisible();
+  await expect(cards.nth(2).getByText('Senior Associate', { exact: true })).toBeVisible();
+  for (const n of [0, 1, 2]) await expect(cards.nth(n).locator('.tb-partner-bio')).toBeVisible();
+  // each card shows its photograph, with the partner's name as its text, or a marked empty frame
+  for (let n = 0; n < 3; n++) {
+    const card = cards.nth(n), img = card.locator('.tb-partner-photo img');
+    if (await img.count()) await expect(img).toHaveAttribute('alt', (await card.locator('.tb-trial-name').textContent())!);
+    else await expect(card.getByText('[Photograph]')).toBeVisible();
+  }
   const layout = () => page.evaluate(() => {
     const boxes = [...document.querySelectorAll('.tb-partner-photo')].map((f) => f.getBoundingClientRect());
     return {
@@ -471,7 +490,7 @@ test('the partners are a grid of placeholder cards: one column on phones, severa
       overflow: document.documentElement.scrollWidth > innerWidth,
     };
   });
-  for (const [width, columns] of [[390, 1], [320, 1], [768, 3], [1440, 4]] as const) {
+  for (const [width, columns] of [[390, 1], [320, 1], [768, 3], [1440, 3]] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(100);
     const l = await layout();
@@ -515,6 +534,62 @@ test('the hero line switches between the type and three serifs, each served from
       await page.waitForTimeout(50);
       const fits = await page.locator('.tb-trial-hero').evaluate((e) => e.scrollWidth <= e.clientWidth && document.documentElement.scrollWidth <= innerWidth);
       expect(fits, `${label} at ${width}`).toBe(true);
+    }
+  }
+});
+
+test('a new visit opens on the starting values, the name and menu flat on the light theme, the name blind and the menu debossed on the dark, following the theme until chosen', async ({ page }) => {
+  await page.addInitScript(() => { if (!sessionStorage.getItem('tb-keep')) for (const k of Object.keys(sessionStorage)) if (k.startsWith('tb-') && k !== 'tb-switches') sessionStorage.removeItem(k); });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto(TB);
+  const attrs = () => page.evaluate(() => ({ ...document.documentElement.dataset }));
+  const light = await attrs();
+  expect(light).toMatchObject({ type: 'lexend', hero: 'newsreader', namesize: 'largest', glow: 'medium', menu: 'gold' });
+  expect(light.name).toBeUndefined();
+  expect(light.press).toBeUndefined();
+  expect(light.blue).toBeUndefined();
+  await page.locator('.tb-header .tb-theme').click();
+  await expect.poll(async () => (await attrs()).name).toBe('blind');
+  expect((await attrs()).press).toBe('deboss');
+  await page.locator('.tb-header .tb-theme').click();
+  await expect.poll(async () => (await attrs()).name).toBeUndefined();
+  // once picked by hand, a switch keeps its value through a change of theme
+  await page.evaluate(() => { document.querySelector<HTMLDetailsElement>('.tb-review')!.open = true; });
+  await page.locator('[data-switch="name"][data-value="deboss"]').evaluate((b: HTMLButtonElement) => b.click());
+  await page.locator('.tb-header .tb-theme').click();
+  await expect.poll(async () => (await attrs()).theme).toBe('dark');
+  expect((await attrs()).name).toBe('deboss');
+  for (const theme of ['Light', 'Dark']) {
+    await setTheme(page, theme);
+    const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+    expect(results.violations, theme).toEqual([]);
+  }
+});
+
+test('on the light theme the hero line is in ink, set apart from the blue name; on the dark it stays in the heading colour', async ({ page }) => {
+  await openPage(page);
+  const colour = (sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).color);
+  await setTheme(page, 'Light');
+  expect(await colour('.tb-trial-hero')).toBe('rgb(27, 34, 48)');
+  expect(await colour('.tb-trial-hero')).not.toBe(await colour('.tb-firm'));
+  await setTheme(page, 'Dark');
+  expect(await colour('.tb-trial-hero')).toBe(await colour('.tb-trial-section h2'));
+});
+
+test('on wider screens each name, role and biography starts level with its neighbours in the same row', async ({ page }) => {
+  await openPage(page);
+  for (const width of [768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(100);
+    const rows = await page.locator('.tb-partner').evaluateAll((cards) => {
+      const top = (c: Element, s: string) => { const e = c.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) : null; };
+      const byRow = new Map<number, { name: number | null; role: number | null; bio: number | null }[]>();
+      for (const c of cards) { const r = Math.round(c.getBoundingClientRect().top); byRow.set(r, [...(byRow.get(r) ?? []), { name: top(c, '.tb-trial-name'), role: top(c, '.tb-trial-role'), bio: top(c, '.tb-partner-bio') }]); }
+      return [...byRow.values()];
+    });
+    for (const row of rows) for (const key of ['name', 'role', 'bio'] as const) {
+      const tops = row.map((c) => c[key]).filter((t): t is number => t !== null);
+      expect(new Set(tops).size, `${width}: ${key}`).toBeLessThanOrEqual(1);
     }
   }
 });

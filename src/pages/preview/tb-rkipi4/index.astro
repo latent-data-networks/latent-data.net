@@ -3,59 +3,77 @@
 // name and role, and the footer's small print, with switches for the face (C0.2) and the blue (C0.3); the theme has its own switch in the header (C1.3).
 // The hero is the network (C2.1). The body sentence, the partners and the four sections are placeholders; the footer is in the layout.
 import TbLayout from '../../../layouts/TbLayout.astro';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 
-// Each switch sets one data attribute on <html>; the first option of each is the default.
+// Each switch sets one data attribute on <html>. The first option of each is the styles' base (no attribute);
+// `start` is what a new visit opens on, as the LDN owner set on 7 December 2026; `startDark`, where given, replaces it
+// on the dark theme (the name flat on the light theme and blind on the dark; the menu flat, and debossed on the dark),
+// until the visitor picks one.
 const switches = [
-  { name: 'type', label: 'Type', options: [
+  { name: 'type', start: 'lexend', label: 'Type', options: [
     ['inter', 'Inter'], ['onest', 'Onest'], ['host', 'Host Grotesk'], ['sora', 'Sora'], ['lexend', 'Lexend'],
   ] },
-  { name: 'hero', label: 'Hero line', options: [
+  { name: 'hero', start: 'newsreader', label: 'Hero line', options: [
     ['sans', 'As type'], ['garamond', 'EB Garamond'], ['newsreader', 'Newsreader'], ['fraunces', 'Fraunces'],
   ] },
-  { name: 'blue', label: 'Blue', options: [
+  { name: 'blue', start: 'firm', label: 'Blue', options: [
     ['firm', 'Firm blue'], ['brief', 'Brief navy'], ['deep', 'Deep navy'], ['oxford', 'Oxford'], ['prussian', 'Prussian'],
     ['ink', 'Ink blue'], ['steel', 'Steel navy'], ['royal', 'Royal'], ['cobalt', 'Cobalt'],
   ] },
-  { name: 'preset', label: 'Preset', options: [
+  { name: 'preset', start: 'single', label: 'Preset', options: [
     ['single', 'Single blue'], ['oxford', 'Oxford pair'], ['slate', 'Slate pair'], ['royal', 'Royal trio'], ['firm', 'Firm pair'],
   ] },
-  { name: 'name', label: 'Name', options: [['flat', 'Flat name'], ['deboss', 'Debossed name'], ['blind', 'Blind name']] },
-  { name: 'namesize', label: 'Name size', options: [['standard', 'Standard'], ['large', 'Large'], ['largest', 'Largest']] },
-  { name: 'glow', label: 'Glow', options: [['subtle', 'Subtle'], ['medium', 'Medium'], ['strong', 'Strong'], ['off', 'No glow']] },
-  { name: 'points', label: 'Points', options: [['standard', 'Usual'], ['fewer', 'Fewer'], ['more', 'More']] },
-  { name: 'lines', label: 'Lines', options: [['faint', 'Faint'], ['clearer', 'Clearer'], ['none', 'No lines']] },
-  { name: 'motion', label: 'Hero motion', options: [['moving', 'Keeps moving'], ['rest', 'Rests in step']] },
-  { name: 'pin', label: 'Pinned row', options: [['on', 'Pins'], ['off', 'No pin']] },
-  { name: 'short', label: 'Short name (phones)', options: [['closed', 'T&B'], ['spaced', 'T & B'], ['full', 'Full name']] },
-  { name: 'menu', label: 'Menu', options: [['plain', 'Plain'], ['gold', 'Gold']] },
-  { name: 'press', label: 'Menu press', options: [['flat', 'Flat menu'], ['deboss', 'Debossed menu'], ['blind', 'Blind menu']] },
+  { name: 'name', start: 'flat', startDark: 'blind', label: 'Name', options: [['flat', 'Flat name'], ['deboss', 'Debossed name'], ['blind', 'Blind name']] },
+  { name: 'namesize', start: 'largest', label: 'Name size', options: [['standard', 'Standard'], ['large', 'Large'], ['largest', 'Largest']] },
+  { name: 'glow', start: 'medium', label: 'Glow', options: [['subtle', 'Subtle'], ['medium', 'Medium'], ['strong', 'Strong'], ['off', 'No glow']] },
+  { name: 'points', start: 'standard', label: 'Points', options: [['standard', 'Usual'], ['fewer', 'Fewer'], ['more', 'More']] },
+  { name: 'lines', start: 'faint', label: 'Lines', options: [['faint', 'Faint'], ['clearer', 'Clearer'], ['none', 'No lines']] },
+  { name: 'motion', start: 'moving', label: 'Hero motion', options: [['moving', 'Keeps moving'], ['rest', 'Rests in step']] },
+  { name: 'pin', start: 'on', label: 'Pinned row', options: [['on', 'Pins'], ['off', 'No pin']] },
+  { name: 'short', start: 'closed', label: 'Short name (phones)', options: [['closed', 'T&B'], ['spaced', 'T & B'], ['full', 'Full name']] },
+  { name: 'menu', start: 'gold', label: 'Menu', options: [['plain', 'Plain'], ['gold', 'Gold']] },
+  { name: 'press', start: 'flat', startDark: 'deboss', label: 'Menu press', options: [['flat', 'Flat menu'], ['deboss', 'Debossed menu'], ['blind', 'Blind menu']] },
 ];
 
-// The partners (C3.1): placeholders until the LDN owner gives the characters' names, roles and photographs (G-8).
-// A photograph is a path under public/; without one the frame keeps its shape and says it is waiting for one.
-const partners: { name: string; role: string; photo?: string }[] = [1, 2, 3, 4].map((n) => ({ name: `[Partner ${n}]`, role: '[Role]' }));
+// The partners (C3): the characters of the firm in the show, with invented biographies written in the manner of London family-law firms' own. A photograph is src/assets/tb-people/<slug>.(webp|png|jpg), placed by the LDN owner; it is served resized
+// as WebP. Without one the frame keeps its shape and says it is waiting for one.
+const photos = import.meta.glob<{ default: ImageMetadata }>('../../../assets/tb-people/*.{png,jpg,jpeg,webp}', { eager: true });
+const photo = (slug: string) => Object.entries(photos).find(([path]) => path.split('/').pop()!.replace(/\.\w+$/, '') === slug)?.[1].default;
+const partners: { slug?: string; name: string; role: string; bio?: string }[] = [
+  { slug: 'serena-byrne', name: 'Serena Byrne', role: 'Founding Partner',
+    bio: 'Serena is a founding partner of Taylor & Byrne. She acts for high net worth individuals and clients in the public eye on divorce and financial settlements, with particular expertise in pre-nuptial agreements and cases with an international dimension.' },
+  { slug: 'nicholas-taylor', name: 'Nicholas Taylor', role: 'Founding Partner',
+    bio: 'Nicholas is a founding partner of Taylor & Byrne. He advises on the financial side of separation, including business interests, trusts and assets held abroad, and leads the firm’s negotiation and mediation work.' },
+  { slug: 'michael-stefanou', name: 'Michael Stefanou', role: 'Senior Associate',
+    bio: 'Michael has been with Taylor & Byrne since it was founded. He works across the firm’s divorce and financial cases, and is often the first point of contact for clients and their other advisers.' },
+];
+const firm = 'Taylor & Byrne is a specialist family law firm based in central London. Founded by Serena Byrne and Nicholas Taylor, the firm acts for high net worth individuals, entrepreneurs and clients in the public eye on divorce, financial settlements, nuptial agreements and arrangements for children. Many of its cases have an international dimension, and all are handled with discretion.';
 ---
-<TbLayout title="Taylor & Byrne">
+<TbLayout title="Taylor & Byrne" switches={switches.map((s) => ({ name: s.name, base: s.options[0][0], start: s.start, startDark: s.startDark ?? s.start }))}>
   <main class="tb-trial">
     <section class="tb-hero">
       <canvas class="tb-net" aria-hidden="true"></canvas>
       <div class="tb-hero-copy">
         <h1 class="tb-trial-hero">Navigating complexity</h1>
-        <p class="tb-trial-body">A London firm advising families, owners and businesses through the moments that matter most.</p>
+        <p class="tb-trial-body">Specialist family lawyers in central London.</p>
       </div>
       <button type="button" class="tb-net-pause" aria-pressed="false">Pause</button>
     </section>
     <section class="tb-partners" aria-labelledby="tb-partners-h">
-      <h2 id="tb-partners-h">Partners</h2>
+      <h2 id="tb-partners-h">Our people</h2>
       <ul>
         {partners.map((p) => (
           <li class="tb-partner">
             <div class="tb-partner-photo">
-              {p.photo ? <img src={p.photo} alt={p.name} loading="lazy" /> : <span class="tb-ph">[Photograph]</span>}
+              {p.slug && photo(p.slug)
+                ? <Image src={photo(p.slug)!} alt={p.name} widths={[240, 480, 720]} sizes="(max-width: 600px) 6.5rem, 15rem" loading="lazy" />
+                : <span class="tb-ph">[Photograph]</span>}
             </div>
             <div>
-              <p class="tb-trial-name"><span class="tb-ph">{p.name}</span></p>
-              <p class="tb-trial-role"><span class="tb-ph">{p.role}</span></p>
+              {p.slug ? <p class="tb-trial-name">{p.name}</p> : <p class="tb-trial-name"><span class="tb-ph">{p.name}</span></p>}
+              {p.slug ? <p class="tb-trial-role">{p.role}</p> : <p class="tb-trial-role"><span class="tb-ph">{p.role}</span></p>}
+              {p.bio && <p class="tb-partner-bio">{p.bio}</p>}
             </div>
           </li>
         ))}
@@ -64,7 +82,7 @@ const partners: { name: string; role: string; photo?: string }[] = [1, 2, 3, 4].
     {['The Firm', 'Services', 'Contact Us', 'Find Us'].map((h) => (
       <section class="tb-trial-section">
         <h2>{h}</h2>
-        <p>[Placeholder section, so the page is long enough to scroll and the header can pin.]</p>
+        <p>{h === 'The Firm' ? firm : '[Placeholder section, so the page is long enough to scroll and the header can pin.]'}</p>
       </section>
     ))}
   </main>
@@ -73,7 +91,7 @@ const partners: { name: string; role: string; photo?: string }[] = [1, 2, 3, 4].
     {switches.map((s) => (
       <div class="tb-review-row" role="group" aria-label={s.label}>
         <span>{s.label}:</span>
-        {s.options.map(([key, text]) => <button type="button" data-switch={s.name} data-value={key} aria-pressed="false">{text}</button>)}
+        {s.options.map(([key, text]) => <button type="button" data-switch={s.name} data-value={key} data-start={key === s.start ? '' : undefined} data-start-dark={key === (s.startDark ?? s.start) ? '' : undefined} aria-pressed="false">{text}</button>)}
       </div>
     ))}
   </details>
@@ -90,17 +108,26 @@ const partners: { name: string; role: string; photo?: string }[] = [1, 2, 3, 4].
     const name = b.dataset.switch!;
     groups.set(name, [...(groups.get(name) ?? []), b]);
   }
-  const choose = (name: string, value: string) => {
+  const chosen = new Set<string>();
+  const choose = (name: string, value: string, keep = true) => {
     const buttons = groups.get(name)!;
     if (value === buttons[0].dataset.value) delete root.dataset[name];
     else root.dataset[name] = value;
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.value === value));
+    if (!keep) return;
+    chosen.add(name);
     try { sessionStorage.setItem(`tb-${name}`, value); } catch { /* without storage the choice lasts until the page closes */ }
+  };
+  // the starting value, by theme, for a switch the visitor has not touched
+  const start = (name: string) => {
+    const buttons = groups.get(name)!, key = root.dataset.theme === 'dark' ? 'startDark' : 'start';
+    return (buttons.find((b) => key in b.dataset) ?? buttons[0]).dataset.value!;
   };
   for (const [name, buttons] of groups) {
     let saved: string | null = null;
     try { saved = sessionStorage.getItem(`tb-${name}`); } catch { /* default */ }
-    choose(name, buttons.some((b) => b.dataset.value === saved) ? saved! : buttons[0].dataset.value!);
+    if (buttons.some((b) => b.dataset.value === saved)) choose(name, saved!);
+    else choose(name, start(name), false);
     for (const b of buttons) b.addEventListener('click', () => {
       choose(name, b.dataset.value!);
       // a single blue and a preset replace each other
@@ -109,6 +136,9 @@ const partners: { name: string; role: string; photo?: string }[] = [1, 2, 3, 4].
     });
   }
   if (root.dataset.preset) for (const o of groups.get('blue')!) o.setAttribute('aria-pressed', 'false');
+  // switches the visitor has not touched follow the theme
+  new MutationObserver(() => { for (const name of groups.keys()) if (!chosen.has(name)) choose(name, start(name), false); })
+    .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   // The switches start open on wider screens and closed on phones, where they would cover much of the page;
   // once opened or closed, they stay that way for the visit.

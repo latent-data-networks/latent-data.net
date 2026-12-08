@@ -5,3 +5,6 @@ dist/
 .env.*
 playwright-report/
 test-results/
+
+# Windows download markers, created when files are copied in from Windows
+*:Zone.Identifier
