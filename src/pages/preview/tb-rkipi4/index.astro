@@ -36,8 +36,8 @@ const switches = [
   { name: 'press', start: 'flat', startDark: 'deboss', label: 'Menu press', options: [['flat', 'Flat menu'], ['deboss', 'Debossed menu'], ['blind', 'Blind menu']] },
 ];
 
-// The partners (C3): the characters of the firm in the show, with invented biographies written in the manner of London family-law firms' own. A photograph is src/assets/tb-people/<slug>.(webp|png|jpg), placed by the LDN owner; it is served resized
-// as WebP. Without one the frame keeps its shape and says it is waiting for one.
+// The partners (C3): the characters of the firm in the show, with invented biographies written in the manner of London family-law firms' own. A photograph is src/assets/tb-people/<slug>.(webp|png|jpg), placed by the LDN owner; it is served as WebP at the frame's
+// width (at most 19rem, the column shared three ways) for each screen density. Without one the frame keeps its shape and says it is waiting for one.
 const photos = import.meta.glob<{ default: ImageMetadata }>('../../../assets/tb-people/*.{png,jpg,jpeg,webp}', { eager: true });
 const photo = (slug: string) => Object.entries(photos).find(([path]) => path.split('/').pop()!.replace(/\.\w+$/, '') === slug)?.[1].default;
 const partners: { slug?: string; name: string; role: string; bio?: string }[] = [
@@ -67,7 +67,7 @@ const firm = 'Taylor & Byrne is a specialist family law firm based in central Lo
           <li class="tb-partner">
             <div class="tb-partner-photo">
               {p.slug && photo(p.slug)
-                ? <Image src={photo(p.slug)!} alt={p.name} widths={[240, 480, 720]} sizes="(max-width: 600px) 6.5rem, 15rem" loading="lazy" />
+                ? <Image src={photo(p.slug)!} alt={p.name} widths={[210, 320, 420, 640, 960]} sizes="(max-width: 600px) 6.5rem, 19rem" quality={85} loading="lazy" />
                 : <span class="tb-ph">[Photograph]</span>}
             </div>
             <div>

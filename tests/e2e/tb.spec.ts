@@ -593,3 +593,26 @@ test('on wider screens each name, role and biography starts level with its neigh
     }
   }
 });
+
+test('each photograph is served at least as wide as its frame needs at the screen\'s density', async ({ browser }) => {
+  for (const [width, dpr] of [[1440, 1], [1440, 2], [1024, 1], [768, 2], [390, 3]]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: dpr });
+    const page = await ctx.newPage();
+    await page.goto(TB);
+    const imgs = page.locator('.tb-partner-photo img');
+    const n = await imgs.count();
+    for (let i = 0; i < n; i++) {
+      const img = imgs.nth(i);
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
+      // the file chosen, by its width in the srcset (naturalWidth reports the width the srcset scales it to)
+      const [need, got] = await img.evaluate((e: HTMLImageElement) => {
+        const file = new URL(e.currentSrc).pathname;
+        const entry = e.srcset.split(',').map((x) => x.trim().split(/\s+/)).find(([u]) => new URL(u, location.href).pathname === file);
+        return [e.getBoundingClientRect().width * devicePixelRatio, entry ? parseInt(entry[1], 10) : 0];
+      });
+      expect(got, `${width} at ${dpr}x`).toBeGreaterThanOrEqual(Math.min(need, 960) * 0.98);
+    }
+    await ctx.close();
+  }
+});
