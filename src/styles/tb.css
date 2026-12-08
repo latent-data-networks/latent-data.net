@@ -488,7 +488,8 @@ html[data-theme='dark'] .tb-theme-sun {
   pointer-events: none;
 }
 
-/* C2.2, as on LDN's home page but on every screen: the hero runs up behind the header to the top of the window, so
+/* C2.2, as on LDN's home page but on every screen: the hero fills the first screen (LDN owner, 8 December 2026) and
+   runs up behind the header to the top of the window, so
    the line is placed against the window and stays put when the header wraps. The header sits above it. Springs above
    and below the line set its place, 0.85 to 1, as on LDN's site; on a short window the line still clears the header
    (--tb-header-end, set by the pinned-row script). */
@@ -499,7 +500,7 @@ html[data-theme='dark'] .tb-theme-sun {
 
 .tb-trial > .tb-hero {
   justify-content: flex-start;
-  min-height: clamp(480px, 78svh, 820px);
+  min-height: 100svh;
   margin-top: calc(-1 * var(--tb-header-end, 0px));
   padding-top: 0;
 }

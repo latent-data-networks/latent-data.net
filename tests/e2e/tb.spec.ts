@@ -616,3 +616,13 @@ test('each photograph is served at least as wide as its frame needs at the scree
     await ctx.close();
   }
 });
+
+test('the hero fills the first screen, with the people below the fold, at every size', async ({ page }) => {
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1440, 900], [2560, 1440]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(TB);
+    const r = await page.evaluate(() => ({ heroBottom: document.querySelector('.tb-hero')!.getBoundingClientRect().bottom, people: document.querySelector('.tb-partners')!.getBoundingClientRect().top, h: innerHeight }));
+    expect(Math.abs(r.heroBottom - r.h), `${width}x${height}`).toBeLessThanOrEqual(1);
+    expect(r.people, `${width}x${height}`).toBeGreaterThanOrEqual(r.h);
+  }
+});
