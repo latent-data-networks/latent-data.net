@@ -58,7 +58,10 @@ const firm = 'Taylor & Byrne is a law firm based in central London. Founded by S
 const layouts = [
   ['vertical', 'Option 1: vertical accordion'],
   ['horizontal', 'Option 2: horizontal accordion'],
+  ['grid', 'Option 3: expanding grid'],
 ];
+// The grid's tonal mosaic: each card's own share of the heading colour over the ground, so that neighbours differ (WP-05).
+const tones = [6, 14, 9, 18, 11, 20, 7, 16, 12, 22];
 const services = [
   ['Corporate and commercial', 'Company formation, acquisitions and disposals, shareholder agreements, and the contracts businesses trade on.'],
   ['Disputes and litigation', 'Representation in the courts and tribunals, from recovering debts to cross-border claims, and settlement through arbitration or mediation.'],
@@ -110,14 +113,29 @@ const services = [
       {layouts.map(([key, label]) => (
         <section class="tb-services-option" data-layout={key} aria-labelledby={`tb-services-${key}`}>
           <h3 id={`tb-services-${key}`}>{label}</h3>
-          <div class="tb-service-list" style={`--tb-services: ${services.length}`}>
-            {services.map(([name, text]) => (
-              <details name={`tb-service-${key}`} class="tb-service">
-                <summary>{name}</summary>
-                <p>{text}</p>
-              </details>
-            ))}
-          </div>
+          {key === 'grid' ? (
+            <div class="tb-service-list">
+              {[[0, 4], [4, 7], [7, 10]].map(([from, to]) => (
+                <div class="tb-grid-row">
+                  {services.slice(from, to).map(([name, text], i) => (
+                    <details name="tb-service-grid" class="tb-service" open={from + i === 0} style={`--tone: ${tones[from + i]}`}>
+                      <summary>{name}</summary>
+                      <p>{text}</p>
+                    </details>
+                  ))}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div class="tb-service-list" style={`--tb-services: ${services.length}`}>
+              {services.map(([name, text]) => (
+                <details name={`tb-service-${key}`} class="tb-service">
+                  <summary>{name}</summary>
+                  <p>{text}</p>
+                </details>
+              ))}
+            </div>
+          )}
         </section>
       ))}
     </section>
@@ -199,6 +217,13 @@ const services = [
       show(on);
       try { sessionStorage.setItem(`tb-show-${key}`, on ? 'shown' : 'hidden'); } catch { /* the visit only */ }
     });
+  }
+
+  // The growing grid: one card is always open. Pressing the open card's heading leaves it open, so there is never a
+  // step to close it; pressing another opens that one, and the shared name closes the last. Without scripts the
+  // cards open and close as ordinary details elements.
+  for (const summary of document.querySelectorAll<HTMLElement>('.tb-services-option[data-layout="grid"] summary')) {
+    summary.addEventListener('click', (e) => { if ((summary.parentElement as HTMLDetailsElement).open) e.preventDefault(); });
   }
 
   // The switches start open on wider screens and closed on phones, where they would cover much of the page;

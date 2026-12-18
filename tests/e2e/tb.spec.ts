@@ -630,7 +630,7 @@ test('the hero fills the first screen, with the people below the fold, at every 
 // The services (WP-05): each layout is its own labelled copy of the ten services, one under the other, each copy a set
 // of details elements sharing one name of its own.
 const SERVICES = ['Corporate and commercial', 'Disputes and litigation', 'Private wealth and trusts', 'International trade', 'Intellectual property', 'Charities and not-for-profits', 'Real estate', 'Employment', 'Business immigration', 'Wills and estates'];
-const LAYOUTS = ['Option 1: vertical accordion', 'Option 2: horizontal accordion'];
+const LAYOUTS = ['Option 1: vertical accordion', 'Option 2: horizontal accordion', 'Option 3: expanding grid'];
 const option = (page: Page, name: string) => page.getByRole('region', { name });
 
 test('the services show every layout one under the other, labelled, with every name visible and its text closed', async ({ page }) => {
@@ -640,7 +640,8 @@ test('the services show every layout one under the other, labelled, with every n
     const o = option(page, name);
     await expect(o.locator('summary')).toHaveText(SERVICES);
     for (const s of await o.locator('summary').all()) await expect(s).toBeVisible();
-    await expect(o.locator('details p').first()).toBeHidden();
+    if (name === LAYOUTS[2]) await expect(o.locator('details[open]')).toHaveCount(1);
+    else await expect(o.locator('details p').first()).toBeHidden();
   }
 });
 
@@ -658,7 +659,7 @@ for (const name of LAYOUTS) {
     }
   });
 
-  test(`${name}: opening a service closes the one that was open, by pointer and by keyboard`, async ({ page }) => {
+  if (name !== LAYOUTS[2]) test(`${name}: opening a service closes the one that was open, by pointer and by keyboard`, async ({ page }) => {
     await openPage(page);
     const items = option(page, name).locator('.tb-service');
     await items.nth(0).locator('summary').click();
@@ -696,11 +697,13 @@ test('the Services switch shows or hides each layout on its own, all shown at fi
 
 test('opening a service in one layout leaves the others as they were', async ({ page }) => {
   await openPage(page);
-  const [v, h] = LAYOUTS.map((n) => option(page, n).locator('.tb-service'));
+  const [v, h, g] = LAYOUTS.map((n) => option(page, n).locator('.tb-service'));
   await v.nth(1).locator('summary').click();
   await h.nth(4).locator('summary').click();
+  await g.nth(6).locator('summary').click();
   await expect(v.nth(1)).toHaveAttribute('open', '');
   await expect(h.nth(4)).toHaveAttribute('open', '');
+  await expect(g.nth(6)).toHaveAttribute('open', '');
 });
 
 test('the horizontal accordion is a row where there is room for it, and the vertical accordion where there is not', async ({ page }, info) => {
@@ -712,12 +715,44 @@ test('the horizontal accordion is a row where there is room for it, and the vert
   if (info.project.name === 'desktop') expect(wide).toBe(true);
 });
 
-test('a service slides open, and with reduced motion opens without moving, in every layout', async ({ page }) => {
-  const durations = () => page.locator('.tb-services-option').evaluateAll((os) => os.map((o) => getComputedStyle(o.querySelector('.tb-service')!, '::details-content').transitionDuration));
+test('an accordion service slides open, and with reduced motion opens without moving', async ({ page }) => {
+  const durations = () => page.locator('.tb-services-option:not([data-layout="grid"])').evaluateAll((os) => os.map((o) => getComputedStyle(o.querySelector('.tb-service')!, '::details-content').transitionDuration));
   await openPage(page);
   for (const d of await durations()) expect(d).toMatch(/0\.3s/);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const d of await durations()) expect(d).not.toMatch(/0\.3s/);
+});
+
+test('the grid always has one card open: pressing another grows it in place, the frame stays full and the same size, and no card moves', async ({ page }) => {
+  await openPage(page);
+  const o = option(page, LAYOUTS[2]), list = o.locator('.tb-service-list'), cards = o.locator('.tb-service');
+  await expect(cards.nth(0)).toHaveAttribute('open', '');
+  const frame = await list.boundingBox();
+  const centres = async () => cards.evaluateAll((cs) => cs.map((c) => { const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }));
+  const order = (pts: number[][]) => pts.map((_, i) => i).sort((a, b) => Math.round(pts[a][1] / 8) - Math.round(pts[b][1] / 8) || pts[a][0] - pts[b][0]);
+  const before = await centres();
+  await cards.nth(0).locator('summary').click();
+  await expect(cards.nth(0)).toHaveAttribute('open', '');
+  await cards.nth(5).locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(cards.nth(5)).toHaveAttribute('open', '');
+  await expect(o.locator('details[open]')).toHaveCount(1);
+  await page.waitForTimeout(600);
+  const after = await list.boundingBox();
+  expect(Math.round(after!.height)).toBe(Math.round(frame!.height));
+  expect(Math.round(after!.width)).toBe(Math.round(frame!.width));
+  expect(order(await centres())).toEqual(order(before));
+  const areas = await cards.evaluateAll((cs) => cs.map((c) => { const r = c.getBoundingClientRect(); return r.width * r.height; }));
+  for (let i = 0; i < areas.length; i++) if (i !== 5) expect(areas[i]).toBeLessThan(areas[5]);
+  const filled = await list.evaluate((l) => { const f = l.getBoundingClientRect(); let a = 0; for (const c of l.querySelectorAll('.tb-service')) { const r = c.getBoundingClientRect(); a += r.width * r.height; } return a / (f.width * f.height); });
+  expect(filled).toBeGreaterThan(0.85);
+});
+
+test('with reduced motion the grid changes without moving', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openPage(page);
+  const d = await option(page, LAYOUTS[2]).locator('.tb-service').first().evaluate((c) => getComputedStyle(c).transitionDuration);
+  expect(d).not.toMatch(/0\.45s/);
 });
 
 test('the hero sentence and the firm describe a general practice', async ({ page }) => {
@@ -731,11 +766,11 @@ test.describe('with scripts turned off', () => {
   test('every service still opens and closes, in every layout', async ({ page }) => {
     await page.goto(TB);
     for (const name of LAYOUTS) {
-      const first = option(page, name).locator('.tb-service').first();
-      await first.locator('summary').click();
-      await expect(first.locator('p')).toBeVisible();
-      await first.locator('summary').click();
-      await expect(first.locator('p')).toBeHidden();
+      const second = option(page, name).locator('.tb-service').nth(1);
+      await second.locator('summary').click();
+      await expect(second.locator('p')).toBeVisible();
+      await second.locator('summary').click();
+      await expect(second.locator('p')).toBeHidden();
     }
   });
 });

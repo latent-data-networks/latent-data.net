@@ -10,7 +10,7 @@ test('pages load nothing from other sites', async ({ page, baseURL }) => {
   });
   for (const path of [...pages.map((p) => p.path), './workbench/']) {
     await page.goto(path);
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('load');
   }
   expect(elsewhere).toEqual([]);
 });

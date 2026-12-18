@@ -546,6 +546,116 @@ html:not([data-pin='off']) {
   }
 }
 
+/* The growing grid (WP-05 W-04), the copy marked data-layout="grid": the ten cards fill a frame of fixed size, in
+   rows of four, three and three. The open card grows where it is, and every other card gives way: the cards in its
+   row narrow and the other rows grow shorter, so the frame stays full and the same size and no card changes place.
+   Flex-grow is animatable, so the change is a CSS transition (developer.mozilla.org/docs/Web/CSS/flex-grow). Where
+   the section is narrower than 40rem the ten cards stand in one column, and the open card grows taller. With
+   reduced motion nothing moves. */
+.tb-services-option[data-layout='grid'] .tb-service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 30rem;
+}
+
+.tb-services-option[data-layout='grid'] .tb-grid-row {
+  display: flex;
+  flex: 1 1 0;
+  gap: 0.5rem;
+  min-height: 0;
+}
+
+.tb-services-option[data-layout='grid'] .tb-grid-row:has(> [open]) {
+  flex-grow: 2.2;
+}
+
+/* The colours are a tonal mosaic: each closed card is the ground with its own share (--tone, set per card) of the
+   heading blue in the light theme, or of the paper in the dark theme, so neighbouring cards differ; the open card is
+   solid, blue with paper text in the light theme and paper with blue text in the dark. Material Design's filled
+   cards (m3.material.io/components/cards) for the fills; the open card's change of fill is far above the 3:1 that
+   WCAG 1.4.11 asks of a selected state. */
+.tb-services-option[data-layout='grid'] .tb-service {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 0.9em;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tb-heading) calc(var(--tone) * 1%), var(--tb-ground));
+  color: var(--tb-heading);
+}
+
+.tb-services-option[data-layout='grid'] .tb-service > summary {
+  color: inherit;
+}
+
+.tb-services-option[data-layout='grid'] .tb-service[open] {
+  flex-grow: 4;
+  padding: 0.4em 1.3em;
+  background: var(--tb-heading);
+  color: var(--tb-paper);
+}
+
+html[data-theme='dark'] .tb-services-option[data-layout='grid'] .tb-service {
+  background: color-mix(in srgb, var(--tb-paper) calc(var(--tone) * 0.8%), var(--tb-ground));
+  color: var(--tb-paper);
+}
+
+html[data-theme='dark'] .tb-services-option[data-layout='grid'] .tb-service[open] {
+  background: var(--tb-paper);
+  color: var(--tb-ground);
+}
+
+.tb-services-option[data-layout='grid'] .tb-service > summary {
+  padding: 0.5em 0;
+  font-size: 0.9em;
+  hyphens: auto;
+}
+
+.tb-services-option[data-layout='grid'] .tb-service[open] > summary {
+  font-size: 1.25em;
+}
+
+.tb-services-option[data-layout='grid'] .tb-service[open] > summary::before {
+  display: none;
+}
+
+.tb-services-option[data-layout='grid'] .tb-service p {
+  padding-left: 0;
+  color: inherit;
+}
+
+.tb-services-option[data-layout='grid'] .tb-service::details-content {
+  transition: none;
+}
+
+@container tb-services (width < 40rem) {
+  .tb-services-option[data-layout='grid'] .tb-service-list {
+    height: 40rem;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-service > summary {
+    padding: 0.35em 0;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-grid-row {
+    display: contents;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-service[open] {
+    flex-grow: 6;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tb-services-option[data-layout='grid'] .tb-grid-row,
+  .tb-services-option[data-layout='grid'] .tb-service {
+    transition: flex-grow 0.45s ease-in-out;
+  }
+}
+
 /* The light and dark switch: a small moon or sun at the end of the menu, as on most sites, with no frame. Its target
    is 32 px, above WCAG 2.2's 24 px minimum. In the header and the pinned row it follows the menu's last item, and
    wraps with the menu under the name. Its margins keep the header no taller for it. */
