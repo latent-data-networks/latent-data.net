@@ -627,46 +627,97 @@ test('the hero fills the first screen, with the people below the fold, at every 
   }
 });
 
-// The services (WP-05): a vertical accordion of ten details elements sharing one name.
+// The services (WP-05): each layout is its own labelled copy of the ten services, one under the other, each copy a set
+// of details elements sharing one name of its own.
 const SERVICES = ['Corporate and commercial', 'Disputes and litigation', 'Private wealth and trusts', 'International trade', 'Intellectual property', 'Charities and not-for-profits', 'Real estate', 'Employment', 'Business immigration', 'Wills and estates'];
+const LAYOUTS = ['Option 1: vertical accordion', 'Option 2: horizontal accordion'];
+const option = (page: Page, name: string) => page.getByRole('region', { name });
 
-test('the services show every name with its text closed, and pass WCAG 2.2 AA contrast open, in both themes', async ({ page }) => {
+test('the services show every layout one under the other, labelled, with every name visible and its text closed', async ({ page }) => {
   await openPage(page);
-  const section = page.getByRole('region', { name: 'Services' });
-  await expect(section.locator('summary')).toHaveText(SERVICES);
-  for (const theme of ['Light', 'Dark']) {
-    await setTheme(page, theme);
-    for (const s of await section.locator('summary').all()) await expect(s).toBeVisible();
-    await expect(section.locator('details p').first()).toBeHidden();
-    await section.locator('summary').first().click();
-    await expect(section.locator('details p').first()).toBeVisible();
-    const results = await new AxeBuilder({ page }).include('.tb-services').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-    expect(results.violations, theme).toEqual([]);
-    await section.locator('summary').first().click();
+  await expect(page.locator('.tb-services-option h3')).toHaveText(LAYOUTS);
+  for (const name of LAYOUTS) {
+    const o = option(page, name);
+    await expect(o.locator('summary')).toHaveText(SERVICES);
+    for (const s of await o.locator('summary').all()) await expect(s).toBeVisible();
+    await expect(o.locator('details p').first()).toBeHidden();
   }
 });
 
-test('opening a service closes the one that was open, by pointer and by keyboard', async ({ page }) => {
+for (const name of LAYOUTS) {
+  test(`${name}: an open service passes WCAG 2.2 AA in both themes, with nothing wider than the page`, async ({ page }) => {
+    await openPage(page);
+    const o = option(page, name);
+    await o.locator('summary').nth(2).click();
+    await expect(o.locator('details p').nth(2)).toBeVisible();
+    for (const theme of ['Light', 'Dark']) {
+      await setTheme(page, theme);
+      const results = await new AxeBuilder({ page }).include('.tb-services').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+      expect(results.violations, theme).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), theme).toBe(true);
+    }
+  });
+
+  test(`${name}: opening a service closes the one that was open, by pointer and by keyboard`, async ({ page }) => {
+    await openPage(page);
+    const items = option(page, name).locator('.tb-service');
+    await items.nth(0).locator('summary').click();
+    await items.nth(3).locator('summary').click();
+    await expect(items.nth(3)).toHaveAttribute('open', '');
+    await expect(items.nth(0)).not.toHaveAttribute('open', '');
+    await items.nth(7).locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(items.nth(7)).toHaveAttribute('open', '');
+    await expect(items.nth(3)).not.toHaveAttribute('open', '');
+    await page.keyboard.press('Space');
+    await expect(items.locator('[open]')).toHaveCount(0);
+  });
+}
+
+test('the Services switch shows or hides each layout on its own, all shown at first, and keeps the choice for the visit', async ({ page }) => {
   await openPage(page);
-  const items = page.locator('.tb-service');
-  await items.nth(0).locator('summary').click();
-  await items.nth(3).locator('summary').click();
-  await expect(items.nth(3)).toHaveAttribute('open', '');
-  await expect(items.nth(0)).not.toHaveAttribute('open', '');
-  await items.nth(7).locator('summary').focus();
-  await page.keyboard.press('Enter');
-  await expect(items.nth(7)).toHaveAttribute('open', '');
-  await expect(items.nth(3)).not.toHaveAttribute('open', '');
-  await page.keyboard.press('Space');
-  await expect(page.locator('.tb-service[open]')).toHaveCount(0);
+  const row = page.getByRole('group', { name: 'Services shown' });
+  const button = (i: number) => row.getByRole('button').nth(i);
+  for (let i = 0; i < LAYOUTS.length; i++) {
+    await expect(button(i)).toHaveAttribute('aria-pressed', 'true');
+    await expect(option(page, LAYOUTS[i])).toBeVisible();
+  }
+  await button(0).click();
+  await expect(button(0)).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.tb-services-option').first()).toBeHidden();
+  await expect(option(page, LAYOUTS[1])).toBeVisible();
+  await page.reload();
+  await page.evaluate(() => { document.querySelector<HTMLDetailsElement>('.tb-review')!.open = true; });
+  await expect(page.locator('.tb-services-option').first()).toBeHidden();
+  await expect(button(0)).toHaveAttribute('aria-pressed', 'false');
+  await button(0).click();
+  await expect(option(page, LAYOUTS[0])).toBeVisible();
 });
 
-test('a service slides open, and with reduced motion opens without moving', async ({ page }) => {
-  const duration = () => page.locator('.tb-service').first().evaluate((d) => getComputedStyle(d, '::details-content').transitionDuration);
+test('opening a service in one layout leaves the others as they were', async ({ page }) => {
   await openPage(page);
-  expect(await duration()).toMatch(/0\.3s/);
+  const [v, h] = LAYOUTS.map((n) => option(page, n).locator('.tb-service'));
+  await v.nth(1).locator('summary').click();
+  await h.nth(4).locator('summary').click();
+  await expect(v.nth(1)).toHaveAttribute('open', '');
+  await expect(h.nth(4)).toHaveAttribute('open', '');
+});
+
+test('the horizontal accordion is a row where there is room for it, and the vertical accordion where there is not', async ({ page }, info) => {
+  await openPage(page);
+  const list = option(page, LAYOUTS[1]).locator('.tb-service-list');
+  const wide = await page.locator('.tb-services-option').first().evaluate((e) => e.getBoundingClientRect().width >= 52 * parseFloat(getComputedStyle(document.documentElement).fontSize));
+  await expect(list).toHaveCSS('display', wide ? 'flex' : 'block');
+  if (info.project.name === 'phone') expect(wide).toBe(false);
+  if (info.project.name === 'desktop') expect(wide).toBe(true);
+});
+
+test('a service slides open, and with reduced motion opens without moving, in every layout', async ({ page }) => {
+  const durations = () => page.locator('.tb-services-option').evaluateAll((os) => os.map((o) => getComputedStyle(o.querySelector('.tb-service')!, '::details-content').transitionDuration));
+  await openPage(page);
+  for (const d of await durations()) expect(d).toMatch(/0\.3s/);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  expect(await duration()).not.toMatch(/0\.3s/);
+  for (const d of await durations()) expect(d).not.toMatch(/0\.3s/);
 });
 
 test('the hero sentence and the firm describe a general practice', async ({ page }) => {
@@ -677,12 +728,14 @@ test('the hero sentence and the firm describe a general practice', async ({ page
 
 test.describe('with scripts turned off', () => {
   test.use({ javaScriptEnabled: false });
-  test('every service still opens and closes', async ({ page }) => {
+  test('every service still opens and closes, in every layout', async ({ page }) => {
     await page.goto(TB);
-    const first = page.locator('.tb-service').first();
-    await first.locator('summary').click();
-    await expect(first.locator('p')).toBeVisible();
-    await first.locator('summary').click();
-    await expect(first.locator('p')).toBeHidden();
+    for (const name of LAYOUTS) {
+      const first = option(page, name).locator('.tb-service').first();
+      await first.locator('summary').click();
+      await expect(first.locator('p')).toBeVisible();
+      await first.locator('summary').click();
+      await expect(first.locator('p')).toBeHidden();
+    }
   });
 });

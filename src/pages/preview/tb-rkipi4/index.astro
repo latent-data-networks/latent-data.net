@@ -53,6 +53,12 @@ const firm = 'Taylor & Byrne is a law firm based in central London. Founded by S
 // The services (WP-05): ten, each a name and one line. Each is a details element, the browser's own disclosure, all
 // sharing one name so that opening one closes the one that was open: the exclusive accordion, built as Chrome's
 // accordion guidance sets out, in a section labelled by its heading.
+// The layouts shown one under the other, so that all can be compared on one page (WP-05). Each copy of the services
+// has its own name for its details elements, so opening a service closes the open one only within its own layout.
+const layouts = [
+  ['vertical', 'Option 1: vertical accordion'],
+  ['horizontal', 'Option 2: horizontal accordion'],
+];
 const services = [
   ['Corporate and commercial', 'Company formation, acquisitions and disposals, shareholder agreements, and the contracts businesses trade on.'],
   ['Disputes and litigation', 'Representation in the courts and tribunals, from recovering debts to cross-border claims, and settlement through arbitration or mediation.'],
@@ -101,11 +107,18 @@ const services = [
     </section>
     <section class="tb-services" aria-labelledby="tb-services-h">
       <h2 id="tb-services-h">Services</h2>
-      {services.map(([name, text]) => (
-        <details name="tb-service" class="tb-service">
-          <summary>{name}</summary>
-          <p>{text}</p>
-        </details>
+      {layouts.map(([key, label]) => (
+        <section class="tb-services-option" data-layout={key} aria-labelledby={`tb-services-${key}`}>
+          <h3 id={`tb-services-${key}`}>{label}</h3>
+          <div class="tb-service-list" style={`--tb-services: ${services.length}`}>
+            {services.map(([name, text]) => (
+              <details name={`tb-service-${key}`} class="tb-service">
+                <summary>{name}</summary>
+                <p>{text}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       ))}
     </section>
     {['Contact Us', 'Find Us'].map((h) => (
@@ -123,6 +136,10 @@ const services = [
         {s.options.map(([key, text]) => <button type="button" data-switch={s.name} data-value={key} data-start={key === s.start ? '' : undefined} data-start-dark={key === (s.startDark ?? s.start) ? '' : undefined} aria-pressed="false">{text}</button>)}
       </div>
     ))}
+    <div class="tb-review-row" role="group" aria-label="Services shown">
+      <span>Services:</span>
+      {layouts.map(([key, label]) => <button type="button" data-show={key} aria-pressed="true">{label.split(':')[0]}</button>)}
+    </div>
   </details>
 </TbLayout>
 
@@ -133,7 +150,7 @@ const services = [
   // Each switch sets its attribute on <html> and keeps the choice for the rest of the visit.
   const root = document.documentElement;
   const groups = new Map<string, HTMLButtonElement[]>();
-  for (const b of document.querySelectorAll<HTMLButtonElement>('.tb-review button')) {
+  for (const b of document.querySelectorAll<HTMLButtonElement>('.tb-review button[data-switch]')) {
     const name = b.dataset.switch!;
     groups.set(name, [...(groups.get(name) ?? []), b]);
   }
@@ -168,6 +185,21 @@ const services = [
   // switches the visitor has not touched follow the theme
   new MutationObserver(() => { for (const name of groups.keys()) if (!chosen.has(name)) choose(name, start(name), false); })
     .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // The Services row shows or hides each layout on its own, so any one, two or all can be compared; all start shown,
+  // and with scripts off all are shown. Each choice is kept for the visit.
+  for (const b of document.querySelectorAll<HTMLButtonElement>('.tb-review button[data-show]')) {
+    const key = b.dataset.show!, option = document.querySelector<HTMLElement>(`.tb-services-option[data-layout="${key}"]`)!;
+    const show = (on: boolean) => { option.hidden = !on; b.setAttribute('aria-pressed', String(on)); };
+    let saved: string | null = null;
+    try { saved = sessionStorage.getItem(`tb-show-${key}`); } catch { /* default */ }
+    show(saved !== 'hidden');
+    b.addEventListener('click', () => {
+      const on = option.hidden === true;
+      show(on);
+      try { sessionStorage.setItem(`tb-show-${key}`, on ? 'shown' : 'hidden'); } catch { /* the visit only */ }
+    });
+  }
 
   // The switches start open on wider screens and closed on phones, where they would cover much of the page;
   // once opened or closed, they stay that way for the visit.

@@ -466,6 +466,86 @@ html:not([data-pin='off']) {
   }
 }
 
+/* The horizontal accordion (WP-05 W-03), the copy of the services marked data-layout="horizontal": the same details elements
+   in a row, each name running down a narrow strip, and the open service's text widening beside it. The width
+   animation is Chrome's (developer.chrome.com/blog/styling-details): ::details-content goes from no width to a fixed
+   width, with content-visibility carried across, and its text is set at that fixed width so it does not reflow as it
+   opens, as Bramus's horizontal accordion does (codepen.io/bramus/pen/bGZbGZP). The names run top to bottom with
+   writing-mode: vertical-rl. The row needs room: it is used only when the section is at least 52rem wide, a
+   container query on the section, so the open text has at least about 20rem; narrower, the services stay the
+   vertical accordion above. */
+.tb-services-option {
+  margin-top: 2rem;
+  container: tb-services / inline-size;
+}
+
+.tb-services-option h3 {
+  margin: 0 0 0.6em;
+  color: var(--tb-accent);
+  font-size: 0.85em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@container tb-services (width >= 52rem) {
+  .tb-services-option[data-layout='horizontal'] .tb-service-list > * {
+    --tb-spine: 3rem;
+    --tb-open: calc(100cqi - var(--tb-services) * var(--tb-spine) - 1px);
+  }
+
+  .tb-services-option[data-layout='horizontal'] .tb-service-list {
+    display: flex;
+  }
+
+  .tb-services-option[data-layout='horizontal'] .tb-service {
+    display: flex;
+    border-top: 0;
+    border-bottom: 0;
+    border-left: 1px solid color-mix(in srgb, var(--tb-accent) 45%, transparent);
+  }
+
+  .tb-services-option[data-layout='horizontal'] .tb-service:last-of-type {
+    border-right: 1px solid color-mix(in srgb, var(--tb-accent) 45%, transparent);
+  }
+
+  .tb-services-option[data-layout='horizontal'] .tb-service summary {
+    box-sizing: border-box;
+    inline-size: auto;
+    width: var(--tb-spine);
+    flex-shrink: 0;
+    padding: 0.9em 0;
+    writing-mode: vertical-rl;
+    align-items: center;
+  }
+
+  .tb-services-option[data-layout='horizontal'] .tb-service[open] > summary::before {
+    rotate: 90deg;
+  }
+
+  .tb-services-option[data-layout='horizontal'] .tb-service p {
+    box-sizing: border-box;
+    width: var(--tb-open);
+    max-width: none;
+    padding: 0.9em 1.25em;
+  }
+
+  .tb-services-option[data-layout='horizontal'] .tb-service::details-content {
+    block-size: auto;
+    width: var(--tb-open);
+  }
+
+  .tb-services-option[data-layout='horizontal'] .tb-service:not([open])::details-content {
+    width: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tb-services-option[data-layout='horizontal'] .tb-service::details-content {
+      transition-property: width, content-visibility, display;
+    }
+  }
+}
+
 /* The light and dark switch: a small moon or sun at the end of the menu, as on most sites, with no frame. Its target
    is 32 px, above WCAG 2.2's 24 px minimum. In the header and the pinned row it follows the menu's last item, and
    wraps with the menu under the name. Its margins keep the header no taller for it. */
