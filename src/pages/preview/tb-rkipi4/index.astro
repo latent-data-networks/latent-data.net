@@ -1,7 +1,7 @@
 ---
 // The Taylor & Byrne demo (Phase C): a place to try styles. For now the firm name, the hero line, a partner's
 // name and role, and the footer's small print, with switches for the face (C0.2) and the blue (C0.3); the theme has its own switch in the header (C1.3).
-// The hero is the network (C2.1). The body sentence, the partners and the four sections are placeholders; the footer is in the layout.
+// The hero is the network (C2.1). The services are the vertical accordion (WP-05); the last two sections are placeholders; the footer is in the layout.
 import TbLayout from '../../../layouts/TbLayout.astro';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
@@ -48,7 +48,23 @@ const partners: { slug?: string; name: string; role: string; bio?: string }[] = 
   { slug: 'michael-stefanou', name: 'Michael Stefanou', role: 'Senior Associate',
     bio: 'Michael has been with Taylor & Byrne since it was founded. He works across the firm’s divorce and financial cases, and is often the first point of contact for clients and their other advisers.' },
 ];
-const firm = 'Taylor & Byrne is a specialist family law firm based in central London. Founded by Serena Byrne and Nicholas Taylor, the firm acts for high net worth individuals, entrepreneurs and clients in the public eye on divorce, financial settlements, nuptial agreements and arrangements for children. Many of its cases have an international dimension, and all are handled with discretion.';
+const firm = 'Taylor & Byrne is a law firm based in central London. Founded by Serena Byrne and Nicholas Taylor, the firm acts for businesses, entrepreneurs, charities and private clients, from company transactions and disputes to property, employment, trusts and wills. Many of its cases have an international dimension, and all are handled with discretion.';
+
+// The services (WP-05): ten, each a name and one line. Each is a details element, the browser's own disclosure, all
+// sharing one name so that opening one closes the one that was open: the exclusive accordion, built as Chrome's
+// accordion guidance sets out, in a section labelled by its heading.
+const services = [
+  ['Corporate and commercial', 'Company formation, acquisitions and disposals, shareholder agreements, and the contracts businesses trade on.'],
+  ['Disputes and litigation', 'Representation in the courts and tribunals, from recovering debts to cross-border claims, and settlement through arbitration or mediation.'],
+  ['Private wealth and trusts', 'Advice on residence and domicile, the setting up and running of trusts, and holding structures for families and their assets.'],
+  ['International trade', 'Terms of sale and shipping, agency and distribution agreements, and disputes between buyers, sellers and carriers.'],
+  ['Intellectual property', 'Protecting brands, designs and creative work, registering trade marks, and acting when they are copied.'],
+  ['Charities and not-for-profits', 'Forming charities, guiding trustees through their duties, and dealing with the regulator on their behalf.'],
+  ['Real estate', 'Buying, selling, letting and financing property, for businesses and for individuals.'],
+  ['Employment', 'Contracts and staff policies, restructuring and redundancy, and claims before the employment tribunal.'],
+  ['Business immigration', 'Visas and sponsorship for staff coming to the UK, and moving employees between offices abroad.'],
+  ['Wills and estates', 'Wills and succession planning, applying for probate, and administering estates, including those spanning more than one country.'],
+];
 ---
 <TbLayout title="Taylor & Byrne" switches={switches.map((s) => ({ name: s.name, base: s.options[0][0], start: s.start, startDark: s.startDark ?? s.start }))}>
   <main class="tb-trial">
@@ -56,7 +72,7 @@ const firm = 'Taylor & Byrne is a specialist family law firm based in central Lo
       <canvas class="tb-net" aria-hidden="true"></canvas>
       <div class="tb-hero-copy">
         <h1 class="tb-trial-hero">Navigating complexity</h1>
-        <p class="tb-trial-body">Specialist family lawyers in central London.</p>
+        <p class="tb-trial-body">Lawyers to businesses and private clients in central London.</p>
       </div>
       <button type="button" class="tb-net-pause" aria-pressed="false">Pause</button>
     </section>
@@ -79,10 +95,23 @@ const firm = 'Taylor & Byrne is a specialist family law firm based in central Lo
         ))}
       </ul>
     </section>
-    {['The Firm', 'Services', 'Contact Us', 'Find Us'].map((h) => (
+    <section class="tb-trial-section">
+      <h2>The Firm</h2>
+      <p>{firm}</p>
+    </section>
+    <section class="tb-services" aria-labelledby="tb-services-h">
+      <h2 id="tb-services-h">Services</h2>
+      {services.map(([name, text]) => (
+        <details name="tb-service" class="tb-service">
+          <summary>{name}</summary>
+          <p>{text}</p>
+        </details>
+      ))}
+    </section>
+    {['Contact Us', 'Find Us'].map((h) => (
       <section class="tb-trial-section">
         <h2>{h}</h2>
-        <p>{h === 'The Firm' ? firm : '[Placeholder section, so the page is long enough to scroll and the header can pin.]'}</p>
+        <p>[Placeholder section, so the page is long enough to scroll and the header can pin.]</p>
       </section>
     ))}
   </main>
