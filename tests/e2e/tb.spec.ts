@@ -599,6 +599,9 @@ test('each photograph is served at least as wide as its frame needs at the scree
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: dpr });
     const page = await ctx.newPage();
     await page.goto(TB);
+    // the hero's network paused, as in the other tests, so that drawing it does not slow every scroll
+    await page.locator('.tb-net-pause').evaluate((b: HTMLButtonElement) => b.click());
+    await expect(page.locator('.tb-net-pause')).toHaveAttribute('aria-pressed', 'true');
     const imgs = page.locator('.tb-partner-photo img');
     const n = await imgs.count();
     for (let i = 0; i < n; i++) {
