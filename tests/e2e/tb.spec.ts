@@ -653,6 +653,8 @@ for (const name of LAYOUTS) {
     await expect(o.locator('details p').nth(2)).toBeVisible();
     for (const theme of ['Light', 'Dark']) {
       await setTheme(page, theme);
+      // measured once any fade has finished, not halfway through it
+      await page.evaluate(() => Promise.all([...document.querySelectorAll('.tb-services p')].flatMap((el) => el.getAnimations().map((a) => a.finished))));
       const results = await new AxeBuilder({ page }).include('.tb-services').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
       expect(results.violations, theme).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), theme).toBe(true);
@@ -746,6 +748,64 @@ test('the grid always has one card open: pressing another grows it in place, the
   for (let i = 0; i < areas.length; i++) if (i !== 5) expect(areas[i]).toBeLessThan(areas[5]);
   const filled = await list.evaluate((l) => { const f = l.getBoundingClientRect(); let a = 0; for (const c of l.querySelectorAll('.tb-service')) { const r = c.getBoundingClientRect(); a += r.width * r.height; } return a / (f.width * f.height); });
   expect(filled).toBeGreaterThan(0.85);
+  // every row is filled edge to edge, whichever card is open
+  for (let i = 0; i < 10; i++) {
+    await cards.nth(i).locator('summary').click();
+    await page.waitForTimeout(600);
+    const gaps = await list.evaluate((l) => { const f = l.getBoundingClientRect(), rows = new Map<number, number>();
+      for (const c of l.querySelectorAll('.tb-service')) { const r = c.getBoundingClientRect(); rows.set(Math.round(r.top), (rows.get(Math.round(r.top)) ?? 0) + r.width); }
+      return [...rows.values()].filter((w) => Math.abs(w - f.width) > 2).length; });
+    expect(gaps, `card ${i} open`).toBe(0);
+  }
+});
+
+test('no text in the grid is cut off, whichever card is open', async ({ page }) => {
+  await openPage(page);
+  const cards = option(page, LAYOUTS[2]).locator('.tb-service');
+  for (let i = 0; i < 10; i++) {
+    await cards.nth(i).locator('summary').click();
+    await expect(cards.nth(i)).toHaveAttribute('open', '');
+    await page.waitForTimeout(900);
+    const clipped = await cards.evaluateAll((cs) => cs.flatMap((c) => {
+      const box = c.getBoundingClientRect(), st = getComputedStyle(c);
+      const left = box.left + parseFloat(st.paddingLeft) - 1, right = box.right - parseFloat(st.paddingRight) + 1;
+      const out: string[] = [];
+      for (const el of c.querySelectorAll('summary, p')) {
+        if (!el.checkVisibility()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        for (const r of range.getClientRects()) if (r.right > right || r.left < left || r.bottom > box.bottom + 1) out.push(el.textContent!.slice(0, 30));
+      }
+      return out;
+    }));
+    expect(clipped, `card ${i} open`).toEqual([]);
+  }
+});
+
+test('card edges in neighbouring rows of the grid either line up or sit clearly apart, whichever card is open', async ({ page }) => {
+  await openPage(page);
+  const cards = option(page, LAYOUTS[2]).locator('.tb-service');
+  for (let i = 0; i < 10; i++) {
+    await cards.nth(i).locator('summary').click();
+    await page.waitForTimeout(700);
+    const near = await cards.evaluateAll((cs) => {
+      const rows = new Map<number, number[]>();
+      for (const c of cs) { const r = c.getBoundingClientRect(); const k = Math.round(r.top); rows.set(k, [...(rows.get(k) ?? []), r.left, r.right]); }
+      const ys = [...rows.keys()].sort((a, b) => a - b), bad: string[] = [];
+      for (let y = 1; y < ys.length; y++) for (const a of rows.get(ys[y - 1])!) for (const b of rows.get(ys[y])!) { const d = Math.abs(a - b); if (d > 1.5 && d < 24) bad.push(`${Math.round(a)} against ${Math.round(b)}`); }
+      return bad;
+    });
+    expect(near, `card ${i} open`).toEqual([]);
+  }
+});
+
+test('a press anywhere on a closed grid card opens it, not only on its heading', async ({ page }) => {
+  await openPage(page);
+  await page.evaluate(() => { document.querySelector<HTMLDetailsElement>('.tb-review')!.open = false; });
+  const card = option(page, LAYOUTS[2]).locator('.tb-service').nth(9);
+  const box = (await card.boundingBox())!;
+  await card.click({ position: { x: box.width - 12, y: box.height - 12 } });
+  await expect(card).toHaveAttribute('open', '');
 });
 
 test('with reduced motion the grid changes without moving', async ({ page }) => {

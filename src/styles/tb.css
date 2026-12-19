@@ -546,84 +546,153 @@ html:not([data-pin='off']) {
   }
 }
 
-/* The growing grid (WP-05 W-04), the copy marked data-layout="grid": the ten cards fill a frame of fixed size, in
-   rows of four, three and three. The open card grows where it is, and every other card gives way: the cards in its
-   row narrow and the other rows grow shorter, so the frame stays full and the same size and no card changes place.
-   Flex-grow is animatable, so the change is a CSS transition (developer.mozilla.org/docs/Web/CSS/flex-grow). Where
-   the section is narrower than 40rem the ten cards stand in one column, and the open card grows taller. With
-   reduced motion nothing moves. */
+/* The growing grid (WP-05 W-04), the copy marked data-layout="grid": the ten cards fill a frame of fixed size and
+   one is always open. The open card grows where it is and every other card gives way, so the frame stays full and
+   the same size and no card changes place. Flex sizes are animatable, so the change is a CSS transition.
+
+   Card edges follow one column grid, so that edges in neighbouring rows either line up exactly or sit clearly apart:
+   twenty-fourths at the section's full width (rows of four cards at six each and rows of three at eight; with a card
+   open, it takes nine in a row of four, the others five, or twelve in a row of three, the others six), sixths
+   below it (halves, and with a card open two thirds and a third). Each card's width is its share as a percentage of
+   its row, with its padding and border inside it, and the space between cards is a transparent border inside each
+   card, so that rows with different numbers of cards keep exact fractions; Bootstrap's grid works the same way
+   (getbootstrap.com/docs/5.3/layout/gutters). Headings keep one size and wrap; where a word is wider than a card's
+   share, the card widens just enough to hold it and the open card gives way.
+
+   The colours are a tonal mosaic: each closed card is the ground with its own share (--tone) of the heading blue in
+   the light theme, or of the paper in the dark theme; the open card is solid, blue with paper text in the light
+   theme and paper with blue text in the dark. The open card's change of fill is far above the 3:1 that WCAG 1.4.11
+   asks of a selected state. */
 .tb-services-option[data-layout='grid'] .tb-service-list {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  height: 30rem;
+  height: 40rem;
+  margin: -0.25rem;
+  overflow-x: clip;
 }
 
 .tb-services-option[data-layout='grid'] .tb-grid-row {
+  display: contents;
+}
+
+/* Below the full width, each pair is a row: halves, and with a card open two thirds and a third. */
+.tb-services-option[data-layout='grid'] .tb-grid-pair {
   display: flex;
   flex: 1 1 0;
-  gap: 0.5rem;
   min-height: 0;
 }
 
-.tb-services-option[data-layout='grid'] .tb-grid-row:has(> [open]) {
-  flex-grow: 2.2;
+.tb-services-option[data-layout='grid'] .tb-grid-pair:has(> :only-child) {
+  flex-grow: 0.75;
 }
 
-/* The colours are a tonal mosaic: each closed card is the ground with its own share (--tone, set per card) of the
-   heading blue in the light theme, or of the paper in the dark theme, so neighbouring cards differ; the open card is
-   solid, blue with paper text in the light theme and paper with blue text in the dark. Material Design's filled
-   cards (m3.material.io/components/cards) for the fills; the open card's change of fill is far above the 3:1 that
-   WCAG 1.4.11 asks of a selected state. */
+.tb-services-option[data-layout='grid'] .tb-grid-pair:has(> [open]) {
+  flex-grow: 3;
+}
+
+.tb-services-option[data-layout='grid'] .tb-grid-pair:has(> :only-child[open]) {
+  flex-grow: 2.4;
+}
+
 .tb-services-option[data-layout='grid'] .tb-service {
   box-sizing: border-box;
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 0 0 calc(var(--ps) / 6 * 100%);
+  min-width: min-content;
+  min-height: 0;
   overflow: hidden;
-  padding: 0 0.9em;
-  border: 0;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--tb-heading) calc(var(--tone) * 1%), var(--tb-ground));
+  padding: 0;
+  border: 0.25rem solid transparent;
+  border-radius: calc(6px + 0.25rem);
+  background-clip: padding-box;
+  background-color: color-mix(in srgb, var(--tb-heading) calc(var(--tone) * 1%), var(--tb-ground));
   color: var(--tb-heading);
 }
 
-.tb-services-option[data-layout='grid'] .tb-service > summary {
-  color: inherit;
+.tb-services-option[data-layout='grid'] .tb-grid-pair:has(> [open]) > .tb-service {
+  flex-basis: calc(2 / 6 * 100%);
+}
+
+.tb-services-option[data-layout='grid'] .tb-grid-pair:has(> [open]) > .tb-service[open] {
+  flex-basis: calc(4 / 6 * 100%);
+  flex-shrink: 1;
+}
+
+
+
+/* A card with its row to itself keeps the whole row, open or closed; at the full width the rows are set below. */
+@container tb-services (20rem <= width < 60rem) {
+  .tb-services-option[data-layout='grid'] .tb-grid-pair > .tb-service.tb-service.tb-service:only-child {
+    flex-basis: 100%;
+  }
 }
 
 .tb-services-option[data-layout='grid'] .tb-service[open] {
-  flex-grow: 4;
-  padding: 0.4em 1.3em;
-  background: var(--tb-heading);
+  background-color: var(--tb-heading);
   color: var(--tb-paper);
 }
 
 html[data-theme='dark'] .tb-services-option[data-layout='grid'] .tb-service {
-  background: color-mix(in srgb, var(--tb-paper) calc(var(--tone) * 0.8%), var(--tb-ground));
+  background-color: color-mix(in srgb, var(--tb-paper) calc(var(--tone) * 0.8%), var(--tb-ground));
   color: var(--tb-paper);
 }
 
 html[data-theme='dark'] .tb-services-option[data-layout='grid'] .tb-service[open] {
-  background: var(--tb-paper);
+  background-color: var(--tb-paper);
   color: var(--tb-ground);
 }
 
-.tb-services-option[data-layout='grid'] .tb-service > summary {
-  padding: 0.5em 0;
-  font-size: 0.9em;
-  hyphens: auto;
+.tb-services-option[data-layout='grid'] .tb-service:not([open]) {
+  display: flex;
+  flex-direction: column;
 }
 
-.tb-services-option[data-layout='grid'] .tb-service[open] > summary {
-  font-size: 1.25em;
+/* A closed card's heading fills the card, so that a press anywhere on it opens it. Over a heading that size the
+   browser's tap highlight flashes the whole card, so it is turned off here; the card opening is the feedback
+   (developer.mozilla.org/docs/Web/CSS/-webkit-tap-highlight-color). */
+.tb-services-option[data-layout='grid'] .tb-service:not([open]) > summary {
+  flex: 1 1 auto;
+  align-items: flex-start;
+}
+
+.tb-services-option[data-layout='grid'] .tb-service > summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Each heading wraps at the narrowest width its card ever takes (a third of a pair's row below the full width, its
+   share with another card open at the full width), so that its line breaks never change while the cards grow and
+   shrink. A card with a row to itself never changes width, so its heading is not held. */
+.tb-services-option[data-layout='grid'] .tb-service-name {
+  min-width: min-content;
+  max-width: calc(2 / 6 * (100cqi + 0.5rem) - 0.5rem - 1.2em - 0.9em - 0.6em - 2px);
+}
+
+.tb-services-option[data-layout='grid'] .tb-grid-pair > .tb-service:only-child .tb-service-name {
+  max-width: none;
+}
+
+.tb-services-option[data-layout='grid'] .tb-service > summary {
+  padding: 0.5em 0.6em;
+  font-size: 0.95em;
+  font-weight: 650;
+  color: inherit;
+  text-wrap: balance;
+  overflow-wrap: normal;
+  hyphens: manual;
 }
 
 .tb-services-option[data-layout='grid'] .tb-service[open] > summary::before {
   display: none;
 }
 
+.tb-services-option[data-layout='grid'] .tb-service summary:focus-visible {
+  outline-offset: -2px;
+}
+
 .tb-services-option[data-layout='grid'] .tb-service p {
-  padding-left: 0;
+  max-width: 30rem;
+  padding: 0 0.6em 0.8em;
+  font-size: 0.85em;
+  font-weight: 350;
   color: inherit;
 }
 
@@ -631,28 +700,123 @@ html[data-theme='dark'] .tb-services-option[data-layout='grid'] .tb-service[open
   transition: none;
 }
 
+/* Phones: the pair marked split becomes two rows of one, as do all pairs on the narrowest phones, where the cards in
+   those rows are sized by height. */
 @container tb-services (width < 40rem) {
   .tb-services-option[data-layout='grid'] .tb-service-list {
-    height: 40rem;
+    height: 54rem;
   }
 
-  .tb-services-option[data-layout='grid'] .tb-service > summary {
-    padding: 0.35em 0;
+  .tb-services-option[data-layout='grid'] .tb-grid-pair:has(> [open]) {
+    flex-grow: 2.5;
   }
 
-  .tb-services-option[data-layout='grid'] .tb-grid-row {
+  .tb-services-option[data-layout='grid'] .tb-grid-pair:has(> :only-child[open]) {
+    flex-grow: 2.1;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-grid-pair.tb-grid-split {
     display: contents;
   }
 
-  .tb-services-option[data-layout='grid'] .tb-service[open] {
-    flex-grow: 6;
+  .tb-services-option[data-layout='grid'] .tb-grid-pair.tb-grid-split > .tb-service.tb-service {
+    flex: 0.75 1 0;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-grid-pair.tb-grid-split > .tb-service.tb-service[open] {
+    flex-grow: 2.4;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-grid-pair.tb-grid-split > .tb-service .tb-service-name {
+    max-width: none;
   }
 }
 
+@container tb-services (width < 20rem) {
+  .tb-services-option[data-layout='grid'] .tb-service-list {
+    height: 54rem;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-grid-pair.tb-grid-pair {
+    display: contents;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-grid-pair.tb-grid-pair > .tb-service.tb-service {
+    flex: 1 1 0;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-grid-pair.tb-grid-pair > .tb-service.tb-service[open] {
+    flex-grow: 4;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-grid-pair.tb-grid-pair > .tb-service .tb-service-name {
+    max-width: none;
+  }
+}
+
+/* The section at its full width: rows of four, three and three, on twenty-fourths. */
+@container tb-services (width >= 60rem) {
+  .tb-services-option[data-layout='grid'] .tb-service-list {
+    height: 30rem;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-grid-row {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-grid-row:has([open]) {
+    flex-grow: 2;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-grid-pair.tb-grid-pair {
+    display: contents;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-service > summary {
+    font-size: 1em;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-service-name,
+  .tb-services-option[data-layout='grid'] .tb-grid-pair > .tb-service:only-child .tb-service-name {
+    max-width: calc(var(--dm) / 24 * (100cqi + 0.5rem) - 0.5rem - 1.2em - 0.9em - 0.6em - 2px);
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-grid-pair.tb-grid-pair > .tb-service.tb-service {
+    flex: 0 0 calc(var(--dg) / 24 * 100%);
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-grid-row:has([open]) .tb-grid-pair.tb-grid-pair > .tb-service.tb-service {
+    flex-basis: calc(var(--dm) / 24 * 100%);
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-grid-row:has([open]) .tb-grid-pair.tb-grid-pair > .tb-service.tb-service[open] {
+    flex-basis: calc(var(--do) / 24 * 100%);
+    flex-shrink: 1;
+  }
+}
+
+/* The open card's description is shown only once the card has finished growing, then fades in, so that it never
+   re-wraps while the card changes size; the headings keep one size throughout. The fade runs only after a press
+   (data-pressed, set by the page's script), so the card open when the page loads is shown at once. */
 @media (prefers-reduced-motion: no-preference) {
-  .tb-services-option[data-layout='grid'] .tb-grid-row,
-  .tb-services-option[data-layout='grid'] .tb-service {
+  .tb-services-option[data-layout='grid'] :is(.tb-grid-row, .tb-grid-pair) {
     transition: flex-grow 0.45s ease-in-out;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-service {
+    transition: flex-basis 0.45s ease-in-out;
+  }
+
+  .tb-services-option[data-layout='grid'] .tb-service-list[data-pressed] .tb-service[open] p {
+    animation: tb-grid-text 0.3s 0.45s both;
+  }
+}
+
+@keyframes tb-grid-text {
+  from {
+    opacity: 0;
   }
 }
 
