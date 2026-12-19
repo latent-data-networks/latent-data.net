@@ -811,6 +811,20 @@ test('a press anywhere on a closed grid card opens it, not only on its heading',
   await expect(card).toHaveAttribute('open', '');
 });
 
+test('each time a grid card opens, its text stays hidden while the card grows and then fades in, the second time as the first', async ({ page }) => {
+  await openPage(page);
+  const cards = option(page, LAYOUTS[2]).locator('.tb-service');
+  const opacityAt = (i: number, ms: number) => cards.nth(i).evaluate(async (c, ms) => {
+    c.querySelector('summary')!.click();
+    await new Promise((r) => setTimeout(r, ms));
+    return parseFloat(getComputedStyle(c.querySelector('p')!).opacity);
+  }, ms);
+  for (const i of [2, 5, 2, 5]) {
+    expect(await opacityAt(i, 200), `card ${i} while growing`).toBeLessThan(0.05);
+    await expect.poll(() => cards.nth(i).evaluate((c) => parseFloat(getComputedStyle(c.querySelector('p')!).opacity))).toBe(1);
+  }
+});
+
 test('with reduced motion the grid changes without moving', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openPage(page);

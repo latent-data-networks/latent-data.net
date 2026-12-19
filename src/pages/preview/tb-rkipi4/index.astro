@@ -233,12 +233,19 @@ const services = [
   }
 
   // The growing grid: one card is always open. Pressing the open card's heading leaves it open, so there is never a
-  // step to close it; pressing another opens that one, and the shared name closes the last. Without scripts the
-  // cards open and close as ordinary details elements.
+  // step to close it; pressing another opens that one, and the shared name closes the last. Each time a card opens,
+  // its description is hidden while the card grows (0.45 s) and then fades in, started here so that it plays on every
+  // opening: a stylesheet animation on a closed card's hidden content is not replayed when the card opens again.
+  // Without scripts the cards open and close as ordinary details elements.
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
   for (const summary of document.querySelectorAll<HTMLElement>('.tb-services-option[data-layout="grid"] summary')) {
     summary.addEventListener('click', (e) => {
-      if ((summary.parentElement as HTMLDetailsElement).open) e.preventDefault();
-      else summary.closest<HTMLElement>('.tb-service-list')!.dataset.pressed = '';
+      const card = summary.parentElement as HTMLDetailsElement;
+      if (card.open) { e.preventDefault(); return; }
+      if (still.matches) return;
+      const text = card.querySelector('p');
+      text?.getAnimations().forEach((a) => a.cancel());
+      text?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 450, fill: 'backwards' });
     });
   }
 

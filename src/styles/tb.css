@@ -798,8 +798,9 @@ html[data-theme='dark'] .tb-services-option[data-layout='grid'] .tb-service[open
 }
 
 /* The open card's description is shown only once the card has finished growing, then fades in, so that it never
-   re-wraps while the card changes size; the headings keep one size throughout. The fade runs only after a press
-   (data-pressed, set by the page's script), so the card open when the page loads is shown at once. */
+   re-wraps while the card changes size; the headings keep one size throughout. The fade is started by the page's
+   script on every press, so that it plays each time a card opens; the card open when the page loads is shown at
+   once. */
 @media (prefers-reduced-motion: no-preference) {
   .tb-services-option[data-layout='grid'] :is(.tb-grid-row, .tb-grid-pair) {
     transition: flex-grow 0.45s ease-in-out;
@@ -809,15 +810,6 @@ html[data-theme='dark'] .tb-services-option[data-layout='grid'] .tb-service[open
     transition: flex-basis 0.45s ease-in-out;
   }
 
-  .tb-services-option[data-layout='grid'] .tb-service-list[data-pressed] .tb-service[open] p {
-    animation: tb-grid-text 0.3s 0.45s both;
-  }
-}
-
-@keyframes tb-grid-text {
-  from {
-    opacity: 0;
-  }
 }
 
 /* The light and dark switch: a small moon or sun at the end of the menu, as on most sites, with no frame. Its target
