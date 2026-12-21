@@ -435,10 +435,14 @@ test('on every screen the hero runs up behind the header, its line held steady a
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(TB);
   // the hero's network is paused, as in the photograph test, so that on a slow machine its frames do not hold up the
-  // header's measurement; and each check waits for that measurement (two frames) rather than a fixed time
+  // header's measurement; and each check waits until that measurement matches the header, after every resize too
   await page.locator('.tb-net-pause').evaluate((b: HTMLButtonElement) => b.click());
   await expect(page.locator('.tb-net-pause')).toHaveAttribute('aria-pressed', 'true');
-  const settled = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  // waits until the page has measured the header as it now is, the value the hero's place is set from
+  const settled = () => page.waitForFunction(() => {
+    const h = document.querySelector<HTMLElement>('.tb-header')!;
+    return document.documentElement.style.getPropertyValue('--tb-header-end') === `${h.offsetTop + h.offsetHeight}px`;
+  });
   const at = () => page.evaluate(() => ({
     hero: document.querySelector('.tb-hero')!.getBoundingClientRect().top + scrollY,
     line: document.querySelector('.tb-trial-hero')!.getBoundingClientRect().top + scrollY,
@@ -450,9 +454,9 @@ test('on every screen the hero runs up behind the header, its line held steady a
   // the largest name makes the header taller at 760 px; the line keeps its place
   for (const width of [1440, 1200, 1024]) {
     await page.setViewportSize({ width, height: 900 });
+    await settled();
     const a = await at();
     await page.evaluate(() => { document.documentElement.dataset.namesize = 'largest'; });
-    await settled();
     await settled();
     const b = await at();
     expect(Math.abs(b.line - a.line), `${width}`).toBeLessThanOrEqual(1);
