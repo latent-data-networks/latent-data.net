@@ -134,21 +134,33 @@ test('each preset sets its family of blues in their roles, passing WCAG 2.2 AA i
   expect(await ground()).toBe('rgb(35, 67, 154)');
 });
 
-test('the type scale steps clearly from role to role at 390 px and 1440 px, the same in every face', async ({ page }) => {
+test('every role in the type table has its size and weight, in whole pixels, at 390 px and 1440 px, the same in every face', async ({ page }) => {
   await openPage(page);
-  const roles = ['.tb-trial-hero', '.tb-trial-name', '.tb-firm', '.tb-trial-body', '.tb-trial-role', '.tb-footer'];
-  for (const width of [390, 1440]) {
+  // role: element, [size at 390, size at 1440], weight (WP-05 W-13)
+  const roles: [string, string, [number, number], number][] = [
+    ['hero', '.tb-trial-hero', [44, 88], 400],
+    ['section heading', '.tb-services h2', [24, 30], 700],
+    ['firm name', 'header .tb-firm', [20, 24], 500],
+    ['subheading', '.tb-trial-name', [19, 21], 700],
+    ['body', '.tb-trial-body', [17, 19], 400],
+    ['secondary text', '.tb-services-option[data-layout="vertical"] .tb-service p', [15, 16], 400],
+    ['label', '.tb-trial-role', [14, 15], 600],
+    ['small print', '.tb-footer', [13, 14], 400],
+  ];
+  for (const [w, width] of [[0, 390], [1, 1440]] as const) {
     await page.setViewportSize({ width, height: 900 });
     for (const face of ['Inter', 'Onest', 'Host Grotesk', 'Sora', 'Lexend']) {
       await page.getByRole('button', { name: face, exact: true }).click();
       const looks = await page.evaluate((sels) => sels.map((s) => {
         const c = getComputedStyle(document.querySelector(s)!);
-        return { size: parseFloat(c.fontSize), adjust: c.fontSizeAdjust };
-      }), roles);
-      for (const l of looks) expect(l.adjust).toContain('0.55');
-      // each role at least 15% larger than the next, but for small print, which is smaller and in sentence case under capitals
-      for (let i = 0; i < 4; i++) expect(looks[i].size / looks[i + 1].size, `${face} ${width}: ${roles[i]}`).toBeGreaterThanOrEqual(1.15);
-      expect(looks[4].size).toBeGreaterThan(looks[5].size);
+        return { size: parseFloat(c.fontSize), weight: Number(c.fontWeight), adjust: c.fontSizeAdjust };
+      }), roles.map((r) => r[1]));
+      looks.forEach((l, i) => {
+        const [name, , sizes, weight] = roles[i];
+        expect(l.size, `${face} ${width}: ${name} size`).toBe(sizes[w]);
+        expect(l.weight, `${face} ${width}: ${name} weight`).toBe(weight);
+        expect(l.adjust, `${face} ${width}: ${name}`).toContain('0.55');
+      });
     }
   }
 });
@@ -634,11 +646,12 @@ test('the hero fills the first screen, with the people below the fold, at every 
 // of details elements sharing one name of its own.
 const SERVICES = ['Corporate and commercial', 'Disputes and litigation', 'Private wealth and trusts', 'International trade', 'Intellectual property', 'Charities and not-for-profits', 'Real estate', 'Employment', 'Business immigration', 'Wills and estates'];
 const LAYOUTS = ['Option 1: vertical accordion', 'Option 2: horizontal accordion', 'Option 3: expanding grid'];
+const GROUPED = 'Option 4: grouped horizontal accordion';
 const option = (page: Page, name: string) => page.getByRole('region', { name });
 
 test('the services show every layout one under the other, labelled, with every name visible and its text closed', async ({ page }) => {
   await openPage(page);
-  await expect(page.locator('.tb-services-option h3')).toHaveText(LAYOUTS);
+  await expect(page.locator('.tb-services-option h3')).toHaveText([...LAYOUTS, GROUPED]);
   for (const name of LAYOUTS) {
     const o = option(page, name);
     await expect(o.locator('summary')).toHaveText(SERVICES);
@@ -711,13 +724,105 @@ test('opening a service in one layout leaves the others as they were', async ({ 
   await expect(g.nth(6)).toHaveAttribute('open', '');
 });
 
-test('the horizontal accordion is a row where there is room for it, and the vertical accordion where there is not', async ({ page }, info) => {
+test('the horizontal accordion is a row at every width: every strip at least 24px, every name and the open text whole, and on phones the row reaching to 8px from each edge of the screen', async ({ page }) => {
   await openPage(page);
-  const list = option(page, LAYOUTS[1]).locator('.tb-service-list');
-  const wide = await page.locator('.tb-services-option').first().evaluate((e) => e.getBoundingClientRect().width >= 52 * parseFloat(getComputedStyle(document.documentElement).fontSize));
-  await expect(list).toHaveCSS('display', wide ? 'flex' : 'block');
-  if (info.project.name === 'phone') expect(wide).toBe(false);
-  if (info.project.name === 'desktop') expect(wide).toBe(true);
+  const o = option(page, LAYOUTS[1]), list = o.locator('.tb-service-list'), cards = o.locator('.tb-service');
+  await expect(list).toHaveCSS('display', 'flex');
+  for (let i = 0; i < 10; i++) {
+    await cards.nth(i).locator('summary').click();
+    await expect(cards.nth(i)).toHaveAttribute('open', '');
+    await page.waitForTimeout(400);
+    const bad = await o.evaluate((sec, i) => {
+      const out: string[] = [], box = sec.getBoundingClientRect(), ds = [...sec.querySelectorAll('.tb-service')];
+      const whole = (el: Element, edge: DOMRect) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].every((x) => x.right <= edge.right + 1 && x.left >= edge.left - 1 && x.bottom <= edge.bottom + 1); };
+      ds.forEach((d, k) => { const s = d.querySelector('summary')!, sr = s.getBoundingClientRect(); if (sr.width < 23.5) out.push(`strip ${k} is ${sr.width}px`); if (!whole(s, sr)) out.push(`name ${k} cut`); });
+      const p = ds[i].querySelector('p')!; if (!whole(p, ds[i].getBoundingClientRect())) out.push('open text cut');
+      const row = sec.querySelector('.tb-service-list')!.getBoundingClientRect(); if (innerWidth < 600 && (Math.abs(row.left - 8) > 1 || Math.abs(innerWidth - 8 - row.right) > 1)) out.push(`row from ${row.left} to ${row.right}`); if (innerWidth >= 600 && row.right > box.right + 1) out.push('row wider than the section');
+      return out;
+    }, i);
+    expect(bad, `service ${i} open`).toEqual([]);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('the grouped accordion keeps one group open, lists every service once under its group, and nothing is cut off or wider than the screen', async ({ page }) => {
+  await openPage(page);
+  const o = option(page, GROUPED), groups = o.locator('.tb-service');
+  await expect(o.locator('summary')).toHaveText(['Business', 'Private client', 'Disputes and charities']);
+  await expect(o.locator('h4')).toHaveText([SERVICES[0], SERVICES[3], SERVICES[4], SERVICES[7], SERVICES[8], SERVICES[2], SERVICES[9], SERVICES[6], SERVICES[1], SERVICES[5]], { useInnerText: false });
+  await expect(groups.nth(0)).toHaveAttribute('open', '');
+  const height = async () => (await o.locator('.tb-service-list').boundingBox())!.height;
+  const first = await height();
+  for (const g of [1, 2, 0, 0]) {
+    await groups.nth(g).locator('summary').click();
+    await expect(groups.nth(g)).toHaveAttribute('open', '');
+    await expect(o.locator('details[open]')).toHaveCount(1);
+    await page.waitForTimeout(400);
+    const bad = await o.evaluate((sec, g) => {
+      const out: string[] = [], ds = [...sec.querySelectorAll('.tb-service')];
+      const whole = (el: Element, e: DOMRect) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].every((x) => x.right <= e.right + 1 && x.left >= e.left - 1 && x.bottom <= e.bottom + 1); };
+      ds.forEach((d, k) => { const s = d.querySelector('summary')!, sr = s.getBoundingClientRect(); if (sr.width < 24) out.push(`strip ${k}`); if (!whole(s, sr)) out.push(`group name ${k} cut`); });
+      for (const el of ds[g].querySelectorAll('h4, p')) if (!whole(el, ds[g].getBoundingClientRect())) out.push(`cut: ${el.textContent}`);
+      const row = sec.querySelector('.tb-service-list')!.getBoundingClientRect();
+      if (row.left < 0 || row.right > innerWidth) out.push('row off the screen');
+      return out;
+    }, g);
+    expect(bad, `group ${g} open`).toEqual([]);
+    expect(Math.abs((await height()) - first), `row height with group ${g} open`).toBeLessThan(1);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('the grouped accordion passes WCAG 2.2 AA in both themes', async ({ page }) => {
+  await openPage(page);
+  for (const theme of ['Light', 'Dark']) {
+    await setTheme(page, theme);
+    const results = await new AxeBuilder({ page }).include(`[data-layout="grouped"]`).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(results.violations, theme).toEqual([]);
+  }
+});
+
+test('every press of a grid card animates it, the second and later presses as the first', async ({ page }) => {
+  await openPage(page);
+  const o = option(page, LAYOUTS[2]);
+  await o.evaluate((e) => e.scrollIntoView());
+  // Private wealth and trusts, then International trade, back and forth, then every card in turn
+  for (const i of [2, 3, 2, 3, 2, 3, 1, 4, 5, 6, 7, 8, 9, 0]) {
+    const sizes = await o.evaluate(async (o, i) => {
+      const card = o.querySelectorAll('.tb-service')[i];
+      const size = () => { const r = card.getBoundingClientRect(); return [r.width, r.height]; };
+      const before = size();
+      card.querySelector('summary')!.click();
+      await new Promise((r) => setTimeout(r, 200));
+      const mid = size();
+      await new Promise((r) => setTimeout(r, 700));
+      return { before, mid, end: size() };
+    }, i);
+    // whichever way the card changes size, it is part way there 0.2 s after the press
+    const axes = [0, 1].filter((k) => Math.abs(sizes.end[k] - sizes.before[k]) > 2);
+    expect(axes.length, `card ${i} changes size`).toBeGreaterThan(0);
+    for (const k of axes) {
+      const done = (sizes.mid[k] - sizes.before[k]) / (sizes.end[k] - sizes.before[k]);
+      expect(done, `card ${i}, ${k ? 'height' : 'width'}, 0.2 s after the press`).toBeGreaterThan(0.05);
+      expect(done, `card ${i}, ${k ? 'height' : 'width'}, 0.2 s after the press`).toBeLessThan(0.95);
+    }
+  }
+});
+
+test('on phones the grid fits the screen below the pinned row, closed rows only as tall as their names', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phones only');
+  await openPage(page);
+  const o = option(page, LAYOUTS[2]);
+  await o.locator('h3').evaluate((e) => e.scrollIntoView());
+  const r = await o.evaluate((o) => {
+    const h3 = o.querySelector('h3')!.getBoundingClientRect(), list = o.querySelector('.tb-service-list')!.getBoundingClientRect();
+    // a closed card that has its row to itself is no taller than its name needs
+    const lone = o.querySelectorAll('.tb-service')[3], s = lone.querySelector('summary')!.getBoundingClientRect();
+    return { top: h3.top, bottom: list.bottom, screen: innerHeight, card: lone.getBoundingClientRect().height, name: s.height };
+  });
+  expect(r.top).toBeGreaterThanOrEqual(63);
+  expect(r.bottom).toBeLessThanOrEqual(r.screen);
+  expect(r.card - r.name).toBeLessThan(12);
 });
 
 test('an accordion service slides open, and with reduced motion opens without moving', async ({ page }) => {
@@ -785,7 +890,9 @@ test('no text in the grid is cut off, whichever card is open', async ({ page }) 
   }
 });
 
-test('card edges in neighbouring rows of the grid either line up or sit clearly apart, whichever card is open', async ({ page }) => {
+test('card edges in neighbouring rows of the grid either line up or sit clearly apart, whichever card is open', async ({ page, isMobile }) => {
+  // on phones closed cards are sized by their names, so that rows vary (WP-05 W-14); the rule holds on wider screens
+  test.skip(isMobile, 'wider screens only');
   await openPage(page);
   const cards = option(page, LAYOUTS[2]).locator('.tb-service');
   for (let i = 0; i < 10; i++) {

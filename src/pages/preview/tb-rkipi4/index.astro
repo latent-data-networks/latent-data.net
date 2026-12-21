@@ -59,9 +59,21 @@ const layouts = [
   ['vertical', 'Option 1: vertical accordion'],
   ['horizontal', 'Option 2: horizontal accordion'],
   ['grid', 'Option 3: expanding grid'],
+  ['grouped', 'Option 4: grouped horizontal accordion'],
+];
+// Option 4 groups the ten services under three headings, laid as a horizontal accordion of three panels; the open
+// panel lists its services, each a subheading over its line, so there is one level to open (WP-05 W-11).
+const groups: [string, number[]][] = [
+  ['Business', [0, 3, 4, 7, 8]],
+  ['Private client', [2, 9, 6]],
+  ['Disputes and charities', [1, 5]],
 ];
 // The grid's tonal mosaic: each card's own share of the heading colour over the ground, so that neighbours differ (WP-05).
 const tones = [6, 14, 9, 18, 11, 20, 7, 16, 12, 22];
+// On phones each closed card's share of its row, in twelfths: pairs alternate seven and five, so no two neighbouring
+// rows split the same way and their edges sit clearly apart (WP-05 W-14). Cards with a row to themselves take all
+// twelve. With a card open, it takes seven and its neighbour five.
+const phoneShares = [7, 5, 5, 7, 12, 7, 5, 5, 7, 12];
 // The grid's rows. At the section's full width: rows of four, three and three cards. Narrower: the pairs inside them
 // become rows of their own, two, two, one, two, two and one. On phones the pair marked split (the two names whose
 // longest words are wider than half a phone) becomes two rows of one. Each card's number is its share of a pair's
@@ -127,16 +139,32 @@ const services = [
               {gridRows.map((row) => (
                 <div class="tb-grid-row">
                   {row.map((pair) => (
-                    <div class:list={['tb-grid-pair', { 'tb-grid-split': pair[0][0] === 2 }]}>
+                    <div class:list={['tb-grid-pair', { 'tb-grid-split': false }]}>
                       {pair.map(([i, phone]) => (
-                        <details name="tb-service-grid" class="tb-service" open={i === 0} style={`--tone: ${tones[i]}; --dg: ${row.flat().length === 4 ? 6 : 8}; --dm: ${row.flat().length === 4 ? 5 : 6}; --do: ${row.flat().length === 4 ? 9 : 12}; --ps: ${phone}`}>
-                          <summary><span class="tb-service-name">{services[i][0]}</span></summary>
+                        <details name="tb-service-grid" class="tb-service" open={i === 0} style={`--tone: ${tones[i]}; --dg: ${row.flat().length === 4 ? 6 : 8}; --dm: ${row.flat().length === 4 ? 5 : 6}; --do: ${row.flat().length === 4 ? 9 : 12}; --ps: ${phone}; --pp: ${phoneShares[i]}`}>
+                          <summary><span class="tb-service-name">{services[i][0].split(/(not-for-profits)/).map((part) => part === 'not-for-profits' ? <span class="tb-nowrap">{part}</span> : part)}</span></summary>
                           <p>{services[i][1]}</p>
                         </details>
                       ))}
                     </div>
                   ))}
                 </div>
+              ))}
+            </div>
+          ) : key === 'grouped' ? (
+            <div class="tb-service-list" style={`--tb-groups: ${groups.length}`}>
+              {groups.map(([group, members], g) => (
+                <details name="tb-service-grouped" class="tb-service" open={g === 0}>
+                  <summary>{group}</summary>
+                  <div class="tb-group-body">
+                    {members.map((i) => (
+                      <div class="tb-group-item">
+                        <h4>{services[i][0]}</h4>
+                        <p>{services[i][1]}</p>
+                      </div>
+                    ))}
+                  </div>
+                </details>
               ))}
             </div>
           ) : (
@@ -247,6 +275,50 @@ const services = [
       text?.getAnimations().forEach((a) => a.cancel());
       text?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 450, fill: 'backwards' });
     });
+  }
+
+  // The grid on phones (WP-05 W-14): each card as tall as its name, the open card as tall as its name and
+  // description (its description sits out of the row's height in tb.css, so the height is held here and eased), and
+  // the frame one fixed height, the tallest the grid needs with any one card open, found by opening each card in
+  // turn, unseen. The open card's row takes what the closed rows leave.
+  const gridList = document.querySelector<HTMLElement>('.tb-services-option[data-layout="grid"] .tb-service-list');
+  if (gridList) {
+    document.documentElement.classList.add('tb-js');
+    const cards = [...gridList.querySelectorAll<HTMLDetailsElement>('.tb-service')];
+    // the open card's height: its name and description; a closed card gives it back
+    const hold = (c: HTMLDetailsElement) => {
+      const text = c.querySelector('p')!;
+      if (!c.open || getComputedStyle(text).position !== 'absolute') { c.style.minHeight = ''; return; }
+      const border = parseFloat(getComputedStyle(c).borderTopWidth) * 2;
+      c.style.minHeight = `${c.querySelector('summary')!.offsetHeight + text.offsetHeight + border}px`;
+    };
+    const measure = () => {
+      gridList.style.height = '';
+      if (getComputedStyle(cards[0].querySelector('p')!).position !== 'absolute') return; // wider screens: the stylesheet's frame
+      const was = cards.find((c) => c.open);
+      gridList.classList.add('tb-measuring');
+      let tallest = 0;
+      for (const c of cards) {
+        for (const k of cards) k.style.minHeight = '';
+        c.open = true; // the shared name closes the others
+        hold(c);
+        tallest = Math.max(tallest, gridList.offsetHeight);
+      }
+      for (const k of cards) k.style.minHeight = '';
+      if (was) was.open = true;
+      gridList.style.height = `${Math.ceil(tallest)}px`;
+      void gridList.offsetHeight;
+      gridList.classList.remove('tb-measuring');
+    };
+    document.fonts.ready.then(measure);
+    addEventListener('resize', measure);
+    new MutationObserver(measure).observe(document.documentElement, { attributes: true, attributeFilter: ['data-type'] });
+    measure();
+  }
+
+  // The grouped horizontal accordion keeps one group open, as the grid does, so the row is never three empty strips.
+  for (const summary of document.querySelectorAll<HTMLElement>('.tb-services-option[data-layout="grouped"] summary')) {
+    summary.addEventListener('click', (e) => { if ((summary.parentElement as HTMLDetailsElement).open) e.preventDefault(); });
   }
 
   // The switches start open on wider screens and closed on phones, where they would cover much of the page;
