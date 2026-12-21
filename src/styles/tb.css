@@ -516,10 +516,20 @@ html:not([data-pin='off']) {
 .tb-services-option[data-layout='horizontal'] .tb-service-list > * {
   --tb-spine: 3rem;
   --tb-open: calc(100cqi - var(--tb-services) * var(--tb-spine) - (var(--tb-services) + 1) * 1px);
+  /* with nothing open, the strips share the whole width (cqw: the names run vertically, so cqi would measure the wrong way) */
+  --tb-wide: calc((100cqw - (var(--tb-services) + 1) * 1px) / var(--tb-services));
+}
+
+/* With no service open the strips stretch across the row (WP-05 W-15); as one opens they narrow to their spines while
+   its text widens, over the same time and easing, so the row stays full throughout. */
+.tb-services-option[data-layout='horizontal'] .tb-service-list:not(:has(> [open])) > .tb-service > summary {
+  width: var(--tb-wide);
 }
 
 .tb-services-option[data-layout='horizontal'] .tb-service-list {
   display: flex;
+  /* while the window is resized, strips easing to their new widths never push the page wider than the screen */
+  overflow-x: clip;
 }
 
 .tb-services-option[data-layout='horizontal'] .tb-service {
@@ -567,6 +577,10 @@ html:not([data-pin='off']) {
   .tb-services-option[data-layout='horizontal'] .tb-service::details-content {
     transition-property: width, content-visibility, display;
   }
+
+  .tb-services-option[data-layout='horizontal'] .tb-service > summary {
+    transition: width 0.3s ease-in-out;
+  }
 }
 
 /* On a phone the row still fits the section's width (WP-05 G-15, option B): each closed strip is 24px, the minimum
@@ -582,6 +596,7 @@ html:not([data-pin='off']) {
   .tb-services-option[data-layout='horizontal'] .tb-service-list > * {
     --tb-spine: 24px;
     --tb-open: calc(100cqi + 2 * var(--tb-bleed) - var(--tb-services) * var(--tb-spine) - (var(--tb-services) + 1) * 1px);
+    --tb-wide: calc((100cqw + 2 * var(--tb-bleed) - (var(--tb-services) + 1) * 1px) / var(--tb-services));
   }
 
   .tb-services-option[data-layout='horizontal'] .tb-service summary {
@@ -951,8 +966,8 @@ html[data-theme='dark'] .tb-services-option[data-layout='grid'] .tb-service[open
   }
 }
 
-/* Phones with room for pairs (not the narrowest, which have one column). */
-@container tb-services (20rem <= width < 40rem) {
+/* Phones and tablets with room for pairs (not the narrowest phones, which have one column). */
+@container tb-services (20rem <= width < 60rem) {
   /* Closed, each card takes its phone share (--pp, set on the page): pairs alternate seven and five twelfths, so
      rows differ. */
   .tb-services-option[data-layout='grid'] .tb-service-list {

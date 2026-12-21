@@ -74,6 +74,10 @@ const tones = [6, 14, 9, 18, 11, 20, 7, 16, 12, 22];
 // rows split the same way and their edges sit clearly apart (WP-05 W-14). Cards with a row to themselves take all
 // twelve. With a card open, it takes seven and its neighbour five.
 const phoneShares = [7, 5, 5, 7, 12, 7, 5, 5, 7, 12];
+// On wider screens each closed card's share of its row, in 24ths: no two rows split alike, and no edge sits within one
+// 24th of an edge in the row above or below (WP-05 W-14). With a card open, it takes 9 (four in a row) or 12 (three)
+// and the others share the rest equally, as before.
+const desktopShares = [7, 5, 6, 6, 9, 9, 6, 6, 9, 9];
 // The grid's rows. At the section's full width: rows of four, three and three cards. Narrower: the pairs inside them
 // become rows of their own, two, two, one, two, two and one. On phones the pair marked split (the two names whose
 // longest words are wider than half a phone) becomes two rows of one. Each card's number is its share of a pair's
@@ -106,6 +110,10 @@ const services = [
       </div>
       <button type="button" class="tb-net-pause" aria-pressed="false">Pause</button>
     </section>
+    <section class="tb-trial-section">
+      <h2>The Firm</h2>
+      <p>{firm}</p>
+    </section>
     <section class="tb-partners" aria-labelledby="tb-partners-h">
       <h2 id="tb-partners-h">Our people</h2>
       <ul>
@@ -125,10 +133,6 @@ const services = [
         ))}
       </ul>
     </section>
-    <section class="tb-trial-section">
-      <h2>The Firm</h2>
-      <p>{firm}</p>
-    </section>
     <section class="tb-services" aria-labelledby="tb-services-h">
       <h2 id="tb-services-h">Services</h2>
       {layouts.map(([key, label]) => (
@@ -141,7 +145,7 @@ const services = [
                   {row.map((pair) => (
                     <div class:list={['tb-grid-pair', { 'tb-grid-split': false }]}>
                       {pair.map(([i, phone]) => (
-                        <details name="tb-service-grid" class="tb-service" open={i === 0} style={`--tone: ${tones[i]}; --dg: ${row.flat().length === 4 ? 6 : 8}; --dm: ${row.flat().length === 4 ? 5 : 6}; --do: ${row.flat().length === 4 ? 9 : 12}; --ps: ${phone}; --pp: ${phoneShares[i]}`}>
+                        <details name="tb-service-grid" class="tb-service" open={i === 0} style={`--tone: ${tones[i]}; --dg: ${desktopShares[i]}; --dm: ${row.flat().length === 4 ? 5 : 6}; --do: ${row.flat().length === 4 ? 9 : 12}; --ps: ${phone}; --pp: ${phoneShares[i]}`}>
                           <summary><span class="tb-service-name">{services[i][0].split(/(not-for-profits)/).map((part) => part === 'not-for-profits' ? <span class="tb-nowrap">{part}</span> : part)}</span></summary>
                           <p>{services[i][1]}</p>
                         </details>
