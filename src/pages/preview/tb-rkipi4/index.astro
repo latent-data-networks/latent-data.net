@@ -60,6 +60,8 @@ const layouts = [
   ['horizontal', 'Option 2: horizontal accordion'],
   ['grid', 'Option 3: expanding grid'],
   ['grouped', 'Option 4: grouped horizontal accordion'],
+  ['index', 'Option 5: index tabs'],
+  ['index-top', 'Option 6: index tabs along the top'],
 ];
 // Option 4 groups the ten services under three headings, laid as a horizontal accordion of three panels; the open
 // panel lists its services, each a subheading over its line, so there is one level to open (WP-05 W-11).
@@ -154,6 +156,28 @@ const services = [
                   ))}
                 </div>
               ))}
+            </div>
+          ) : key === 'index' || key === 'index-top' ? (
+            // Option 5 (WP-05 W-17): the services as the tabs of a page divider, stacked down the left, every tab the
+            // same size, the chosen service's page beside them. A tab list (WAI-ARIA tabs pattern, vertical).
+            // Option 6 (WP-05 W-18) is the same divider with its tabs along the top, in rows on narrower screens.
+            <div class={key === 'index' ? 'tb-index' : 'tb-index tb-index-top'}>
+              <div class="tb-index-tabs" role="tablist" aria-orientation={key === 'index' ? 'vertical' : 'horizontal'} aria-label="Services">
+                {services.map(([name], i) => (
+                  <button type="button" role="tab" class="tb-index-tab" id={`tb-${key}-tab-${i}`} aria-controls={`tb-${key}-page-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} style={`--tone: ${i % 2 ? 16 : 10}`}>
+                    {/* Option 5's tabs write "and" as "&" to save width; each page's heading keeps the full name */}
+                    <span class="tb-index-label">{(key === 'index' ? name.replace(/ and /g, ' & ') : name).split(/(not-for-profits)/).map((part) => part === 'not-for-profits' ? <span class="tb-nowrap">{part}</span> : part)}</span>
+                  </button>
+                ))}
+              </div>
+              <div class="tb-index-pages">
+                {services.map(([name, text], i) => (
+                  <div class="tb-index-page" role="tabpanel" id={`tb-${key}-page-${i}`} aria-labelledby={`tb-${key}-tab-${i}`} data-current={i === 0 ? '' : undefined}>
+                    <h4>{name}</h4>
+                    <p>{text}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           ) : key === 'grouped' ? (
             <div class="tb-service-list" style={`--tb-groups: ${groups.length}`}>
@@ -318,6 +342,124 @@ const services = [
     addEventListener('resize', measure);
     new MutationObserver(measure).observe(document.documentElement, { attributes: true, attributeFilter: ['data-type'] });
     measure();
+  }
+
+  // Option 5's index tabs: one tab chosen at a time, its page shown; the arrow keys, Home and End move between tabs
+  // and choose as they go (WAI-ARIA tabs pattern, automatic activation). Every tab is the same size, so a long name is
+  // set smaller until it fits on one line, no smaller than 12px, and below that wraps to a second.
+  for (const index of document.querySelectorAll<HTMLElement>('.tb-index')) {
+    document.documentElement.classList.add('tb-js');
+    const top = index.classList.contains('tb-index-top');
+    const tabs = [...index.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const choose = (t: HTMLButtonElement, focus = false) => {
+      for (const o of tabs) {
+        const on = o === t;
+        o.setAttribute('aria-selected', String(on));
+        o.tabIndex = on ? 0 : -1;
+        const page = document.getElementById(o.getAttribute('aria-controls')!)!;
+        if (on) page.setAttribute('data-current', ''); else page.removeAttribute('data-current');
+      }
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => choose(t));
+      t.addEventListener('keydown', (e) => {
+        const keys: Record<string, number> = top
+          ? { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }
+          : { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 };
+        const to = keys[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        choose(tabs[(to + tabs.length) % tabs.length], true);
+      });
+    });
+    // Option 5: every name at one size, as large as lets every name fit in two lines (set below).
+    // Option 6: a name may wrap, and is set smaller until it fits its tab without breaking a word, no smaller than 12px.
+    // Option 6 lays its tabs in one row if every name then fits at 13px or more; if not, in two rows of five laid like
+    // brickwork, the second set half a tab along. Never more than two rows: on narrow screens the names are set as
+    // small as they must be to fit, for review.
+    const smallest = 13;
+    // Brickwork in two rows with no gaps at the ends: the rows' joins are set half a tab apart, so the last tab of the
+    // top row and the first of the bottom row are each half a tab wider than the rest.
+    const lay = (perRow: number) => {
+      const list = index.querySelector<HTMLElement>('.tb-index-tabs')!;
+      const brick = perRow < tabs.length;
+      list.style.setProperty('--cols', String(brick ? perRow * 2 + 1 : tabs.length));
+      list.toggleAttribute('data-brick', brick);
+      tabs.forEach((t, i) => {
+        const row = Math.floor(i / perRow), col = i % perRow;
+        t.style.gridRow = brick ? String(row + 1) : '';
+        if (!brick) t.style.gridColumn = '';
+        else if (row === 0) t.style.gridColumn = col === perRow - 1 ? `${col * 2 + 1} / span 3` : `${col * 2 + 1} / span 2`;
+        else t.style.gridColumn = col === 0 ? '1 / span 3' : `${col * 2 + 2} / span 2`;
+      });
+    };
+    const lines = (l: HTMLElement) => l.scrollHeight / parseFloat(getComputedStyle(l).lineHeight);
+    const fitsAt = (size: number) => tabs.every((t) => {
+      const l = t.querySelector<HTMLElement>('.tb-index-label')!;
+      return parseFloat(l.style.fontSize || getComputedStyle(l).fontSize) >= size && l.scrollWidth <= l.clientWidth && lines(l) <= 3.05;
+    });
+    const fit = () => {
+      if (top) {
+        lay(tabs.length);
+        shrink();
+        if (!fitsAt(smallest)) { lay(Math.ceil(tabs.length / 2)); shrink(); }
+      } else shrink();
+    };
+    const shrink = () => {
+      for (const t of tabs) {
+        const label = t.querySelector<HTMLElement>('.tb-index-label')!;
+        label.style.fontSize = '';
+        label.style.whiteSpace = top ? 'normal' : 'nowrap';
+        let size = parseFloat(getComputedStyle(label).fontSize);
+        if (top) {
+          // a name may run to three lines; it is set smaller only if a word or a fourth line will not fit
+          t.style.height = 'auto';
+          label.style.height = 'auto';
+          while (size > 8 && (label.scrollWidth > label.clientWidth || lines(label) > 3.05)) {
+            size -= 1;
+            label.style.fontSize = `${size}px`;
+          }
+        } else {
+          const room = label.clientWidth, need = label.scrollWidth;
+          if (need > room) {
+            const fitted = Math.floor(size * (room - 1) / need); // whole pixels, as the type roles
+            label.style.fontSize = `${Math.max(12, fitted)}px`;
+            if (fitted < 12) label.style.whiteSpace = 'normal';
+          }
+          label.dataset.fit = label.style.fontSize || `${size}px`;
+        }
+      }
+      if (!top) {
+        // Option 5: every name at one size, the largest at which every name fits its tab in at most two lines without
+        // breaking a word, so the names line up; a longer name takes the second line
+        const labels = tabs.map((t) => t.querySelector<HTMLElement>('.tb-index-label')!);
+        for (const l of labels) { l.style.fontSize = ''; l.style.whiteSpace = 'normal'; }
+        let one = parseFloat(getComputedStyle(labels[0]).fontSize);
+        // lines counted from where the text sits, not from its box, whose height varies with each face's metrics
+        const rows = (l: HTMLElement) => { const r = document.createRange(); r.selectNodeContents(l); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; };
+        const fitsTwo = () => labels.every((l) => {
+          const b = l.closest('button')!, cs = getComputedStyle(b), room = b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+          return l.scrollWidth <= l.clientWidth && rows(l) <= 2 && rows(l) * parseFloat(getComputedStyle(l).lineHeight) <= room + 0.5;
+        });
+        for (const l of labels) l.style.fontSize = `${one}px`;
+        while (one > 12 && !fitsTwo()) { one -= 1; for (const l of labels) l.style.fontSize = `${one}px`; }
+      }
+      if (top) {
+        // every name at one size, the size the hardest name needed
+        const labels = tabs.map((t) => t.querySelector<HTMLElement>('.tb-index-label')!);
+        const one = Math.min(...labels.map((l) => parseFloat(getComputedStyle(l).fontSize)));
+        for (const l of labels) l.style.fontSize = `${one}px`;
+        // every tab as tall as the tallest name needs, so the rows are no taller than they must be
+        const h = Math.max(...tabs.map((t) => t.scrollHeight));
+        for (const t of tabs) { t.style.height = `${h}px`; t.querySelector<HTMLElement>('.tb-index-label')!.style.height = ''; }
+      }
+    };
+    document.fonts.ready.then(fit);
+    document.fonts.addEventListener('loadingdone', fit); // a face loaded after a switch measures differently
+    addEventListener('resize', fit);
+    new MutationObserver(fit).observe(document.documentElement, { attributes: true, attributeFilter: ['data-type', 'data-theme'] });
+    fit();
   }
 
   // The grouped horizontal accordion keeps one group open, as the grid does, so the row is never three empty strips.

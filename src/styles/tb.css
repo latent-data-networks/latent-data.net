@@ -515,9 +515,9 @@ html:not([data-pin='off']) {
 
 .tb-services-option[data-layout='horizontal'] .tb-service-list > * {
   --tb-spine: 3rem;
-  --tb-open: calc(100cqi - var(--tb-services) * var(--tb-spine) - (var(--tb-services) + 1) * 1px);
+  --tb-open: calc(100cqi - var(--tb-services) * var(--tb-spine));
   /* with nothing open, the strips share the whole width (cqw: the names run vertically, so cqi would measure the wrong way) */
-  --tb-wide: calc((100cqw - (var(--tb-services) + 1) * 1px) / var(--tb-services));
+  --tb-wide: calc(100cqw / var(--tb-services));
 }
 
 /* With no service open the strips stretch across the row (WP-05 W-15); as one opens they narrow to their spines while
@@ -532,15 +532,24 @@ html:not([data-pin='off']) {
   overflow-x: clip;
 }
 
+/* The strips are told apart by alternating tones of the firm blue, as the grid's cards are, not by lines between
+   them, which cost the open text a pixel each (WP-05 W-16). */
 .tb-services-option[data-layout='horizontal'] .tb-service {
   display: flex;
-  border-top: 0;
-  border-bottom: 0;
-  border-left: 1px solid color-mix(in srgb, var(--tb-accent) 45%, transparent);
+  border: 0;
+  background-color: color-mix(in srgb, var(--tb-heading) 6%, var(--tb-ground));
 }
 
-.tb-services-option[data-layout='horizontal'] .tb-service:last-of-type {
-  border-right: 1px solid color-mix(in srgb, var(--tb-accent) 45%, transparent);
+.tb-services-option[data-layout='horizontal'] .tb-service:nth-of-type(even) {
+  background-color: color-mix(in srgb, var(--tb-heading) 13%, var(--tb-ground));
+}
+
+html[data-theme='dark'] .tb-services-option[data-layout='horizontal'] .tb-service {
+  background-color: color-mix(in srgb, var(--tb-paper) 6%, var(--tb-ground));
+}
+
+html[data-theme='dark'] .tb-services-option[data-layout='horizontal'] .tb-service:nth-of-type(even) {
+  background-color: color-mix(in srgb, var(--tb-paper) 12%, var(--tb-ground));
 }
 
 .tb-services-option[data-layout='horizontal'] .tb-service summary {
@@ -586,17 +595,17 @@ html:not([data-pin='off']) {
 /* On a phone the row still fits the section's width (WP-05 G-15, option B): each closed strip is 24px, the minimum
    target size of WCAG 2.2 success criterion 2.5.8 (w3.org/WAI/WCAG22/Understanding/target-size-minimum), and the
    open text takes the rest, its longest words breaking with a hyphen. The row runs out into the page's side margins
-   to 8px from each edge of the screen, and its text is set smaller than the page's body text. */
+   to 4px from each edge of the screen, and its text is set smaller than the page's body text. */
 @container tb-services (width < 48rem) {
   .tb-services-option[data-layout='horizontal'] .tb-service-list {
-    --tb-bleed: calc(max(24px, 6vw) - 8px);
+    --tb-bleed: calc(max(24px, 6vw) - 4px);
     margin-inline: calc(-1 * var(--tb-bleed));
   }
 
   .tb-services-option[data-layout='horizontal'] .tb-service-list > * {
     --tb-spine: 24px;
-    --tb-open: calc(100cqi + 2 * var(--tb-bleed) - var(--tb-services) * var(--tb-spine) - (var(--tb-services) + 1) * 1px);
-    --tb-wide: calc((100cqw + 2 * var(--tb-bleed) - (var(--tb-services) + 1) * 1px) / var(--tb-services));
+    --tb-open: calc(100cqi + 2 * var(--tb-bleed) - var(--tb-services) * var(--tb-spine));
+    --tb-wide: calc((100cqw + 2 * var(--tb-bleed)) / var(--tb-services));
   }
 
   .tb-services-option[data-layout='horizontal'] .tb-service summary {
@@ -606,10 +615,245 @@ html:not([data-pin='off']) {
   }
 
   .tb-services-option[data-layout='horizontal'] .tb-service p {
-    padding: 0.6em 0.5em;
+    padding: 0.5em 0.35em;
     font-size: 0.75em;
-    hyphens: auto;
+    /* words wrap whole: hyphenation in so narrow a column split one word in seven */
+    hyphens: manual;
     overflow-wrap: break-word;
+  }
+}
+
+/* Option 5, index tabs (WP-05 W-17): the services as the tabs of a page divider down the left, every tab the same
+   size, in alternating tones of the firm blue as the other options; the chosen tab joins its page, beside them. The
+   tabs set the height, so changing page never moves anything below. Without scripts every page shows, one under
+   another. */
+.tb-index {
+  display: grid;
+  grid-template-columns: var(--tb-index-tabs, 15rem) minmax(0, 1fr);
+}
+
+.tb-index-tabs {
+  display: flex;
+  flex-direction: column;
+}
+
+.tb-index-tab {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--tb-index-tab-h, 2.75rem);
+  margin: 0 0 2px;
+  padding: 0 0.75em;
+  border: 0;
+  border-radius: 4px 0 0 4px;
+  background-color: color-mix(in srgb, var(--tb-heading) calc(var(--tone) * 1%), var(--tb-ground));
+  color: var(--tb-heading);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tb-index-tab:last-child {
+  margin-bottom: 0;
+}
+
+.tb-index-label {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  font-size: var(--tb-size-sub);
+  font-weight: var(--tb-weight-heading);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* The chosen tab and its page are one surface, a step in tone from the page around them rather than its inverse
+   (tonal elevation, as Material's guidance on surfaces), frontmost of the stack; a rule along the tab's open edge
+   marks the choice without relying on tone alone. */
+.tb-index-tab[aria-selected='true'] {
+  background-color: var(--tb-index-front);
+  box-shadow: inset 3px 0 0 var(--tb-heading);
+  cursor: default;
+}
+
+.tb-index-top .tb-index-tab[aria-selected='true'] {
+  box-shadow: inset 0 3px 0 var(--tb-heading);
+}
+
+.tb-index-tab:focus-visible {
+  outline: 2px solid var(--tb-heading);
+  outline-offset: -4px;
+}
+
+
+
+.tb-index {
+  --tb-index-front: color-mix(in srgb, var(--tb-heading) 3%, var(--tb-ground));
+}
+
+.tb-index-pages {
+  display: grid;
+  border-radius: 0 4px 4px 0;
+  background-color: var(--tb-index-front);
+}
+
+.tb-index-page h4 {
+  color: var(--tb-heading);
+}
+
+.tb-index-page p {
+  color: var(--tb-soft);
+}
+
+.tb-index-page {
+  padding: 1em 1.25em;
+}
+
+.tb-index-page h4 {
+  margin: 0 0 0.4em;
+  font-size: var(--tb-size-sub);
+  font-weight: var(--tb-weight-heading);
+  line-height: 1.25;
+}
+
+.tb-index-page p {
+  max-width: 34em;
+  margin: 0;
+  font-size: var(--tb-size-second);
+  font-weight: var(--tb-weight-text);
+  line-height: 1.5;
+}
+
+/* With scripts, the pages share one place and only the chosen one shows, easing in. */
+.tb-js .tb-index-page {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.tb-js .tb-index-page[data-current] {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tb-js .tb-index-page[data-current] {
+    transition: opacity 0.3s ease-in-out;
+  }
+}
+
+html[data-theme='dark'] .tb-index-tab {
+  background-color: color-mix(in srgb, var(--tb-paper) calc(var(--tone) * 0.45%), var(--tb-ground));
+  color: var(--tb-paper);
+}
+
+html[data-theme='dark'] .tb-index {
+  --tb-index-front: color-mix(in srgb, var(--tb-paper) 16%, var(--tb-ground));
+}
+
+/* on the lighter front surface the softer text colour falls short of AA with the lighter blues, so the line is paper */
+html[data-theme='dark'] .tb-index-page p {
+  color: var(--tb-paper);
+}
+
+html[data-theme='dark'] .tb-index-tab[aria-selected='true'] {
+  box-shadow: inset 3px 0 0 var(--tb-paper);
+}
+
+html[data-theme='dark'] .tb-index-top .tb-index-tab[aria-selected='true'] {
+  box-shadow: inset 0 3px 0 var(--tb-paper);
+}
+
+html[data-theme='dark'] .tb-index-tab:focus-visible {
+  outline-color: var(--tb-paper);
+}
+
+
+
+/* On phones the tabs take two fifths of the width and the page the rest. */
+@container tb-services (width < 40rem) {
+  .tb-index {
+    --tb-index-tabs: 40%;
+  }
+
+  .tb-index-tab {
+    padding: 0 0.5em;
+  }
+
+  .tb-index-label {
+    font-size: 16px;
+  }
+
+  .tb-index-page {
+    padding: 0.75em 0.85em;
+  }
+}
+
+/* Option 6, index tabs along the top (WP-05 W-18): the same divider, its tabs above the page. In one row where every
+   name fits at 13px or more; otherwise in two rows of five laid like brickwork, the second half a tab along (the
+   page's script chooses, and places each tab). Never more than two rows. Every tab the same size, a name wrapping
+   within it and set smaller only if a word would not fit. */
+.tb-index.tb-index-top {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tb-index-top .tb-index-tabs {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 10), minmax(0, 1fr));
+  gap: 2px;
+}
+
+.tb-index-top .tb-index-tab {
+  height: 3.5rem;
+  margin: 0;
+  padding: 0.5em 0.55em;
+  align-items: flex-start;
+  border-radius: 4px 4px 0 0;
+}
+
+.tb-index-top .tb-index-label {
+  height: 100%;
+  font-size: var(--tb-size-label);
+  white-space: normal;
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+
+.tb-index-top .tb-index-pages {
+  border-radius: 0 0 4px 4px;
+}
+
+.tb-index-top .tb-index-page {
+  padding: 1em 1.25em 1.25em;
+}
+
+/* Two rows of five as brickwork on phones too: the names are set lighter and tighter, and as small as they must be
+   to fit, for review of whether that is readable */
+@container tb-services (width < 40rem) {
+  .tb-index-top .tb-index-tabs {
+    gap: 1px;
+  }
+
+  .tb-index-top .tb-index-tab {
+    height: 4.25rem;
+    padding: 0.35em 0.3em;
+  }
+
+  .tb-index-top .tb-index-label {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+
+  /* on phones "not-for-profits" may break at its own hyphens */
+  .tb-index-top .tb-nowrap {
+    white-space: normal;
+  }
+
+  .tb-index-top .tb-index-page {
+    padding: 0.75em 0.85em 1em;
   }
 }
 
@@ -824,7 +1068,7 @@ html:not([data-pin='off']) {
 }
 
 html[data-theme='dark'] .tb-services-option[data-layout='grid'] .tb-service {
-  background-color: color-mix(in srgb, var(--tb-paper) calc(var(--tone) * 0.8%), var(--tb-ground));
+  background-color: color-mix(in srgb, var(--tb-paper) calc(var(--tone) * 0.45%), var(--tb-ground));
   color: var(--tb-paper);
 }
 

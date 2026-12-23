@@ -657,11 +657,13 @@ test('the hero fills the first screen, with the people below the fold, at every 
 const SERVICES = ['Corporate and commercial', 'Disputes and litigation', 'Private wealth and trusts', 'International trade', 'Intellectual property', 'Charities and not-for-profits', 'Real estate', 'Employment', 'Business immigration', 'Wills and estates'];
 const LAYOUTS = ['Option 1: vertical accordion', 'Option 2: horizontal accordion', 'Option 3: expanding grid'];
 const GROUPED = 'Option 4: grouped horizontal accordion';
+const INDEX = 'Option 5: index tabs';
+const INDEX_TOP = 'Option 6: index tabs along the top';
 const option = (page: Page, name: string) => page.getByRole('region', { name });
 
 test('the services show every layout one under the other, labelled, with every name visible and its text closed', async ({ page }) => {
   await openPage(page);
-  await expect(page.locator('.tb-services-option h3')).toHaveText([...LAYOUTS, GROUPED]);
+  await expect(page.locator('.tb-services-option h3')).toHaveText([...LAYOUTS, GROUPED, INDEX, INDEX_TOP]);
   for (const name of LAYOUTS) {
     const o = option(page, name);
     await expect(o.locator('summary')).toHaveText(SERVICES);
@@ -734,7 +736,7 @@ test('opening a service in one layout leaves the others as they were', async ({ 
   await expect(g.nth(6)).toHaveAttribute('open', '');
 });
 
-test('the horizontal accordion is a row at every width: every strip at least 24px, every name and the open text whole, and on phones the row reaching to 8px from each edge of the screen', async ({ page }) => {
+test('the horizontal accordion is a row at every width: every strip at least 24px, every name and the open text whole, and on phones the row reaching to 4px from each edge of the screen', async ({ page }) => {
   await openPage(page);
   const o = option(page, LAYOUTS[1]), list = o.locator('.tb-service-list'), cards = o.locator('.tb-service');
   await expect(list).toHaveCSS('display', 'flex');
@@ -747,7 +749,7 @@ test('the horizontal accordion is a row at every width: every strip at least 24p
       const whole = (el: Element, edge: DOMRect) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].every((x) => x.right <= edge.right + 1 && x.left >= edge.left - 1 && x.bottom <= edge.bottom + 1); };
       ds.forEach((d, k) => { const s = d.querySelector('summary')!, sr = s.getBoundingClientRect(); if (sr.width < 23.5) out.push(`strip ${k} is ${sr.width}px`); if (!whole(s, sr)) out.push(`name ${k} cut`); });
       const p = ds[i].querySelector('p')!; if (!whole(p, ds[i].getBoundingClientRect())) out.push('open text cut');
-      const row = sec.querySelector('.tb-service-list')!.getBoundingClientRect(); if (innerWidth < 600 && (Math.abs(row.left - 8) > 1 || Math.abs(innerWidth - 8 - row.right) > 1)) out.push(`row from ${row.left} to ${row.right}`); if (innerWidth >= 600 && row.right > box.right + 1) out.push('row wider than the section');
+      const row = sec.querySelector('.tb-service-list')!.getBoundingClientRect(); if (innerWidth < 600 && (Math.abs(row.left - 4) > 1 || Math.abs(innerWidth - 4 - row.right) > 1)) out.push(`row from ${row.left} to ${row.right}`); if (innerWidth >= 600 && row.right > box.right + 1) out.push('row wider than the section');
       return out;
     }, i);
     expect(bad, `service ${i} open`).toEqual([]);
@@ -835,8 +837,56 @@ test('on phones the grid fits the screen below the pinned row, closed rows only 
   expect(r.card - r.name).toBeLessThan(12);
 });
 
+for (const [name, next] of [[INDEX, 'ArrowDown'], [INDEX_TOP, 'ArrowRight']] as const) test(`${name}: every tab the same size with its whole name inside it, one page shown at a time, chosen by press or by the arrow keys`, async ({ page }) => {
+  await openPage(page);
+  const o = option(page, name), tabs = o.getByRole('tab');
+  // Option 5's tabs write "and" as "&"; Option 6's, and every page heading, keep the full name
+  await expect(tabs).toHaveText(name === INDEX ? SERVICES.map((n) => n.replace(/ and /g, ' & ')) : SERVICES);
+  await expect(o.getByRole('tabpanel')).toHaveCount(1);
+  const shapes = await tabs.evaluateAll((ts) => ts.map((t) => {
+    const r = t.getBoundingClientRect(), l = t.querySelector('.tb-index-label')!;
+    const rg = document.createRange(); rg.selectNodeContents(l);
+    const whole = [...rg.getClientRects()].every((x) => x.left >= r.left - 1 && x.right <= r.right + 1 && x.top >= r.top - 1 && x.bottom <= r.bottom + 1);
+    return { w: Math.round(r.width), h: Math.round(r.height), whole, size: parseFloat(getComputedStyle(l).fontSize) };
+  }));
+  // in brickwork the last tab of the top row and the first of the bottom are half a tab wider, so there are no gaps
+  const widths = name === INDEX ? shapes : shapes.filter((_, i) => i !== 4 && i !== 5);
+  for (const s of shapes) {
+    expect(s.w).toBe(widths[0].w === s.w || !widths.includes(s) ? s.w : widths[0].w);
+    expect(s.h).toBe(shapes[0].h);
+    expect(s.whole).toBe(true);
+    if (name === INDEX) expect(s.size).toBeGreaterThanOrEqual(12);
+  }
+  for (const s of widths) expect(s.w).toBe(widths[0].w);
+  await tabs.nth(5).click();
+  await expect(tabs.nth(5)).toHaveAttribute('aria-selected', 'true');
+  await expect(o.getByRole('tabpanel')).toHaveText(new RegExp(SERVICES[5]));
+  await page.keyboard.press(next);
+  await expect(tabs.nth(6)).toBeFocused();
+  await expect(tabs.nth(6)).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('End');
+  await expect(tabs.nth(9)).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press(next);
+  await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
+  // the page beside the tabs is the same height whichever tab is chosen, so nothing below moves
+  const height = async () => (await o.locator('.tb-index').boundingBox())!.height;
+  const first = await height();
+  for (const i of [2, 5, 9]) { await tabs.nth(i).click(); expect(Math.abs((await height()) - first)).toBeLessThan(1); }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('the index tabs pass WCAG 2.2 AA in both themes', async ({ page }) => {
+  await openPage(page);
+  for (const theme of ['Light', 'Dark']) {
+    await setTheme(page, theme);
+    await page.waitForTimeout(400);
+    const results = await new AxeBuilder({ page }).include('[data-layout="index"]').include('[data-layout="index-top"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(results.violations, theme).toEqual([]);
+  }
+});
+
 test('an accordion service slides open, and with reduced motion opens without moving', async ({ page }) => {
-  const durations = () => page.locator('.tb-services-option:not([data-layout="grid"])').evaluateAll((os) => os.map((o) => getComputedStyle(o.querySelector('.tb-service')!, '::details-content').transitionDuration));
+  const durations = () => page.locator('.tb-services-option:not([data-layout="grid"]):not([data-layout="index"]):not([data-layout="index-top"])').evaluateAll((os) => os.map((o) => getComputedStyle(o.querySelector('.tb-service')!, '::details-content').transitionDuration));
   await openPage(page);
   for (const d of await durations()) expect(d).toMatch(/0\.3s/);
   await page.emulateMedia({ reducedMotion: 'reduce' });
